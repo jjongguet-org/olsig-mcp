@@ -1,0 +1,63 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Validate server.json and glama.json
+        run: |
+          python3 - <<'PY'
+          import json
+
+          with open("server.json", "r", encoding="utf-8") as f:
+              server = json.load(f)
+
+          assert server["$schema"] == "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json"
+          assert server["name"] == "io.olsig/public-intelligence"
+          assert 1 <= len(server["description"]) <= 100, f"description too long: {len(server['description'])}"
+          assert server["websiteUrl"] == "https://olsig.io"
+          assert server["repository"] == {
+              "url": "https://github.com/jjongguet-org/olsig-mcp",
+              "source": "github",
+          }
+          assert server["remotes"] == [
+              {"type": "streamable-http", "url": "https://olsig.io/mcp"}
+          ]
+
+          with open("glama.json", "r", encoding="utf-8") as f:
+              glama = json.load(f)
+
+          assert glama["$schema"] == "https://glama.ai/mcp/schemas/server.json"
+          assert isinstance(glama["maintainers"], list) and len(glama["maintainers"]) >= 1
+
+          print(f"server.json OK (description len={len(server['description'])})")
+          print("glama.json OK")
+          PY
+
+      - name: Smoke test live MCP server (Node.js)
+        run: node examples/client.mjs
+
+      - name: Smoke test live MCP server (Python)
+        run: python3 examples/client.py

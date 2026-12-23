@@ -1,0 +1,27 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "io.olsig/public-intelligence",
+  "title": "Olsig Public Intelligence MCP",
+  "description": "Free, zero-ad prediction market odds, spreads, flows & Brier calibration (read-only, $0-LLM).",
+  "version": "1.0.0",
+  "websiteUrl": "https://olsig.io",
+  "repository": {
+    "url": "https://github.com/jjongguet-org/olsig-mcp",
+    "source": "github"
+  },
+  "remotes": [
+    {
+      "type": "streamable-http",
+      "url": "https://olsig.io/mcp"
+    }
+  ],
+  "_meta": {
+    "io.olsig/governance": {
+      "policy_version": "2026-12-23.v6",
+      "monetization_posture": "non_commercial_zero_ad_zero_affiliate",
+      "discovery_card": "https://olsig.io/.well-known/mcp.json",
+      "llms_txt": "https://olsig.io/llms.txt",
+      "license": "https://olsig.io/terms#data-license"
+    }
+  }
+}
