@@ -1,0 +1,78 @@
+#!/usr/bin/env node
+/**
+ * Stdlib-only smoke client for the hosted Olsig Public Intelligence MCP server.
+ * Zero auth, zero API keys, zero external dependencies (Node 20+ native fetch).
+ *
+ * Usage: node examples/client.mjs
+ */
+
+const ENDPOINT = process.env.OLSIG_MCP_URL || "https://olsig.io/mcp";
+
+async function rpc(id, method, params = {}) {
+  const res = await fetch(ENDPOINT, {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+      Accept: "application/json, text/event-stream",
+    },
+    body: JSON.stringify({ jsonrpc: "2.0", id, method, params }),
+  });
+
+  if (!res.ok) {
+    const body = await res.text();
+    throw new Error(`${method} failed with HTTP ${res.status}: ${body.slice(0, 300)}`);
+  }
+
+  const data = await res.json();
+  if (data.error) {
+    throw new Error(`${method} JSON-RPC error: ${JSON.stringify(data.error)}`);
+  }
+  return data.result;
+}
+
+async function main() {
+  const init = await rpc(1, "initialize", {
+    protocolVersion: "2025-03-26",
+    capabilities: {},
+    clientInfo: { name: "olsig-mcp-example-mjs", version: "1.0.0" },
+  });
+  console.log("initialize:", init.serverInfo?.name, init.serverInfo?.version, init.protocolVersion);
+
+  const toolsResult = await rpc(2, "tools/list");
+  const toolNames = (toolsResult.tools || []).map((t) => t.name);
+  console.log(`tools/list (${toolNames.length}):`, toolNames.join(", "));
+  if (toolNames.length !== 9) {
+    throw new Error(`Expected 9 tools, got ${toolNames.length}`);
+  }
+
+  const resourcesResult = await rpc(3, "resources/list");
+  const resourceUris = (resourcesResult.resources || []).map((r) => r.uri);
+  console.log(`resources/list (${resourceUris.length}):`, resourceUris.join(", "));
+  if (resourceUris.length !== 3) {
+    throw new Error(`Expected 3 resources, got ${resourceUris.length}`);
+  }
+
+  const callResult = await rpc(4, "tools/call", {
+    name: "get_live_signals",
+    arguments: { limit: 3, lang: "en" },
+  });
+  const text = callResult.content?.[0]?.text || "";
+  const sep = text.indexOf("\n\n");
+  if (sep === -1) {
+    throw new Error(`Unexpected get_live_signals text payload: ${text.slice(0, 200)}`);
+  }
+  const payload = JSON.parse(text.slice(sep + 2));
+  const signals = payload.signals || [];
+  console.log(`get_live_signals: returned ${signals.length} signal(s) (policy ${payload.governance_policy_version})`);
+  for (const s of signals) {
+    console.log(`  - [${s.source}] ${s.title} (${s.metric})`);
+  }
+  if (signals.length === 0) {
+    throw new Error("Expected at least 1 live signal from get_live_signals");
+  }
+}
+
+main().catch((err) => {
+  console.error(err);
+  process.exit(1);
+});

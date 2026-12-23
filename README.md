@@ -1,0 +1,361 @@
+# Olsig Public Intelligence MCP
+
+**Hosted zero-auth remote MCP server for real-time prediction market & macro intelligence.**
+
+Query live implied probabilities (Polymarket & Kalshi), verified cross-venue spreads, `$10K+` anonymized money flows, causal ontology paths, counterfactual shock simulations, research briefings, and honest Brier calibration — **100% free, read-only, zero API key, zero ads, `$0` LLM inference.**
+
+[![CI](https://github.com/jjongguet-org/olsig-mcp/actions/workflows/ci.yml/badge.svg)](https://github.com/jjongguet-org/olsig-mcp/actions/workflows/ci.yml)
+[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
+[![Transport: Streamable HTTP](https://img.shields.io/badge/MCP-Streamable%20HTTP-0f766e.svg)](https://olsig.io/mcp)
+[![Auth: None](https://img.shields.io/badge/Auth-None%20(Zero%20API%20Key)-16a34a.svg)](https://olsig.io/.well-known/mcp.json)
+
+## Endpoint & Discovery
+
+| Field | Value |
+| :--- | :--- |
+| **MCP Endpoint** | `https://olsig.io/mcp` |
+| **Transport** | `streamable-http` (JSON-RPC 2.0) |
+| **Authentication** | None (`auth: "none"`, read-only, CORS `*`) |
+| **Registry Name** | `io.olsig/public-intelligence` |
+| **Protocol Versions** | `2025-11-25`, `2025-06-18`, `2025-03-26`, `2024-11-05` |
+| **Governance Policy** | `2026-12-23.v6` (`non_commercial_zero_ad_zero_affiliate`) |
+| **Website** | [olsig.io](https://olsig.io) (Korean edition moving to [`olsig.io/ko`](https://olsig.io/ko)) |
+| **Discovery Card** | [`/.well-known/mcp.json`](https://olsig.io/.well-known/mcp.json) |
+| **Official Registry Manifest** | [`/.well-known/mcp/server.json`](https://olsig.io/.well-known/mcp/server.json) |
+| **SEP-2127 Server Card** | [`/.well-known/mcp/server-card.json`](https://olsig.io/.well-known/mcp/server-card.json) |
+| **AI Citation Guide** | [`/llms.txt`](https://olsig.io/llms.txt) |
+
+> **Canonical Language Notice:** Canonical English is moving to `https://olsig.io` and Korean to `https://olsig.io/ko`. All MCP tools accept `"lang": "en"` or `"lang": "ko"` explicitly so your integration stays stable regardless of default web locale.
+
+---
+
+## Quick Connect
+
+### Claude Code
+
+```bash
+claude mcp add --transport http olsig https://olsig.io/mcp
+```
+
+### Claude Desktop
+
+Add to `claude_desktop_config.json` (macOS: `~/Library/Application Support/Claude/claude_desktop_config.json`):
+
+```json
+{
+  "mcpServers": {
+    "olsig": {
+      "command": "npx",
+      "args": ["-y", "mcp-remote", "https://olsig.io/mcp"]
+    }
+  }
+}
+```
+
+### Cursor
+
+Add to `.cursor/mcp.json` or `~/.cursor/mcp.json`:
+
+```json
+{
+  "mcpServers": {
+    "olsig": {
+      "url": "https://olsig.io/mcp"
+    }
+  }
+}
+```
+
+### VS Code
+
+Add to `.vscode/mcp.json`:
+
+```json
+{
+  "servers": {
+    "olsig": {
+      "type": "http",
+      "url": "https://olsig.io/mcp"
+    }
+  }
+}
+```
+
+### Windsurf
+
+Add to `~/.codeium/windsurf/mcp_config.json`:
+
+```json
+{
+  "mcpServers": {
+    "olsig": {
+      "serverUrl": "https://olsig.io/mcp"
+    }
+  }
+}
+```
+
+### ChatGPT (Custom MCP Connector)
+
+1. Open **Settings → Connectors → Create** (Developer Mode enabled).
+2. Set **MCP Server URL** to `https://olsig.io/mcp`.
+3. Set **Authentication** to **No authentication**.
+4. Save and enable **Olsig Public Intelligence MCP** in your chat.
+
+### AGY (Antigravity)
+
+Add to your AGY MCP configuration (`~/.gemini/config/mcp.json`):
+
+```json
+{
+  "mcpServers": {
+    "olsig": {
+      "url": "https://olsig.io/mcp",
+      "transport": "streamable-http"
+    }
+  }
+}
+```
+
+---
+
+## Tools Reference (9 Read-Only, `$0`-LLM Tools)
+
+All tools declare `readOnlyHint: true`, `destructiveHint: false`, `idempotentHint: true`, and `openWorldHint: false`.
+
+| Tool | Required Args | Key Optional Args | Description |
+| :--- | :--- | :--- | :--- |
+| `resolve_market_concept` | `q` | `lang` (`ko`/`en`), `hops` (`1-2`), `limit` (`1-20`) | Resolve a market concept, entity, ticker, or topic across Olsig's causal graph and return matching signals and related assets. |
+| `get_live_signals` | — | `source` (`all`/`polymarket`/`kalshi`/`tradingeconomics`/`divergence`), `topic`, `lang`, `min_score` (`0-100`), `limit` (`1-200`), `signal_ids` | Fetch live prediction market signals with implied probabilities, 24h deltas (`%p`), volume, and scores. |
+| `get_money_flow` | — | `side` (`all`/`buy`/`sell`), `topic`, `lang`, `min_usd` (default `10000`), `limit` (`1-50`) | Fetch large-order money flow (`$10K+` notional) separated into BUY and SELL activity with raw wallet addresses redacted. |
+| `get_venue_spreads` | — | `min_spread_pp` (`0-50`), `lang`, `limit` (`1-50`) | Fetch equivalence-verified cross-venue probability spreads comparing Polymarket vs Kalshi on matched events. |
+| `get_track_record` | — | `limit` (`1-100`), `compact` (`true`/`false`), `lang` | Fetch Olsig's post-hoc honest calibration ledger (Brier score, probability buckets, and settled outcomes). |
+| `get_briefings` | — | `kind` (`daily`/`whale`/`shock`/`spread`/`sector`/`calibration`), `slug`, `limit` (`1-50`), `lang` | Fetch published Olsig research briefings (list by kind or retrieve one briefing by slug). |
+| `run_semantic_contract` | `contract` | `lang`, `limit` (`1-50`), `region` (`all`/`KR`/`US`/`SG`), `side`, `min_spread_pp`, `min_usd`, `topic`, `q` | Execute one of 6 deterministic semantic contracts: `top_verified_spreads`, `whale_net_flow`, `term_structure_curve`, `calibration_bucket`, `asset_spillover_rank`, `regime_flips`. |
+| `explain_causal_path` | `source`, `target` | `hops` (`1-3`), `limit` (`1-10`), `lang` | Find and explain directed causal propagation paths between a source concept/entity and a target concept/asset across Olsig's ontology graph. |
+| `simulate_market_shock` | `interventions` | `max_hops` (`1-3`), `lang` | Run a deterministic (`$0`-LLM) counterfactual What-If shock simulation (`"fed_rate:0.25"` or `[{"node_id": "fed_rate", "delta": 0.25}]`) to estimate directional KR/US/SG asset impacts and lag waves. |
+
+### Live Verified Output Snippets
+
+Captured directly from `POST https://olsig.io/mcp` on `2026-12-23`.
+
+<details>
+<summary><code>get_live_signals</code> (<code>limit=1, lang="en"</code>)</summary>
+
+```json
+{
+  "id": 8356,
+  "source": "polymarket",
+  "title": "Will Bitcoin dip to $42,500 in December?",
+  "url": "https://polymarket.com/event/what-price-will-bitcoin-hit-in-december-2026",
+  "signal_score": 79.8,
+  "observed_at": "2026-12-23T15:00:41+00:00",
+  "sectors": ["crypto"],
+  "metric": "Prob 32.9% (24h -15.3pp), 24h Vol $84,692",
+  "metadata": {
+    "probability": 0.3285,
+    "change_1d": -0.153,
+    "volume_24h": 84692.31,
+    "liquidity": 73592.17
+  },
+  "impact_tickers": ["BTC", "COIN", "IBIT"],
+  "regulatory_venue": "offshore_onchain_clob"
+}
+```
+</details>
+
+<details>
+<summary><code>get_venue_spreads</code> (<code>limit=1, lang="en"</code>)</summary>
+
+```json
+{
+  "contract_name": "top_verified_spreads",
+  "divergence_doc_id": 43320,
+  "title": "Will the Fed increase interest rates by 25 bps after the June 2027 meeting?",
+  "topic": "macro",
+  "spread_pp": 5.5,
+  "polymarket_prob_pct": 32.5,
+  "kalshi_prob_pct": 38,
+  "higher_venue": "kalshi",
+  "similarity": 0.945,
+  "verified": true,
+  "verification_mode": "structural",
+  "detected_at": "2026-12-23T15:00:43+00:00"
+}
+```
+</details>
+
+<details>
+<summary><code>get_money_flow</code> (<code>limit=1, lang="en"</code>)</summary>
+
+```json
+{
+  "contract_name": "whale_net_flow",
+  "summary": {
+    "matched_trades": 100,
+    "buy_usd": 1521348.16,
+    "sell_usd": 753526.44,
+    "net_yes_usd": -728421.52,
+    "side_filter": "all",
+    "min_usd": 10000
+  },
+  "sample_row": {
+    "market_title": "Will the Fed increase interest rates by 25 bps after the January 2027 meeting?",
+    "wallet": "0x71ed…d338",
+    "side": "BUY",
+    "outcome": "YES",
+    "position_action": "open_yes",
+    "price": 0.86
+  }
+}
+```
+</details>
+
+<details>
+<summary><code>get_track_record</code> (<code>limit=2, compact=true, lang="en"</code>)</summary>
+
+```json
+{
+  "market_high_confidence": {
+    "threshold": 0.8,
+    "observed": 6967,
+    "scored": 4616,
+    "pending": 2351,
+    "hit_rate": 0.89818,
+    "mean_confidence": 0.898649,
+    "calibration_gap": -0.000469,
+    "brier_score": 0.088051,
+    "brier_skill_vs_coin": 0.647796
+  }
+}
+```
+</details>
+
+<details>
+<summary><code>resolve_market_concept</code> (<code>q="Fed", hops=1, lang="en"</code>)</summary>
+
+```json
+{
+  "query": "Fed",
+  "focus_direction_label_en": "Bullish / Upward",
+  "matched_nodes": [
+    {
+      "id": "fed_rate",
+      "label": "US Fed Funds Rate",
+      "kind": "rate",
+      "theme": "rates_inflation",
+      "score": 0.95,
+      "match_type": "exact_alias",
+      "mentions": 101,
+      "belief": 0.3041
+    }
+  ],
+  "ppr_scores": {
+    "fed_rate": 0.34065,
+    "ndx": 0.05278,
+    "us10y": 0.04893,
+    "dxy": 0.04278,
+    "btc": 0.03604,
+    "kospi": 0.03491
+  }
+}
+```
+</details>
+
+<details>
+<summary><code>explain_causal_path</code> (<code>source="fed_rate", target="kospi", lang="en"</code>)</summary>
+
+```json
+{
+  "source_id": "fed_rate",
+  "target_id": "kospi",
+  "hops": 1,
+  "is_directed": true,
+  "path_sign": -1,
+  "path_weight": 0.65,
+  "lag_hint": "0-5d",
+  "rationale_en": "Higher US policy rates tighten global liquidity and weigh on KOSPI valuations."
+}
+```
+</details>
+
+<details>
+<summary><code>simulate_market_shock</code> (<code>interventions="fed_rate:0.25", max_hops=2, lang="en"</code>)</summary>
+
+```json
+{
+  "symbol": "TMF",
+  "name": "Direxion Daily 20+ Year Treasury Bull 3X",
+  "region": "US",
+  "ontology_node": "us_long_bonds",
+  "leverage": 3,
+  "net_impact": -0.2479,
+  "leveraged_impact": -0.7437,
+  "lag_bucket": "immediate_0_2d",
+  "lag_hint": "0-2d"
+}
+```
+</details>
+
+---
+
+## Resources Reference (3 Read-Only Resources)
+
+| URI | Name | MIME Type | Description |
+| :--- | :--- | :--- | :--- |
+| `olsig://llms.txt` | Olsig AI Citation & MCP Guide | `text/markdown` | Concise guide for citing Olsig URLs, probabilities, and using the hosted remote MCP server. |
+| `olsig://contracts` | Olsig Semantic Contracts Catalog | `application/json` | Registry of the 6 public zero-LLM semantic analytics contracts exposed via `run_semantic_contract`. |
+| `olsig://governance` | Olsig Governance SSOT Policy | `application/json` | Zero-mirror governance policy snapshot compiled from `market_governance_policy.json` (non-commercial posture, jurisdiction profiles, coverage matrix, venue regulatory profiles). |
+
+---
+
+## Open-Data RSS, JSON Feed & CSV Endpoints
+
+All open-data feeds are keyless and CORS-enabled. Canonical English is moving to `https://olsig.io` and Korean to `https://olsig.io/ko` (the `/en/*` paths below are live today).
+
+| Feed | Format | English URL | Korean URL |
+| :--- | :--- | :--- | :--- |
+| Combined Movers & Reports | JSON Feed 1.1 | `https://olsig.io/en/feed.json` | `https://olsig.io/feed.json` |
+| Combined Movers & Reports | RSS 2.0 | `https://olsig.io/en/feed.xml` | `https://olsig.io/feed.xml` |
+| Research Briefings (up to 40) | JSON Feed 1.1 | `https://olsig.io/en/feed/briefings.json` | `https://olsig.io/feed/briefings.json` |
+| Research Briefings (up to 40) | RSS 2.0 | `https://olsig.io/en/feed/briefings.xml` | `https://olsig.io/feed/briefings.xml` |
+| Large Money Flow (`$10K+`) | JSON Feed 1.1 | `https://olsig.io/en/feed/flow.json` | `https://olsig.io/feed/flow.json` |
+| Large Money Flow (`$10K+`) | RSS 2.0 | `https://olsig.io/en/feed/flow.xml` | `https://olsig.io/feed/flow.xml` |
+| Custom Watchlist (up to 25 IDs) | JSON Feed 1.1 / RSS 2.0 | `https://olsig.io/feed/watch.json?ids=8356,5062&lang=en` | `https://olsig.io/feed/watch.xml?ids=8356,5062` |
+| Live Signals Export | CSV (CC-BY-4.0) | `https://olsig.io/api/public/signals.csv?lang=en&limit=200` | `https://olsig.io/api/public/signals.csv` |
+| Track Record Ledger | CSV (CC-BY-4.0) | `https://olsig.io/api/public/track-record.csv?lang=en` | `https://olsig.io/api/public/track-record.csv` |
+| Public JSON API (Signals) | JSON | `https://olsig.io/api/public/signals?limit=15` | — |
+| Public JSON API (Track Record) | JSON | `https://olsig.io/api/public/track-record` | — |
+| Public JSON API (Briefings) | JSON | `https://olsig.io/api/public/briefings?limit=10` | — |
+
+---
+
+## Verify Locally (Zero Dependencies)
+
+```bash
+# Node.js 20+
+node examples/client.mjs
+
+# Python 3.10+
+python3 examples/client.py
+```
+
+Both scripts execute `initialize`, `tools/list` (asserts 9 tools), `resources/list` (asserts 3 resources), and `tools/call` (`get_live_signals`) against `https://olsig.io/mcp`.
+
+---
+
+## Governance v6 Posture (Non-Commercial, Zero-Ad, Zero-Affiliate)
+
+Olsig operates under **Governance Policy `2026-12-23.v6`** (`non_commercial_zero_ad_zero_affiliate`):
+
+- **Zero monetization conflicts:** No paid subscriptions, no paywalls, no exchange affiliate/referral links, no sponsored ads, no individualized investment advice, and no trade execution or brokerage routing.
+- **Dual jurisdiction surface separation:** `lang="ko"` enforces `KR_KCSC_RESILIENT_RESEARCH` (redacting offshore links, odds multipliers, and PnL/win-rate displays); `lang="en"` enforces `US_GLOBAL_PUBLISHERS_EXCLUSION` (impersonal research under *Lowe v. SEC*).
+- **Permitted & grey-zone coverage:** Macro/rates/inflation, AI/semis/frontier tech, crypto/on-chain milestones, equities/earnings/corporate events, non-violent global politics/diplomacy/tariffs, commodities/energy/climate, non-sports culture/media/gaming, and anonymized large-order flow/spreads.
+- **Tier-0 prohibited redlines:** War/kinetic strikes/death/terror, South Korean domestic elections, sports & eSports wagering, criminal sentencing/trials, speech/tweet-count trivia, and personalized investment advice or betting access facilitation.
+
+> **Disclaimer:** Prediction market prices represent crowd-implied probabilities for informational research only — not Olsig investment advice, forecasts, or recommendations. Always cite the specific `olsig.io` URL, probability %, 24h delta (`%p`), venue, and observation timestamp.
+
+## License
+
+- Repository manifests, examples, and documentation: [MIT License](LICENSE) (© 2026 Olsig / `jjongguet-org`).
+- Olsig open data & CSV exports: see [olsig.io/terms#data-license](https://olsig.io/terms#data-license). Upstream market odds and official filings remain owned by their respective providers.
