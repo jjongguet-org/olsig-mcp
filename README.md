@@ -8,6 +8,8 @@ Query live implied probabilities (Polymarket & Kalshi), verified cross-venue spr
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 [![Transport: Streamable HTTP](https://img.shields.io/badge/MCP-Streamable%20HTTP-0f766e.svg)](https://olsig.io/mcp)
 [![Auth: None](https://img.shields.io/badge/Auth-None%20(Zero%20API%20Key)-16a34a.svg)](https://olsig.io/.well-known/mcp.json)
+[![Olsig MCP Connector](https://glama.ai/mcp/connectors/io.olsig/public-intelligence/badges/score.svg)](https://glama.ai/mcp/connectors/io.olsig/public-intelligence)
+[![Olsig MCP Server](https://glama.ai/mcp/servers/jjongguet-org/olsig-mcp/badges/score.svg)](https://glama.ai/mcp/servers/jjongguet-org/olsig-mcp)
 
 ## Endpoint & Discovery
 
@@ -26,6 +28,15 @@ Query live implied probabilities (Polymarket & Kalshi), verified cross-venue spr
 | **AI Citation Guide** | [`/llms.txt`](https://olsig.io/llms.txt) |
 
 > **Canonical Language Notice:** `https://olsig.io` is canonical English (`lang="en"`, `x-default`) and `https://olsig.io/ko` is Korean (KCSC-isolated). Legacy `/en/*` paths `301` redirect to the English root. All MCP tools accept `"lang": "en"` or `"lang": "ko"` explicitly (default: `"en"`).
+
+---
+
+## Try & Inspect on Glama
+
+Browse all 9 tools, check the live TDQS quality score (`A`), and test the server online using [Glama MCP Inspector](https://glama.ai/mcp/inspector) before connecting your client:
+
+- **Glama Connector (Hosted Endpoint, Ownership Verified):** [glama.ai/mcp/connectors/io.olsig/public-intelligence](https://glama.ai/mcp/connectors/io.olsig/public-intelligence)
+- **Glama Server (GitHub Repository, Claimed):** [glama.ai/mcp/servers/jjongguet-org/olsig-mcp](https://glama.ai/mcp/servers/jjongguet-org/olsig-mcp)
 
 ---
 
