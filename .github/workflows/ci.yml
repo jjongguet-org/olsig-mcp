@@ -87,7 +87,7 @@ jobs:
             '{"jsonrpc":"2.0","method":"notifications/initialized"}' \
             '{"jsonrpc":"2.0","id":2,"method":"tools/list","params":{}}' \
             | docker run -i --rm olsig-mcp:ci \
-            | python3 - <<'PY'
+            | python3 -c '
           import json, sys
 
           lines = [line.strip() for line in sys.stdin if line.strip()]
@@ -97,4 +97,4 @@ jobs:
           tools = tools_res["result"]["tools"]
           assert tools_res["id"] == 2 and len(tools) == 9, f"Expected 9 tools, got {len(tools)}"
           print(f"Docker stdio handshake OK ({len(tools)} tools)")
-          PY
+          '
