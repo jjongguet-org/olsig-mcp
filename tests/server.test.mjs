@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import { spawn } from "node:child_process";
+import fs from "node:fs";
 import http from "node:http";
 import path from "node:path";
 import { PassThrough } from "node:stream";
@@ -250,3 +251,46 @@ test(
     assert.ok(Array.isArray(payload.signals) && payload.signals.length >= 1);
   },
 );
+
+test("AGENTS.md and architecture/contracts.json SSOT paths and forbidden core imports hold", () => {
+  const repoRoot = path.resolve(__dirname, "..");
+  const agentsPath = path.join(repoRoot, "AGENTS.md");
+  const contractPath = path.join(repoRoot, "architecture/contracts.json");
+  assert.ok(fs.existsSync(agentsPath), "AGENTS.md must exist");
+  assert.ok(fs.existsSync(contractPath), "architecture/contracts.json must exist");
+
+  const contract = JSON.parse(fs.readFileSync(contractPath, "utf8"));
+  assert.equal(contract.schemaVersion, "jjongguet.contracts/v1");
+  assert.equal(contract.repo, "jjongguet-org/olsig-mcp");
+  assert.deepEqual(contract.allowedExceptions, []);
+
+  for (const rel of [...contract.corePaths, ...contract.shellPaths]) {
+    assert.ok(fs.existsSync(path.join(repoRoot, rel)), `missing declared path: ${rel}`);
+  }
+  for (const coreRel of contract.corePaths) {
+    const src = fs.readFileSync(path.join(repoRoot, coreRel), "utf8");
+    for (const mod of contract.forbiddenCoreImports) {
+      assert.equal(
+        src.includes(`"${mod}"`) || src.includes(`'${mod}'`),
+        false,
+        `${coreRel} must not import forbidden module ${mod}`,
+      );
+    }
+  }
+  for (const entry of contract.implicitCouplings) {
+    for (const field of ["watchPaths", "coupledPaths", "tests"]) {
+      assert.ok(Array.isArray(entry[field]) && entry[field].length > 0, `${entry.id}.${field} empty`);
+      for (const rel of entry[field]) {
+        assert.ok(fs.existsSync(path.join(repoRoot, rel)), `${entry.id}.${field} missing: ${rel}`);
+      }
+    }
+  }
+  assert.ok(Array.isArray(contract.crossRepoContracts) && contract.crossRepoContracts.length >= 1);
+  const upstream = contract.crossRepoContracts.find((c) => c.contractId === "olsig.public-mcp.v1");
+  assert.ok(upstream, "olsig.public-mcp.v1 consumer contract must be declared");
+  assert.equal(upstream.peerRepo, "olsig");
+  assert.equal(upstream.direction, "consumer");
+  for (const rel of [...upstream.watchPaths, ...upstream.tests]) {
+    assert.ok(fs.existsSync(path.join(repoRoot, rel)), `crossRepoContracts missing: ${rel}`);
+  }
+});
