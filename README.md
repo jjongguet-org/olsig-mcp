@@ -19,13 +19,13 @@ Query live implied probabilities (Polymarket & Kalshi), verified cross-venue spr
 | **Registry Name** | `io.olsig/public-intelligence` |
 | **Protocol Versions** | `2025-11-25`, `2025-06-18`, `2025-03-26`, `2024-11-05` |
 | **Governance Policy** | `2026-12-23.v6` (`non_commercial_zero_ad_zero_affiliate`) |
-| **Website** | [olsig.io](https://olsig.io) (Korean edition moving to [`olsig.io/ko`](https://olsig.io/ko)) |
+| **Website** | [olsig.io](https://olsig.io) (Canonical English at `/`, Korean edition at [`olsig.io/ko`](https://olsig.io/ko), legacy `/en/*` URLs `301` redirect to `/`) |
 | **Discovery Card** | [`/.well-known/mcp.json`](https://olsig.io/.well-known/mcp.json) |
 | **Official Registry Manifest** | [`/.well-known/mcp/server.json`](https://olsig.io/.well-known/mcp/server.json) |
 | **SEP-2127 Server Card** | [`/.well-known/mcp/server-card.json`](https://olsig.io/.well-known/mcp/server-card.json) |
 | **AI Citation Guide** | [`/llms.txt`](https://olsig.io/llms.txt) |
 
-> **Canonical Language Notice:** Canonical English is moving to `https://olsig.io` and Korean to `https://olsig.io/ko`. All MCP tools accept `"lang": "en"` or `"lang": "ko"` explicitly so your integration stays stable regardless of default web locale.
+> **Canonical Language Notice:** `https://olsig.io` is canonical English (`lang="en"`, `x-default`) and `https://olsig.io/ko` is Korean (KCSC-isolated). Legacy `/en/*` paths `301` redirect to the English root. All MCP tools accept `"lang": "en"` or `"lang": "ko"` explicitly (default: `"en"`).
 
 ---
 
@@ -115,6 +115,22 @@ Add to your AGY MCP configuration (`~/.gemini/config/mcp.json`):
     }
   }
 }
+```
+
+### Run Locally (Stdio Bridge / Docker)
+
+This repository also ships a zero-dependency Node.js stdio-to-Streamable-HTTP bridge (`bin/olsig-mcp.mjs`) and a `Dockerfile` for MCP clients or registries (such as Glama's *Runs from source* runner) that launch servers over `stdio`:
+
+```bash
+# Node.js 20+ (stdio transport)
+node bin/olsig-mcp.mjs
+
+# Or override endpoint
+node bin/olsig-mcp.mjs --endpoint https://olsig.io/mcp
+
+# Docker (stdio transport)
+docker build -t olsig-mcp .
+docker run -i --rm olsig-mcp
 ```
 
 ---
@@ -311,17 +327,17 @@ Captured directly from `POST https://olsig.io/mcp` on `2026-12-23`.
 
 ## Open-Data RSS, JSON Feed & CSV Endpoints
 
-All open-data feeds are keyless and CORS-enabled. Canonical English is moving to `https://olsig.io` and Korean to `https://olsig.io/ko` (the `/en/*` paths below are live today).
+All open-data feeds are keyless and CORS-enabled. English feeds live at the root (`https://olsig.io/feed.*`) and Korean feeds under `/ko/` (`https://olsig.io/ko/feed.*`). Legacy `/en/feed*` URLs `301` redirect to the English root.
 
 | Feed | Format | English URL | Korean URL |
 | :--- | :--- | :--- | :--- |
-| Combined Movers & Reports | JSON Feed 1.1 | `https://olsig.io/en/feed.json` | `https://olsig.io/feed.json` |
-| Combined Movers & Reports | RSS 2.0 | `https://olsig.io/en/feed.xml` | `https://olsig.io/feed.xml` |
-| Research Briefings (up to 40) | JSON Feed 1.1 | `https://olsig.io/en/feed/briefings.json` | `https://olsig.io/feed/briefings.json` |
-| Research Briefings (up to 40) | RSS 2.0 | `https://olsig.io/en/feed/briefings.xml` | `https://olsig.io/feed/briefings.xml` |
-| Large Money Flow (`$10K+`) | JSON Feed 1.1 | `https://olsig.io/en/feed/flow.json` | `https://olsig.io/feed/flow.json` |
-| Large Money Flow (`$10K+`) | RSS 2.0 | `https://olsig.io/en/feed/flow.xml` | `https://olsig.io/feed/flow.xml` |
-| Custom Watchlist (up to 25 IDs) | JSON Feed 1.1 / RSS 2.0 | `https://olsig.io/feed/watch.json?ids=8356,5062&lang=en` | `https://olsig.io/feed/watch.xml?ids=8356,5062` |
+| Combined Movers & Reports | JSON Feed 1.1 | `https://olsig.io/feed.json` | `https://olsig.io/ko/feed.json` |
+| Combined Movers & Reports | RSS 2.0 | `https://olsig.io/feed.xml` | `https://olsig.io/ko/feed.xml` |
+| Research Briefings (up to 40) | JSON Feed 1.1 | `https://olsig.io/feed/briefings.json` | `https://olsig.io/ko/feed/briefings.json` |
+| Research Briefings (up to 40) | RSS 2.0 | `https://olsig.io/feed/briefings.xml` | `https://olsig.io/ko/feed/briefings.xml` |
+| Large Money Flow (`$10K+`) | JSON Feed 1.1 | `https://olsig.io/feed/flow.json` | `https://olsig.io/ko/feed/flow.json` |
+| Large Money Flow (`$10K+`) | RSS 2.0 | `https://olsig.io/feed/flow.xml` | `https://olsig.io/ko/feed/flow.xml` |
+| Custom Watchlist (up to 25 IDs) | JSON Feed 1.1 / RSS 2.0 | `https://olsig.io/feed/watch.json?ids=8356,5062` | `https://olsig.io/ko/feed/watch.xml?ids=8356,5062` |
 | Live Signals Export | CSV (CC-BY-4.0) | `https://olsig.io/api/public/signals.csv?lang=en&limit=200` | `https://olsig.io/api/public/signals.csv` |
 | Track Record Ledger | CSV (CC-BY-4.0) | `https://olsig.io/api/public/track-record.csv?lang=en` | `https://olsig.io/api/public/track-record.csv` |
 | Public JSON API (Signals) | JSON | `https://olsig.io/api/public/signals?limit=15` | — |
@@ -333,10 +349,13 @@ All open-data feeds are keyless and CORS-enabled. Canonical English is moving to
 ## Verify Locally (Zero Dependencies)
 
 ```bash
-# Node.js 20+
+# Unit + live stdio subprocess test suite
+npm test
+
+# Node.js 20+ HTTP smoke client
 node examples/client.mjs
 
-# Python 3.10+
+# Python 3.10+ HTTP smoke client
 python3 examples/client.py
 ```
 

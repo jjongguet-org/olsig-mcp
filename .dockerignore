@@ -1,0 +1,6 @@
+.git
+.github
+.worktrees
+tests
+examples
+*.md
