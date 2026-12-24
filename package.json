@@ -1,0 +1,47 @@
+{
+  "name": "olsig-mcp",
+  "version": "1.0.0",
+  "description": "Zero-auth MCP stdio-to-Streamable-HTTP bridge for the hosted Olsig Public Intelligence MCP server (https://olsig.io/mcp).",
+  "type": "module",
+  "license": "MIT",
+  "homepage": "https://olsig.io",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/jjongguet-org/olsig-mcp.git"
+  },
+  "bugs": {
+    "url": "https://github.com/jjongguet-org/olsig-mcp/issues"
+  },
+  "engines": {
+    "node": ">=20.0.0"
+  },
+  "bin": {
+    "olsig-mcp": "./bin/olsig-mcp.mjs"
+  },
+  "exports": {
+    ".": "./src/server.mjs"
+  },
+  "files": [
+    "bin/",
+    "src/",
+    "README.md",
+    "LICENSE",
+    "server.json",
+    "glama.json"
+  ],
+  "scripts": {
+    "start": "node ./bin/olsig-mcp.mjs",
+    "test": "node --test tests/*.test.mjs"
+  },
+  "keywords": [
+    "mcp",
+    "model-context-protocol",
+    "prediction-markets",
+    "polymarket",
+    "kalshi",
+    "macro",
+    "brier-score",
+    "stdio"
+  ],
+  "dependencies": {}
+}

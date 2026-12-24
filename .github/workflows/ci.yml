@@ -26,7 +26,7 @@ jobs:
         with:
           python-version: "3.12"
 
-      - name: Validate server.json and glama.json
+      - name: Validate server.json, glama.json, package.json, and README
         run: |
           python3 - <<'PY'
           import json
@@ -52,12 +52,49 @@ jobs:
           assert glama["$schema"] == "https://glama.ai/mcp/schemas/server.json"
           assert isinstance(glama["maintainers"], list) and len(glama["maintainers"]) >= 1
 
+          with open("package.json", "r", encoding="utf-8") as f:
+              pkg = json.load(f)
+
+          assert pkg.get("bin", {}).get("olsig-mcp") == "./bin/olsig-mcp.mjs"
+          assert pkg.get("dependencies", {}) == {}
+
+          with open("README.md", "r", encoding="utf-8") as f:
+              readme = f.read()
+
+          assert "moving to" not in readme.lower(), "stale 'moving to' text found in README.md"
+          assert "olsig.io/en/feed" not in readme, "stale olsig.io/en/feed link found in README.md"
+
           print(f"server.json OK (description len={len(server['description'])})")
           print("glama.json OK")
+          print("package.json OK")
+          print("README.md OK")
           PY
+
+      - name: Run stdio bridge unit and live tests
+        run: npm test
 
       - name: Smoke test live MCP server (Node.js)
         run: node examples/client.mjs
 
       - name: Smoke test live MCP server (Python)
         run: python3 examples/client.py
+
+      - name: Build Docker image and verify stdio handshake
+        run: |
+          docker build -t olsig-mcp:ci .
+          printf '%s\n%s\n%s\n' \
+            '{"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"2025-11-25","capabilities":{},"clientInfo":{"name":"docker-ci","version":"1.0"}}}' \
+            '{"jsonrpc":"2.0","method":"notifications/initialized"}' \
+            '{"jsonrpc":"2.0","id":2,"method":"tools/list","params":{}}' \
+            | docker run -i --rm olsig-mcp:ci \
+            | python3 -c '
+          import json, sys
+
+          lines = [line.strip() for line in sys.stdin if line.strip()]
+          assert len(lines) == 2, f"Expected 2 JSON-RPC responses (0 for notification), got {len(lines)}: {lines}"
+          init_res, tools_res = (json.loads(l) for l in lines)
+          assert init_res["id"] == 1 and init_res["result"]["serverInfo"]["name"] == "olsig-public-mcp"
+          tools = tools_res["result"]["tools"]
+          assert tools_res["id"] == 2 and len(tools) == 9, f"Expected 9 tools, got {len(tools)}"
+          print(f"Docker stdio handshake OK ({len(tools)} tools)")
+          '
