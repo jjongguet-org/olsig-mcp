@@ -1,0 +1,79 @@
+{
+  "schemaVersion": "jjongguet.contracts/v1",
+  "repo": "jjongguet-org/olsig-mcp",
+  "description": "Zero-dependency Node.js 20+ ESM stdio-to-Streamable-HTTP bridge and MCP Registry/Glama manifest package for the hosted Olsig Public Intelligence MCP server (https://olsig.io/mcp).",
+  "corePaths": [
+    "src/server.mjs"
+  ],
+  "shellPaths": [
+    "bin/olsig-mcp.mjs",
+    "examples/client.mjs",
+    "examples/client.py",
+    "Dockerfile"
+  ],
+  "forbiddenCoreImports": [
+    "node:child_process",
+    "node:fs",
+    "node:http",
+    "node:https",
+    "node:net"
+  ],
+  "allowedExceptions": [],
+  "implicitCouplings": [
+    {
+      "id": "stdio-bridge-cli-and-docker",
+      "kind": "cli_contract",
+      "watchPaths": [
+        "src/server.mjs",
+        "bin/olsig-mcp.mjs",
+        "package.json"
+      ],
+      "coupledPaths": [
+        "Dockerfile",
+        "README.md",
+        ".github/workflows/ci.yml"
+      ],
+      "tests": [
+        "tests/server.test.mjs"
+      ],
+      "mustCoCheck": true,
+      "bidirectional": true,
+      "note": "CLI flags, package.json bin/exports/version, zero-dependency guarantee, and Docker stdio entrypoint must stay synchronized."
+    },
+    {
+      "id": "registry-and-glama-manifests",
+      "kind": "config_env",
+      "watchPaths": [
+        "server.json",
+        "glama.json"
+      ],
+      "coupledPaths": [
+        "README.md",
+        ".github/workflows/ci.yml"
+      ],
+      "tests": [
+        "tests/server.test.mjs"
+      ],
+      "mustCoCheck": true,
+      "bidirectional": true,
+      "note": "Official MCP Registry schema (2025-12-11/server.schema.json, description <= 100 chars), Governance v6 metadata, and Glama claim must stay aligned with CI assertions."
+    }
+  ],
+  "crossRepoContracts": [
+    {
+      "contractId": "olsig.public-mcp.v1",
+      "peerRepo": "olsig",
+      "direction": "consumer",
+      "watchPaths": [
+        "src/server.mjs",
+        "server.json",
+        "examples/client.mjs",
+        "examples/client.py"
+      ],
+      "tests": [
+        "tests/server.test.mjs"
+      ],
+      "note": "Consumes hosted zero-auth Streamable HTTP MCP endpoint https://olsig.io/mcp (9 read-only $0-LLM tools, 3 resources, Governance v6) produced by jjongguet-org/olsig."
+    }
+  ]
+}
