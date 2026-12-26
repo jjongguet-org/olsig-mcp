@@ -469,3 +469,109 @@ test("server.json and README.md stay aligned with Strict-Flat MCP 10x and canoni
   assert.equal(readme.toLowerCase().includes("moving to"), false, "README.md must not contain stale 'moving to'");
   assert.equal(readme.includes("olsig.io/en/feed"), false, "README.md must not contain stale olsig.io/en/feed");
 });
+
+function parseSimpleYaml(raw) {
+  assert.equal(raw.includes("\t"), false, "YAML must not use tab indentation");
+  const unquote = (val) => {
+    const trimmed = val.trim();
+    if (
+      (trimmed.startsWith('"') && trimmed.endsWith('"')) ||
+      (trimmed.startsWith("'") && trimmed.endsWith("'"))
+    ) {
+      return trimmed.slice(1, -1);
+    }
+    return trimmed;
+  };
+
+  const doc = {};
+  let currentKey = null;
+  let currentItem = null;
+
+  for (const [idx, rawLine] of raw.split(/\r?\n/).entries()) {
+    const lineNo = idx + 1;
+    const trimmed = rawLine.trim();
+    if (!trimmed || trimmed.startsWith("#")) continue;
+
+    if (!rawLine.startsWith(" ")) {
+      const colonIdx = rawLine.indexOf(":");
+      assert.ok(colonIdx > 0, `Invalid top-level YAML at line ${lineNo}: ${rawLine}`);
+      const key = rawLine.slice(0, colonIdx).trim();
+      const rest = rawLine.slice(colonIdx + 1).trim();
+      assert.equal(Object.prototype.hasOwnProperty.call(doc, key), false, `Duplicate YAML key '${key}'`);
+      if (rest === "") {
+        doc[key] = [];
+        currentKey = key;
+        currentItem = null;
+      } else {
+        doc[key] = unquote(rest);
+        currentKey = null;
+        currentItem = null;
+      }
+      continue;
+    }
+
+    assert.ok(currentKey && Array.isArray(doc[currentKey]), `Unexpected indentation at line ${lineNo}: ${rawLine}`);
+    const listMatch = rawLine.match(/^  -\s+(.*)$/);
+    if (listMatch) {
+      const content = listMatch[1].trim();
+      const kvMatch = content.match(/^([a-zA-Z0-9_-]+):\s*(.*)$/);
+      if (kvMatch) {
+        currentItem = { [kvMatch[1]]: unquote(kvMatch[2]) };
+        doc[currentKey].push(currentItem);
+      } else {
+        currentItem = null;
+        doc[currentKey].push(unquote(content));
+      }
+      continue;
+    }
+
+    const nestedMatch = rawLine.match(/^    ([a-zA-Z0-9_-]+):\s*(.*)$/);
+    assert.ok(nestedMatch && currentItem && typeof currentItem === "object", `Invalid nested YAML at line ${lineNo}: ${rawLine}`);
+    currentItem[nestedMatch[1]] = unquote(nestedMatch[2]);
+  }
+
+  return doc;
+}
+
+test("CITATION.cff exists, is valid YAML/CFF 1.2.0, matches package.json version, and is packaged", () => {
+  const repoRoot = path.resolve(__dirname, "..");
+  const cffPath = path.join(repoRoot, "CITATION.cff");
+  const pkg = JSON.parse(fs.readFileSync(path.join(repoRoot, "package.json"), "utf8"));
+  const readme = fs.readFileSync(path.join(repoRoot, "README.md"), "utf8");
+
+  assert.ok(fs.existsSync(cffPath), "CITATION.cff must exist at repo root");
+  assert.ok(Array.isArray(pkg.files) && pkg.files.includes("CITATION.cff"), "package.json files must include CITATION.cff");
+  assert.ok(readme.includes("CITATION.cff"), "README.md must reference CITATION.cff");
+
+  const cff = parseSimpleYaml(fs.readFileSync(cffPath, "utf8"));
+  assert.equal(cff["cff-version"], "1.2.0");
+  assert.ok(typeof cff.message === "string" && cff.message.length > 0, "CITATION.cff must include non-empty message");
+  assert.equal(cff.title, "Olsig Public Intelligence MCP");
+  assert.equal(cff.version, pkg.version, `CITATION.cff version (${cff.version}) must match package.json (${pkg.version})`);
+  assert.match(cff["date-released"], /^\d{4}-\d{2}-\d{2}$/, "date-released must be YYYY-MM-DD");
+  assert.equal(cff.url, "https://olsig.io");
+  assert.equal(cff["repository-code"], "https://github.com/jjongguet-org/olsig-mcp");
+  assert.equal(cff.license, "MIT");
+
+  assert.ok(Array.isArray(cff.authors) && cff.authors.length >= 1, "CITATION.cff must declare at least one author");
+  for (const author of cff.authors) {
+    assert.ok(
+      author && typeof author === "object" && (typeof author.name === "string" || typeof author["family-names"] === "string"),
+      "each author must be a valid CFF entity or person object",
+    );
+  }
+
+  const requiredKeywords = [
+    "polymarket",
+    "kalshi",
+    "prediction-markets",
+    "model-context-protocol",
+    "mcp",
+    "brier-calibration",
+    "macro-intelligence",
+  ];
+  assert.ok(Array.isArray(cff.keywords), "CITATION.cff must declare keywords list");
+  for (const kw of requiredKeywords) {
+    assert.ok(cff.keywords.includes(kw), `CITATION.cff missing required keyword '${kw}'`);
+  }
+});

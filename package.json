@@ -26,6 +26,7 @@
     "src/",
     "README.md",
     "SECURITY.md",
+    "CITATION.cff",
     "LICENSE",
     "server.json",
     "glama.json"

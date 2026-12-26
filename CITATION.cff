@@ -1,0 +1,22 @@
+cff-version: 1.2.0
+message: "If you use Olsig Public Intelligence MCP or Olsig open data in research, benchmarks, or AI agent workflows, please cite it using the metadata below."
+type: software
+title: "Olsig Public Intelligence MCP"
+abstract: "Zero-auth MCP stdio-to-Streamable-HTTP bridge and registry manifest for the hosted Olsig Public Intelligence MCP server (https://olsig.io/mcp), exposing live Polymarket and Kalshi prediction market odds, equivalence-verified venue spreads, $10K+ money flows, cross-asset causal ontology, and no-lookahead Brier calibration."
+authors:
+  - name: "Olsig"
+    alias: "jjongguet-org"
+    website: "https://olsig.io"
+version: "1.1.0"
+date-released: "2026-12-26"
+url: "https://olsig.io"
+repository-code: "https://github.com/jjongguet-org/olsig-mcp"
+license: MIT
+keywords:
+  - polymarket
+  - kalshi
+  - prediction-markets
+  - model-context-protocol
+  - mcp
+  - brier-calibration
+  - macro-intelligence
