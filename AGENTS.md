@@ -19,7 +19,7 @@
 
 - **무의존성 & 표준 출력 순수성:** `package.json`의 `dependencies`는 반드시 빈 객체(`{}`)로 유지한다. `stdout`은 오직 개행 구분 JSON-RPC 2.0 응답만 출력하고 모든 진단 로그는 `stderr`로만 기록한다. JSON-RPC 알림(`id` 없음)에는 `stdout` 라인을 절대 출력하지 않는다.
 - **엔드포인트 & 크기 보안 가드:** `validateEndpointUrl()`은 `https:`만 허용하며 `http:`는 루프백(`127.0.0.1`, `localhost`, `::1`) 외 원격 호스트를 거부한다. 단일 입력 라인 상한은 `64 KiB`(`MAX_LINE_BYTES`)다.
-- **레지스트리·거버넌스 패리티:** `server.json`의 `name`(`io.olsig/public-intelligence`), `description`(1~100자), `remotes[0].url`(`https://olsig.io/mcp`), `_meta["io.olsig/governance"].policy_version`(`2026-12-23.v6`)은 상류 `jjongguet-org/olsig`의 `web/api/mcp.mjs`·`contracts/market_governance_policy.json`과 동기화한다. 도구 수(9개)·리소스 수(3개) 변경 시 `examples/client.*`, `README.md`, `.github/workflows/ci.yml`을 함께 갱신한다.
+- **레지스트리·거버넌스 패리티:** `server.json`의 `name`(`io.olsig/public-intelligence`), `description`(1~100자), `remotes[0].url`(`https://olsig.io/mcp`), `_meta["io.olsig/governance"].policy_version`(`2026-12-23.v6`)은 상류 `jjongguet-org/olsig`의 `web/api/mcp.mjs`·`contracts/market_governance_policy.json`과 동기화한다. 도구 수(9개)·리소스 수(3개)·프롬프트 수(4개) 변경 시 `examples/client.*`, `README.md`, `tests/server.test.mjs`, `.github/workflows/ci.yml`을 함께 갱신한다.
 - **비영리·읽기 전용 경계:** 본 브리지는 인증 키 없는 공개 읽기 전용(`$0`-LLM) 프록시이며 API 키·비밀을 코드·로그·커밋에 포함하지 않는다.
 
 ## 검증 명령

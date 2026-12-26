@@ -1,8 +1,10 @@
 # Olsig Public Intelligence MCP
 
-**Hosted zero-auth remote MCP server for real-time prediction market & macro intelligence.**
+**Olsig (olsig.io) is a free, zero-ad prediction market terminal tracking live Polymarket and Kalshi odds, $10K+ flows, cross-asset impacts, and Brier calibration.**
 
-Query live implied probabilities (Polymarket & Kalshi), verified cross-venue spreads, `$10K+` anonymized money flows, causal ontology paths, counterfactual shock simulations, research briefings, and honest Brier calibration — **100% free, read-only, zero API key, zero ads, `$0` LLM inference.**
+Olsig (olsig.io) aggregates live Polymarket Gamma API and Kalshi v2 API implied probabilities alongside FRED macro releases and SEC EDGAR filings. The non-commercial, zero-ad terminal maps probability shifts across 20 KR, US, and SG assets with no-lookahead Brier calibration. Developers and AI agents access open CC-BY-4.0 CSV exports and a zero-auth remote MCP server at `https://olsig.io/mcp`.
+
+> **한국어 (Korean Edition — [olsig.io/ko](https://olsig.io/ko)):** Olsig(올시그, olsig.io)은 글로벌 예측시장 실시간 확률, 거래소 간 괴리, $10K+ 대형 자금 흐름, 연관 자산 영향, 예측 오차 검증 기록을 무료 공개하는 인텔리전스 터미널입니다. Olsig(올시그, olsig.io)은 글로벌 예측시장 실시간 확률과 FRED 거시지표, SEC EDGAR 공시를 통합 집계합니다. 무광고·비영리 터미널로 한국·미국·싱가포르 20종 자산 영향과 Brier 예측 오차 검증을 공개합니다. CC-BY-4.0 CSV와 무인증 MCP(`https://olsig.io/mcp`)를 제공합니다.
 
 [![CI](https://github.com/jjongguet-org/olsig-mcp/actions/workflows/ci.yml/badge.svg)](https://github.com/jjongguet-org/olsig-mcp/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
@@ -11,36 +13,47 @@ Query live implied probabilities (Polymarket & Kalshi), verified cross-venue spr
 [![Olsig MCP Connector](https://glama.ai/mcp/connectors/io.olsig/public-intelligence/badges/score.svg)](https://glama.ai/mcp/connectors/io.olsig/public-intelligence)
 [![Olsig MCP Server](https://glama.ai/mcp/servers/jjongguet-org/olsig-mcp/badges/score.svg)](https://glama.ai/mcp/servers/jjongguet-org/olsig-mcp)
 
-## Endpoint & Discovery
+## Strict-Flat MCP 10x Highlights (`PR #528`)
+
+- **Zero-Rejection Strict-Flat JSON Schemas:** Every tool `inputSchema` and `outputSchema` ships with **`0` `oneOf` combinators** and **`0` union `type` arrays** — drop-in compatible with **Claude Code**, **Claude Desktop**, **Cursor**, **OpenAI Codex CLI**, **ChatGPT Apps**, **VS Code**, **Windsurf**, and **AGY (Antigravity)**.
+- **Direct Live Filtering & Flat Shock Strings:** Case-insensitive `q` keyword search on `get_live_signals`, `topic` filtering on `get_venue_spreads`, and flat-string `interventions` on `simulate_market_shock` (e.g. `"fed_rate_cut:+10,us_tariff:-5"` or `"middle_east:0.55,fed_rate:-0.25"`).
+- **Complete Zero-Auth Surface:** **9 read-only `$0`-LLM tools**, **3 resources**, and **4 workflow prompts** over Streamable HTTP with forward-dated `YYYY-MM-DD` protocol negotiation — zero API keys, zero paywalls, zero ads, and zero affiliate links.
+
+## Endpoint & Agent Discovery
 
 | Field | Value |
 | :--- | :--- |
 | **MCP Endpoint** | `https://olsig.io/mcp` |
 | **Transport** | `streamable-http` (JSON-RPC 2.0) |
-| **Authentication** | None (`auth: "none"`, read-only, CORS `*`) |
-| **Registry Name** | `io.olsig/public-intelligence` |
-| **Protocol Versions** | `2025-11-25`, `2025-06-18`, `2025-03-26`, `2024-11-05` |
+| **Authentication** | None (`auth: "none"`, read-only, `$0`-LLM, CORS `*`) |
+| **Registry Name** | `io.olsig/public-intelligence` (`serverInfo.name`: `olsig-public-mcp`) |
+| **Protocol Versions** | `2025-11-25`, `2025-06-18`, `2025-03-26`, `2024-11-05` (plus forward-dated negotiation) |
 | **Governance Policy** | `2026-12-23.v6` (`non_commercial_zero_ad_zero_affiliate`) |
-| **Website** | [olsig.io](https://olsig.io) (Canonical English at `/`, Korean edition at [`olsig.io/ko`](https://olsig.io/ko), legacy `/en/*` URLs `301` redirect to `/`) |
+| **Live Terminal (EN / KO)** | [olsig.io](https://olsig.io) (Canonical EN) · [olsig.io/ko](https://olsig.io/ko) (Korean, KCSC-isolated) |
+| **Entity Home & Methodology** | [olsig.io/about](https://olsig.io/about) · [olsig.io/ko/about](https://olsig.io/ko/about) |
+| **Brier Calibration Ledger** | [olsig.io/track-record](https://olsig.io/track-record) (no-lookahead settled outcomes) |
+| **Polymarket vs Kalshi Spreads** | [olsig.io/compare/polymarket-vs-kalshi](https://olsig.io/compare/polymarket-vs-kalshi) |
 | **Discovery Card** | [`/.well-known/mcp.json`](https://olsig.io/.well-known/mcp.json) |
 | **Official Registry Manifest** | [`/.well-known/mcp/server.json`](https://olsig.io/.well-known/mcp/server.json) |
 | **SEP-2127 Server Card** | [`/.well-known/mcp/server-card.json`](https://olsig.io/.well-known/mcp/server-card.json) |
-| **AI Citation Guide** | [`/llms.txt`](https://olsig.io/llms.txt) |
+| **Agent Discovery Mesh** | [`/.well-known/ai-catalog.json`](https://olsig.io/.well-known/ai-catalog.json) · [`/.well-known/agent-card.json`](https://olsig.io/.well-known/agent-card.json) · [`/.well-known/api-catalog`](https://olsig.io/.well-known/api-catalog) |
+| **OpenAPI 3.1 Spec** | [`/openapi.json`](https://olsig.io/openapi.json) |
+| **AI Citation Guide** | [`/llms.txt`](https://olsig.io/llms.txt) · [`/llms-full.txt`](https://olsig.io/llms-full.txt) |
 
-> **Canonical Language Notice:** `https://olsig.io` is canonical English (`lang="en"`, `x-default`) and `https://olsig.io/ko` is Korean (KCSC-isolated). Legacy `/en/*` paths `301` redirect to the English root. All MCP tools accept `"lang": "en"` or `"lang": "ko"` explicitly (default: `"en"`).
+> **Canonical Language Notice:** `https://olsig.io` is canonical English (`lang="en"`, `x-default`) and `https://olsig.io/ko` is Korean (KCSC-isolated). Legacy `/en/*` paths `301` redirect to the English root. All MCP tools and prompts accept `"lang": "en"` or `"lang": "ko"` explicitly (default: `"en"`).
 
 ---
 
 ## Try & Inspect on Glama
 
-Browse all 9 tools, check the live TDQS quality score (`A`), and test the server online using [Glama MCP Inspector](https://glama.ai/mcp/inspector) before connecting your client:
+Browse all 9 tools, inspect strict-flat schemas, check the live TDQS quality score (`A`), and test the server online using [Glama MCP Inspector](https://glama.ai/mcp/inspector) before connecting your client:
 
 - **Glama Connector (Hosted Endpoint, Ownership Verified):** [glama.ai/mcp/connectors/io.olsig/public-intelligence](https://glama.ai/mcp/connectors/io.olsig/public-intelligence)
 - **Glama Server (GitHub Repository, Claimed):** [glama.ai/mcp/servers/jjongguet-org/olsig-mcp](https://glama.ai/mcp/servers/jjongguet-org/olsig-mcp)
 
 ---
 
-## Quick Connect
+## Quick Connect (1-Command & Copy-Paste)
 
 ### Claude Code
 
@@ -48,19 +61,17 @@ Browse all 9 tools, check the live TDQS quality score (`A`), and test the server
 claude mcp add --transport http olsig https://olsig.io/mcp
 ```
 
-### Claude Desktop
+### OpenAI Codex CLI
 
-Add to `claude_desktop_config.json` (macOS: `~/Library/Application Support/Claude/claude_desktop_config.json`):
+```bash
+codex mcp add olsig --url https://olsig.io/mcp
+```
 
-```json
-{
-  "mcpServers": {
-    "olsig": {
-      "command": "npx",
-      "args": ["-y", "mcp-remote", "https://olsig.io/mcp"]
-    }
-  }
-}
+Or add directly to `~/.codex/config.toml`:
+
+```toml
+[mcp_servers.olsig]
+url = "https://olsig.io/mcp"
 ```
 
 ### Cursor
@@ -71,21 +82,6 @@ Add to `.cursor/mcp.json` or `~/.cursor/mcp.json`:
 {
   "mcpServers": {
     "olsig": {
-      "url": "https://olsig.io/mcp"
-    }
-  }
-}
-```
-
-### VS Code
-
-Add to `.vscode/mcp.json`:
-
-```json
-{
-  "servers": {
-    "olsig": {
-      "type": "http",
       "url": "https://olsig.io/mcp"
     }
   }
@@ -106,7 +102,37 @@ Add to `~/.codeium/windsurf/mcp_config.json`:
 }
 ```
 
-### ChatGPT (Custom MCP Connector)
+### Claude Desktop
+
+Add to `claude_desktop_config.json` (macOS: `~/Library/Application Support/Claude/claude_desktop_config.json`):
+
+```json
+{
+  "mcpServers": {
+    "olsig": {
+      "command": "npx",
+      "args": ["-y", "mcp-remote", "https://olsig.io/mcp"]
+    }
+  }
+}
+```
+
+### VS Code
+
+Add to `.vscode/mcp.json`:
+
+```json
+{
+  "servers": {
+    "olsig": {
+      "type": "http",
+      "url": "https://olsig.io/mcp"
+    }
+  }
+}
+```
+
+### ChatGPT Apps (Custom MCP Connector)
 
 1. Open **Settings → Connectors → Create** (Developer Mode enabled).
 2. Set **MCP Server URL** to `https://olsig.io/mcp`.
@@ -130,7 +156,7 @@ Add to your AGY MCP configuration (`~/.gemini/config/mcp.json`):
 
 ### Run Locally (Stdio Bridge / Docker)
 
-This repository also ships a zero-dependency Node.js stdio-to-Streamable-HTTP bridge (`bin/olsig-mcp.mjs`) and a `Dockerfile` for MCP clients or registries (such as Glama's *Runs from source* runner) that launch servers over `stdio`:
+This repository ships a zero-dependency Node.js 20+ ESM stdio-to-Streamable-HTTP bridge (`bin/olsig-mcp.mjs`) and a `Dockerfile` for MCP clients or registries (such as Glama's *Runs from source* runner) that launch servers over `stdio`:
 
 ```bash
 # Node.js 20+ (stdio transport)
@@ -148,26 +174,26 @@ docker run -i --rm olsig-mcp
 
 ## Tools Reference (9 Read-Only, `$0`-LLM Tools)
 
-All tools declare `readOnlyHint: true`, `destructiveHint: false`, `idempotentHint: true`, and `openWorldHint: false`.
+All 9 tools expose **strict-flat JSON Schemas** (`0` `oneOf`, `0` union `type` arrays) and declare `readOnlyHint: true`, `destructiveHint: false`, `idempotentHint: true`, and `openWorldHint: false`.
 
 | Tool | Required Args | Key Optional Args | Description |
 | :--- | :--- | :--- | :--- |
-| `resolve_market_concept` | `q` | `lang` (`ko`/`en`), `hops` (`1-2`), `limit` (`1-20`) | Resolve a market concept, entity, ticker, or topic across Olsig's causal graph and return matching signals and related assets. |
-| `get_live_signals` | — | `source` (`all`/`polymarket`/`kalshi`/`tradingeconomics`/`divergence`), `topic`, `lang`, `min_score` (`0-100`), `limit` (`1-200`), `signal_ids` | Fetch live prediction market signals with implied probabilities, 24h deltas (`%p`), volume, and scores. |
-| `get_money_flow` | — | `side` (`all`/`buy`/`sell`), `topic`, `lang`, `min_usd` (default `10000`), `limit` (`1-50`) | Fetch large-order money flow (`$10K+` notional) separated into BUY and SELL activity with raw wallet addresses redacted. |
-| `get_venue_spreads` | — | `min_spread_pp` (`0-50`), `lang`, `limit` (`1-50`) | Fetch equivalence-verified cross-venue probability spreads comparing Polymarket vs Kalshi on matched events. |
-| `get_track_record` | — | `limit` (`1-100`), `compact` (`true`/`false`), `lang` | Fetch Olsig's post-hoc honest calibration ledger (Brier score, probability buckets, and settled outcomes). |
-| `get_briefings` | — | `kind` (`daily`/`whale`/`shock`/`spread`/`sector`/`calibration`), `slug`, `limit` (`1-50`), `lang` | Fetch published Olsig research briefings (list by kind or retrieve one briefing by slug). |
-| `run_semantic_contract` | `contract` | `lang`, `limit` (`1-50`), `region` (`all`/`KR`/`US`/`SG`), `side`, `min_spread_pp`, `min_usd`, `topic`, `q` | Execute one of 6 deterministic semantic contracts: `top_verified_spreads`, `whale_net_flow`, `term_structure_curve`, `calibration_bucket`, `asset_spillover_rank`, `regime_flips`. |
-| `explain_causal_path` | `source`, `target` | `hops` (`1-3`), `limit` (`1-10`), `lang` | Find and explain directed causal propagation paths between a source concept/entity and a target concept/asset across Olsig's ontology graph. |
-| `simulate_market_shock` | `interventions` | `max_hops` (`1-3`), `lang` | Run a deterministic (`$0`-LLM) counterfactual What-If shock simulation (`"fed_rate:0.25"` or `[{"node_id": "fed_rate", "delta": 0.25}]`) to estimate directional KR/US/SG asset impacts and lag waves. |
+| `resolve_market_concept` | `q` | `lang` (`ko`/`en`), `hops` (`1-2`), `limit` (`1-20`) | Resolve a ticker, entity, or macro theme (e.g. `'NVDA'`, `'Samsung'`, `'Fed cut'`, `'USD/KRW'`) across Olsig's causal ontology to active prediction markets and impacted KR/US/SG assets. |
+| `get_live_signals` | — | **`q`** (keyword search, max 80 chars), `source` (`all`/`polymarket`/`kalshi`/`tradingeconomics`/`divergence`), `topic`, `lang`, `min_score` (`0-100`), `limit` (`1-200`), `signal_ids` | Fetch live Polymarket/Kalshi implied probabilities, 24h deltas (`pp`), volume, and scores — with case-insensitive **`q` keyword search** (e.g. `'Fed'`, `'tariff'`, `'NVDA'`) and topic/source filters. |
+| `get_money_flow` | — | `side` (`all`/`buy`/`sell`), `topic`, `lang`, `min_usd` (default `10000`), `limit` (`1-50`) | Fetch `$10K+` large-order money flow split explicitly into directional BUY entries and SELL exits with raw wallet addresses redacted. |
+| `get_venue_spreads` | — | `min_spread_pp` (`0-50`), **`topic`** (`macro`/`policy`/`crypto`/`equities`/`tech`/`geopolitics`/`culture`), `lang`, `limit` (`1-50`) | Fetch equivalence-verified cross-venue probability spreads comparing Polymarket vs Kalshi on matched events, with **`topic` filtering**. |
+| `get_track_record` | — | `limit` (`1-100`), `compact` (`true`/`false`), `lang` | Audit Olsig's no-lookahead calibration ledger (Brier score, major-event vs all-market cohorts, 80–98% probability buckets, and settled outcomes). |
+| `get_briefings` | — | `kind` (`daily`/`whale`/`shock`/`spread`/`sector`/`calibration`), `slug`, `limit` (`1-50`), `lang` | List published Olsig research briefings by category or retrieve one full report by exact `slug`. |
+| `run_semantic_contract` | `contract` | `lang`, `limit` (`1-50`), `region` (`all`/`KR`/`US`/`SG`), `side`, `min_spread_pp`, `min_usd`, `topic`, `q` | Execute one of 6 governed `$0`-LLM semantic contracts: `top_verified_spreads`, `whale_net_flow`, `term_structure_curve`, `calibration_bucket`, `asset_spillover_rank`, `regime_flips`. |
+| `explain_causal_path` | `source`, `target` | `hops` (`1-3`), `limit` (`1-10`), `lang` | Trace directed causal propagation paths between a source concept/entity (e.g. `'fed_rate'`, `'middle_east'`) and a target asset/ticker (e.g. `'005930'`, `'NVDA'`, `'kospi'`). |
+| `simulate_market_shock` | **`interventions`** (flat string) | `max_hops` (`1-3`), `lang` | Run a deterministic (`$0`-LLM) counterfactual What-If shock simulation using a **strict-flat string** of comma-separated `node_id:delta` pairs (`"fed_rate_cut:+10,us_tariff:-5"` in pp or `"middle_east:0.55,fed_rate:-0.25"` in decimal) to estimate KR/US/SG asset impacts and lag waves. |
 
 ### Live Verified Output Snippets
 
-Captured directly from `POST https://olsig.io/mcp` on `2026-12-23`.
+Captured directly from `POST https://olsig.io/mcp`.
 
 <details>
-<summary><code>get_live_signals</code> (<code>limit=1, lang="en"</code>)</summary>
+<summary><code>get_live_signals</code> (<code>q="Bitcoin", limit=1, lang="en"</code>)</summary>
 
 ```json
 {
@@ -192,7 +218,7 @@ Captured directly from `POST https://olsig.io/mcp` on `2026-12-23`.
 </details>
 
 <details>
-<summary><code>get_venue_spreads</code> (<code>limit=1, lang="en"</code>)</summary>
+<summary><code>get_venue_spreads</code> (<code>topic="macro", limit=1, lang="en"</code>)</summary>
 
 ```json
 {
@@ -336,12 +362,46 @@ Captured directly from `POST https://olsig.io/mcp` on `2026-12-23`.
 
 ---
 
-## Open-Data RSS, JSON Feed & CSV Endpoints
+## Workflow Prompts Reference (4 Built-In Prompts)
 
-All open-data feeds are keyless and CORS-enabled. English feeds live at the root (`https://olsig.io/feed.*`) and Korean feeds under `/ko/` (`https://olsig.io/ko/feed.*`). Legacy `/en/feed*` URLs `301` redirect to the English root.
+Exposed via `prompts/list` and `prompts/get` for one-click agent workflows:
 
-| Feed | Format | English URL | Korean URL |
+| Prompt | Arguments | Description |
+| :--- | :--- | :--- |
+| `macro_brief_today` | `lang` (`en`/`ko`), `topic` (optional) | Generate a cited daily macro brief combining top Polymarket/Kalshi probability shifts, `$10K+` money flows, and KR/US/SG asset impacts. |
+| `compare_polymarket_kalshi_spreads` | `min_spread_pp` (default `3`), `lang` | Audit equivalence-verified Polymarket vs Kalshi probability divergences above a spread threshold and explain venue calibration differences. |
+| `check_asset_event_risk` | `asset` (**required**, e.g. `NVDA`, `005930`, `USD/KRW`, `KOSPI`), `lang` | Map live prediction market probability shifts and directed causal propagation paths onto a specific KR, US, or SG asset or ticker. |
+| `audit_prediction_calibration` | `lang` (`en`/`ko`) | Inspect Olsig's no-lookahead settled Brier score ledger and probability-bucket reliability across Polymarket and Kalshi. |
+
+---
+
+## Live Terminal, CC-BY-4.0 CSV Exports & `Accept: text/markdown` Agent Endpoints
+
+### Bilingual Live Terminals & Core Hubs
+
+- **Live Terminal (EN / KO):** [`https://olsig.io`](https://olsig.io) · [`https://olsig.io/ko`](https://olsig.io/ko)
+- **Canonical Entity & Methodology:** [`https://olsig.io/about`](https://olsig.io/about) · [`https://olsig.io/ko/about`](https://olsig.io/ko/about)
+- **No-Lookahead Brier Calibration Ledger:** [`https://olsig.io/track-record`](https://olsig.io/track-record) · [`https://olsig.io/ko/track-record`](https://olsig.io/ko/track-record)
+- **Polymarket vs Kalshi Live Spread Hub:** [`https://olsig.io/compare/polymarket-vs-kalshi`](https://olsig.io/compare/polymarket-vs-kalshi) · [`https://olsig.io/ko/compare/polymarket-vs-kalshi`](https://olsig.io/ko/compare/polymarket-vs-kalshi)
+
+### Native `Accept: text/markdown` Content Negotiation
+
+Any core Olsig route responds with clean, token-efficient Markdown (including YAML frontmatter and canonical citation URLs) when requested with `Accept: text/markdown`:
+
+```bash
+curl -H "Accept: text/markdown" https://olsig.io/about
+curl -H "Accept: text/markdown" https://olsig.io/track-record
+curl -H "Accept: text/markdown" https://olsig.io/compare/polymarket-vs-kalshi
+```
+
+### Open-Data RSS, JSON Feed & Keyless CSV Exports (CC-BY-4.0)
+
+All open-data feeds and CSV exports are keyless, CORS-enabled, and licensed under **CC-BY-4.0**. English feeds live at the root (`https://olsig.io/feed.*`) and Korean feeds under `/ko/` (`https://olsig.io/ko/feed.*`).
+
+| Feed / Export | Format | English URL | Korean URL |
 | :--- | :--- | :--- | :--- |
+| Live Signals Export | CSV (CC-BY-4.0) | `https://olsig.io/api/public/signals.csv?lang=en&limit=200` | `https://olsig.io/api/public/signals.csv` |
+| Track Record Ledger | CSV (CC-BY-4.0) | `https://olsig.io/api/public/track-record.csv?lang=en` | `https://olsig.io/api/public/track-record.csv` |
 | Combined Movers & Reports | JSON Feed 1.1 | `https://olsig.io/feed.json` | `https://olsig.io/ko/feed.json` |
 | Combined Movers & Reports | RSS 2.0 | `https://olsig.io/feed.xml` | `https://olsig.io/ko/feed.xml` |
 | Research Briefings (up to 40) | JSON Feed 1.1 | `https://olsig.io/feed/briefings.json` | `https://olsig.io/ko/feed/briefings.json` |
@@ -349,8 +409,6 @@ All open-data feeds are keyless and CORS-enabled. English feeds live at the root
 | Large Money Flow (`$10K+`) | JSON Feed 1.1 | `https://olsig.io/feed/flow.json` | `https://olsig.io/ko/feed/flow.json` |
 | Large Money Flow (`$10K+`) | RSS 2.0 | `https://olsig.io/feed/flow.xml` | `https://olsig.io/ko/feed/flow.xml` |
 | Custom Watchlist (up to 25 IDs) | JSON Feed 1.1 / RSS 2.0 | `https://olsig.io/feed/watch.json?ids=8356,5062` | `https://olsig.io/ko/feed/watch.xml?ids=8356,5062` |
-| Live Signals Export | CSV (CC-BY-4.0) | `https://olsig.io/api/public/signals.csv?lang=en&limit=200` | `https://olsig.io/api/public/signals.csv` |
-| Track Record Ledger | CSV (CC-BY-4.0) | `https://olsig.io/api/public/track-record.csv?lang=en` | `https://olsig.io/api/public/track-record.csv` |
 | Public JSON API (Signals) | JSON | `https://olsig.io/api/public/signals?limit=15` | — |
 | Public JSON API (Track Record) | JSON | `https://olsig.io/api/public/track-record` | — |
 | Public JSON API (Briefings) | JSON | `https://olsig.io/api/public/briefings?limit=10` | — |
@@ -360,7 +418,7 @@ All open-data feeds are keyless and CORS-enabled. English feeds live at the root
 ## Verify Locally (Zero Dependencies)
 
 ```bash
-# Unit + live stdio subprocess test suite
+# Unit, contract, and live stdio subprocess test suite
 npm test
 
 # Node.js 20+ HTTP smoke client
@@ -370,7 +428,7 @@ node examples/client.mjs
 python3 examples/client.py
 ```
 
-Both scripts execute `initialize`, `tools/list` (asserts 9 tools), `resources/list` (asserts 3 resources), and `tools/call` (`get_live_signals`) against `https://olsig.io/mcp`.
+Both smoke scripts execute `initialize`, `tools/list` (asserts 9 tools), `resources/list` (asserts 3 resources), and `tools/call` (`get_live_signals`) against `https://olsig.io/mcp`.
 
 ---
 
@@ -388,4 +446,4 @@ Olsig operates under **Governance Policy `2026-12-23.v6`** (`non_commercial_zero
 ## License
 
 - Repository manifests, examples, and documentation: [MIT License](LICENSE) (© 2026 Olsig / `jjongguet-org`).
-- Olsig open data & CSV exports: see [olsig.io/terms#data-license](https://olsig.io/terms#data-license). Upstream market odds and official filings remain owned by their respective providers.
+- Olsig open data & CSV exports: see [olsig.io/terms#data-license](https://olsig.io/terms#data-license) (CC-BY-4.0). Upstream market odds and official filings remain owned by their respective providers.

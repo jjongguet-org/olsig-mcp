@@ -196,9 +196,10 @@ test(
       { jsonrpc: "2.0", method: "notifications/initialized" },
       { jsonrpc: "2.0", id: 2, method: "tools/list", params: {} },
       { jsonrpc: "2.0", id: 3, method: "resources/list", params: {} },
+      { jsonrpc: "2.0", id: 4, method: "prompts/list", params: {} },
       {
         jsonrpc: "2.0",
-        id: 4,
+        id: 5,
         method: "tools/call",
         params: { name: "get_live_signals", arguments: { limit: 1, lang: "en" } },
       },
@@ -234,16 +235,56 @@ test(
       .split(/\r?\n/)
       .map((l) => l.trim())
       .filter(Boolean);
-    assert.equal(lines.length, 4, `expected 4 JSON-RPC responses (0 for notification), got ${lines.length}`);
+    assert.equal(lines.length, 5, `expected 5 JSON-RPC responses (0 for notification), got ${lines.length}`);
 
-    const [initRes, toolsRes, resourcesRes, callRes] = lines.map((l) => JSON.parse(l));
+    const [initRes, toolsRes, resourcesRes, promptsRes, callRes] = lines.map((l) => JSON.parse(l));
     assert.equal(initRes.id, 1);
     assert.equal(initRes.result.serverInfo.name, "olsig-public-mcp");
     assert.equal(toolsRes.id, 2);
     assert.equal(toolsRes.result.tools.length, 9);
+
+    // Strict-Flat MCP 10x invariants (0 oneOf, 0 union type arrays, q/topic/flat interventions).
+    function collectStrictFlatViolations(node, loc = "") {
+      const errs = [];
+      if (Array.isArray(node)) {
+        node.forEach((v, i) => errs.push(...collectStrictFlatViolations(v, `${loc}[${i}]`)));
+      } else if (node && typeof node === "object") {
+        if (Object.prototype.hasOwnProperty.call(node, "oneOf")) {
+          errs.push(`${loc}.oneOf`);
+        }
+        if (Array.isArray(node.type)) {
+          errs.push(`${loc}.type=${JSON.stringify(node.type)}`);
+        }
+        for (const [k, v] of Object.entries(node)) {
+          errs.push(...collectStrictFlatViolations(v, `${loc}.${k}`));
+        }
+      }
+      return errs;
+    }
+    const toolsByName = new Map(toolsRes.result.tools.map((t) => [t.name, t]));
+    for (const tool of toolsRes.result.tools) {
+      assert.deepEqual(
+        collectStrictFlatViolations(tool.inputSchema, `${tool.name}.inputSchema`),
+        [],
+        `${tool.name} inputSchema must be strict-flat`,
+      );
+      if (tool.outputSchema) {
+        assert.deepEqual(
+          collectStrictFlatViolations(tool.outputSchema, `${tool.name}.outputSchema`),
+          [],
+          `${tool.name} outputSchema must be strict-flat`,
+        );
+      }
+    }
+    assert.equal(toolsByName.get("get_live_signals")?.inputSchema?.properties?.q?.type, "string");
+    assert.equal(toolsByName.get("get_venue_spreads")?.inputSchema?.properties?.topic?.type, "string");
+    assert.equal(toolsByName.get("simulate_market_shock")?.inputSchema?.properties?.interventions?.type, "string");
+
     assert.equal(resourcesRes.id, 3);
     assert.equal(resourcesRes.result.resources.length, 3);
-    assert.equal(callRes.id, 4);
+    assert.equal(promptsRes.id, 4);
+    assert.equal(promptsRes.result.prompts.length, 4);
+    assert.equal(callRes.id, 5);
     const text = callRes.result.content?.[0]?.text || "";
     const sep = text.indexOf("\n\n");
     assert.ok(sep > 0, "expected summary header + JSON payload");
@@ -293,4 +334,112 @@ test("AGENTS.md and architecture/contracts.json SSOT paths and forbidden core im
   for (const rel of [...upstream.watchPaths, ...upstream.tests]) {
     assert.ok(fs.existsSync(path.join(repoRoot, rel)), `crossRepoContracts missing: ${rel}`);
   }
+});
+
+test("server.json and README.md stay aligned with Strict-Flat MCP 10x and canonical Olsig discovery", () => {
+  const repoRoot = path.resolve(__dirname, "..");
+  const server = JSON.parse(fs.readFileSync(path.join(repoRoot, "server.json"), "utf8"));
+  const readme = fs.readFileSync(path.join(repoRoot, "README.md"), "utf8");
+
+  // Official MCP Registry schema (2025-12-11/server.schema.json) invariants
+  assert.equal(
+    server.$schema,
+    "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  );
+  assert.equal(server.name, "io.olsig/public-intelligence");
+  assert.ok(
+    typeof server.description === "string" && server.description.length >= 1 && server.description.length <= 100,
+    `server.json description must be 1..100 chars, got ${server.description?.length}`,
+  );
+  assert.equal(server.websiteUrl, "https://olsig.io");
+  assert.deepEqual(server.repository, {
+    url: "https://github.com/jjongguet-org/olsig-mcp",
+    source: "github",
+  });
+  assert.deepEqual(server.remotes, [
+    { type: "streamable-http", url: "https://olsig.io/mcp" },
+  ]);
+  assert.equal(server._meta?.["io.olsig/governance"]?.policy_version, "2026-12-23.v6");
+  assert.equal(
+    server._meta?.["io.olsig/governance"]?.monetization_posture,
+    "non_commercial_zero_ad_zero_affiliate",
+  );
+
+  // README canonical entity boilerplate & discovery links
+  assert.ok(
+    readme.includes(
+      "Olsig (olsig.io) is a free, zero-ad prediction market terminal tracking live Polymarket and Kalshi odds, $10K+ flows, cross-asset impacts, and Brier calibration.",
+    ),
+    "README.md must include canonical EN 1-liner boilerplate",
+  );
+  assert.ok(
+    readme.includes(
+      "Olsig (olsig.io) aggregates live Polymarket Gamma API and Kalshi v2 API implied probabilities alongside FRED macro releases and SEC EDGAR filings.",
+    ),
+    "README.md must include canonical EN 3-sentence boilerplate",
+  );
+
+  const requiredTools = [
+    "resolve_market_concept",
+    "get_live_signals",
+    "get_money_flow",
+    "get_venue_spreads",
+    "get_track_record",
+    "get_briefings",
+    "run_semantic_contract",
+    "explain_causal_path",
+    "simulate_market_shock",
+  ];
+  for (const tool of requiredTools) {
+    assert.ok(readme.includes(`\`${tool}\``), `README.md missing tool ${tool}`);
+  }
+
+  const requiredResources = ["olsig://llms.txt", "olsig://contracts", "olsig://governance"];
+  for (const uri of requiredResources) {
+    assert.ok(readme.includes(`\`${uri}\``), `README.md missing resource ${uri}`);
+  }
+
+  const requiredPrompts = [
+    "macro_brief_today",
+    "compare_polymarket_kalshi_spreads",
+    "check_asset_event_risk",
+    "audit_prediction_calibration",
+  ];
+  for (const prompt of requiredPrompts) {
+    assert.ok(readme.includes(`\`${prompt}\``), `README.md missing prompt ${prompt}`);
+  }
+
+  // Strict-Flat MCP 10x parameters & canonical URLs
+  assert.ok(readme.includes("https://olsig.io/mcp"), "README.md missing https://olsig.io/mcp");
+  assert.ok(
+    readme.includes("claude mcp add --transport http olsig https://olsig.io/mcp"),
+    "README.md missing Claude Code 1-command setup",
+  );
+  assert.ok(readme.includes("codex mcp add olsig --url https://olsig.io/mcp"), "README.md missing Codex CLI setup");
+  assert.match(readme, /`get_live_signals`[\s\S]*`q`/, "README.md must document q parameter on get_live_signals");
+  assert.match(readme, /`get_venue_spreads`[\s\S]*`topic`/, "README.md must document topic parameter on get_venue_spreads");
+  assert.match(
+    readme,
+    /`simulate_market_shock`[\s\S]*`interventions`/,
+    "README.md must document flat-string interventions on simulate_market_shock",
+  );
+
+  const requiredUrls = [
+    "https://olsig.io/ko",
+    "https://olsig.io/about",
+    "https://olsig.io/track-record",
+    "https://olsig.io/compare/polymarket-vs-kalshi",
+    "https://olsig.io/api/public/signals.csv",
+    "https://olsig.io/api/public/track-record.csv",
+    "Accept: text/markdown",
+    "glama.ai/mcp/connectors/io.olsig/public-intelligence",
+    "glama.ai/mcp/servers/jjongguet-org/olsig-mcp",
+  ];
+  for (const snippet of requiredUrls) {
+    assert.ok(readme.includes(snippet), `README.md missing required canonical link/header: ${snippet}`);
+  }
+
+  // Guard against stale copy
+  assert.equal(readme.toLowerCase().includes("moving to"), false, "README.md must not contain stale 'moving to'");
+  assert.equal(readme.includes("olsig.io/en/feed"), false, "README.md must not contain stale olsig.io/en/feed");
 });
