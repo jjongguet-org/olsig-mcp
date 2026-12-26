@@ -1,0 +1,306 @@
+# Olsig Public MCP Woodpecker CI v3.21.0 Dual-Run Pipeline (JJO-5612)
+# Coexists with `.github/workflows/ci.yml` (zero-downtime dual-run).
+# Security/proxy/seccomp/BUILDKIT_ADDR are enforced by `wp-config-ext`.
+# Note: egress-proxy:3128 enforces an allowlist (Debian mirrors and olsig.io are blocked);
+# rely strictly on official base images (no Debian package installs), and run client/stdio
+# smoke checks against a local loopback mock MCP server.
+labels:
+  platform: linux/arm64
+  tier: ci
+
+when:
+  - event: pull_request
+    branch: main
+  - event: push
+    branch: main
+  - event: manual
+
+steps:
+  - name: validate-manifests-and-python-smoke
+    image: python:3.12-slim
+    commands:
+      - |
+        set -eu
+        python3 --version
+
+        python3 - <<'PY'
+        import json
+
+        with open("server.json", "r", encoding="utf-8") as f:
+            server = json.load(f)
+
+        assert server["$schema"] == "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json"
+        assert server["name"] == "io.olsig/public-intelligence"
+        assert 1 <= len(server["description"]) <= 100, f"description too long: {len(server['description'])}"
+        assert server["websiteUrl"] == "https://olsig.io"
+        assert server["repository"] == {
+            "url": "https://github.com/jjongguet-org/olsig-mcp",
+            "source": "github",
+        }
+        assert server["remotes"] == [
+            {"type": "streamable-http", "url": "https://olsig.io/mcp"}
+        ]
+
+        with open("glama.json", "r", encoding="utf-8") as f:
+            glama = json.load(f)
+
+        assert glama["$schema"] == "https://glama.ai/mcp/schemas/server.json"
+        assert isinstance(glama["maintainers"], list) and len(glama["maintainers"]) >= 1
+
+        with open("package.json", "r", encoding="utf-8") as f:
+            pkg = json.load(f)
+
+        assert pkg.get("bin", {}).get("olsig-mcp") == "./bin/olsig-mcp.mjs"
+        assert pkg.get("dependencies", {}) == {}
+
+        with open("README.md", "r", encoding="utf-8") as f:
+            readme = f.read()
+
+        assert "moving to" not in readme.lower(), "stale 'moving to' text found in README.md"
+        assert "olsig.io/en/feed" not in readme, "stale olsig.io/en/feed link found in README.md"
+
+        print(f"server.json OK (description len={len(server['description'])})")
+        print("glama.json OK")
+        print("package.json OK")
+        print("README.md OK")
+        PY
+
+        python3 -m py_compile examples/client.py
+
+        python3 - <<'PY'
+        import json
+        import os
+        import subprocess
+        import sys
+        import threading
+        from http.server import BaseHTTPRequestHandler, HTTPServer
+
+        TOOLS = [
+            {"name": n}
+            for n in (
+                "resolve_market_concept",
+                "get_live_signals",
+                "get_money_flow",
+                "get_venue_spreads",
+                "get_track_record",
+                "get_briefings",
+                "run_semantic_contract",
+                "explain_causal_path",
+                "simulate_market_shock",
+            )
+        ]
+        RESOURCES = [
+            {"uri": "olsig://llms.txt"},
+            {"uri": "olsig://contracts"},
+            {"uri": "olsig://governance"},
+        ]
+
+        class Handler(BaseHTTPRequestHandler):
+            def log_message(self, fmt, *args):
+                pass
+
+            def do_POST(self):
+                length = int(self.headers.get("Content-Length", "0"))
+                req = json.loads(self.rfile.read(length).decode("utf-8"))
+                method = req.get("method")
+                req_id = req.get("id")
+                if method == "initialize":
+                    result = {
+                        "protocolVersion": "2025-11-25",
+                        "serverInfo": {"name": "olsig-public-mcp", "version": "1.0.0"},
+                    }
+                elif method == "tools/list":
+                    result = {"tools": TOOLS}
+                elif method == "resources/list":
+                    result = {"resources": RESOURCES}
+                elif method == "tools/call":
+                    payload = {
+                        "governance_policy_version": "2026-12-23.v6",
+                        "signals": [
+                            {"source": "polymarket", "title": "CI loopback signal", "metric": "62%"}
+                        ],
+                    }
+                    result = {
+                        "content": [
+                            {"type": "text", "text": "Olsig live signals (1)\n\n" + json.dumps(payload)}
+                        ]
+                    }
+                else:
+                    self.send_response(202)
+                    self.end_headers()
+                    return
+                body = json.dumps({"jsonrpc": "2.0", "id": req_id, "result": result}).encode("utf-8")
+                self.send_response(200)
+                self.send_header("Content-Type", "application/json")
+                self.send_header("Content-Length", str(len(body)))
+                self.end_headers()
+                self.wfile.write(body)
+
+        server = HTTPServer(("127.0.0.1", 0), Handler)
+        port = server.server_address[1]
+        thread = threading.Thread(target=server.serve_forever, daemon=True)
+        thread.start()
+        try:
+            env = dict(os.environ)
+            env["OLSIG_MCP_URL"] = f"http://127.0.0.1:{port}/mcp"
+            subprocess.run([sys.executable, "examples/client.py"], env=env, check=True)
+        finally:
+            server.shutdown()
+            server.server_close()
+        PY
+
+  - name: node-tests-and-stdio-smoke
+    image: node:22-alpine
+    commands:
+      - |
+        set -eu
+        node --version
+        npm --version
+
+        node --check src/server.mjs
+        node --check bin/olsig-mcp.mjs
+        node --check examples/client.mjs
+
+        OLSIG_SKIP_LIVE_TEST=1 npm test
+
+        node --input-type=module - <<'JS'
+        import assert from "node:assert/strict";
+        import { spawn } from "node:child_process";
+        import http from "node:http";
+
+        const TOOLS = [
+          "resolve_market_concept",
+          "get_live_signals",
+          "get_money_flow",
+          "get_venue_spreads",
+          "get_track_record",
+          "get_briefings",
+          "run_semantic_contract",
+          "explain_causal_path",
+          "simulate_market_shock",
+        ].map((name) => ({ name }));
+
+        const RESOURCES = [
+          { uri: "olsig://llms.txt" },
+          { uri: "olsig://contracts" },
+          { uri: "olsig://governance" },
+        ];
+
+        const server = http.createServer(async (req, res) => {
+          const chunks = [];
+          for await (const chunk of req) chunks.push(chunk);
+          const body = JSON.parse(Buffer.concat(chunks).toString("utf8"));
+
+          if (body.method === "notifications/initialized") {
+            res.writeHead(202);
+            res.end();
+            return;
+          }
+
+          let result;
+          if (body.method === "initialize") {
+            result = {
+              protocolVersion: "2025-11-25",
+              serverInfo: { name: "olsig-public-mcp", version: "1.0.0" },
+            };
+          } else if (body.method === "tools/list") {
+            result = { tools: TOOLS };
+          } else if (body.method === "resources/list") {
+            result = { resources: RESOURCES };
+          } else if (body.method === "tools/call") {
+            const payload = {
+              governance_policy_version: "2026-12-23.v6",
+              signals: [{ source: "polymarket", title: "CI loopback signal", metric: "62%" }],
+            };
+            result = {
+              content: [{ type: "text", text: "Olsig live signals (1)\n\n" + JSON.stringify(payload) }],
+            };
+          } else {
+            res.writeHead(404);
+            res.end();
+            return;
+          }
+
+          res.writeHead(200, { "Content-Type": "application/json" });
+          res.end(JSON.stringify({ jsonrpc: "2.0", id: body.id, result }));
+        });
+
+        await new Promise((resolve) => server.listen(0, "127.0.0.1", resolve));
+        const { port } = server.address();
+        const endpoint = "http://127.0.0.1:" + port + "/mcp";
+
+        try {
+          // 1. Smoke test examples/client.mjs
+          const clientExit = await new Promise((resolve, reject) => {
+            const child = spawn(process.execPath, ["examples/client.mjs"], {
+              env: { ...process.env, OLSIG_MCP_URL: endpoint },
+              stdio: "inherit",
+            });
+            child.once("error", reject);
+            child.once("close", resolve);
+          });
+          assert.equal(clientExit, 0, "examples/client.mjs exited with " + clientExit);
+
+          // 2. Verify CLI stdio handshake parity with Dockerfile entrypoint
+          const child = spawn(process.execPath, ["bin/olsig-mcp.mjs"], {
+            env: { ...process.env, OLSIG_MCP_URL: endpoint },
+            stdio: ["pipe", "pipe", "pipe"],
+          });
+          let stdout = "";
+          let stderr = "";
+          child.stdout.setEncoding("utf8");
+          child.stderr.setEncoding("utf8");
+          child.stdout.on("data", (c) => { stdout += c; });
+          child.stderr.on("data", (c) => { stderr += c; });
+
+          child.stdin.write(JSON.stringify({
+            jsonrpc: "2.0",
+            id: 1,
+            method: "initialize",
+            params: { protocolVersion: "2025-11-25", capabilities: {}, clientInfo: { name: "wp-ci", version: "1.0" } },
+          }) + "\n");
+          child.stdin.write(JSON.stringify({ jsonrpc: "2.0", method: "notifications/initialized" }) + "\n");
+          child.stdin.write(JSON.stringify({ jsonrpc: "2.0", id: 2, method: "tools/list", params: {} }) + "\n");
+          child.stdin.end();
+
+          const stdioExit = await new Promise((resolve, reject) => {
+            child.once("error", reject);
+            child.once("close", resolve);
+          });
+          assert.equal(stdioExit, 0, "bin/olsig-mcp.mjs exited with " + stdioExit + "; stderr=" + stderr);
+          const lines = stdout.split(/\r?\n/).map((l) => l.trim()).filter(Boolean);
+          assert.equal(lines.length, 2, "Expected 2 JSON-RPC responses (0 for notification), got " + lines.length);
+          const [initRes, toolsRes] = lines.map((l) => JSON.parse(l));
+          assert.equal(initRes.id, 1);
+          assert.equal(initRes.result.serverInfo.name, "olsig-public-mcp");
+          assert.equal(toolsRes.id, 2);
+          assert.equal(toolsRes.result.tools.length, 9);
+          console.log("Node stdio handshake OK (" + toolsRes.result.tools.length + " tools)");
+        } finally {
+          await new Promise((resolve) => server.close(resolve));
+        }
+        JS
+
+  - name: docker-build
+    image: moby/buildkit:v0.34.0-rootless
+    environment:
+      BUILDKIT_ADDR: tcp://buildkitd-ci.arc-buildkit-ci.svc.cluster.local:1234
+    commands:
+      - |
+        set -eu
+        build_ok=0
+        for attempt in 1 2 3; do
+          if buildctl --addr "$BUILDKIT_ADDR" build \
+            --progress=plain \
+            --frontend dockerfile.v0 \
+            --local context=. \
+            --local dockerfile=. \
+            --opt platform=linux/amd64; then
+            build_ok=1
+            break
+          fi
+          [ "$attempt" -lt 3 ] || exit 1
+          echo "docker-build buildctl attempt $attempt failed; retrying in 5s"
+          sleep 5
+        done
+        [ "$build_ok" -eq 1 ] || exit 1
