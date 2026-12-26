@@ -34,7 +34,7 @@ async function main() {
   const init = await rpc(1, "initialize", {
     protocolVersion: "2025-03-26",
     capabilities: {},
-    clientInfo: { name: "olsig-mcp-example-mjs", version: "1.0.0" },
+    clientInfo: { name: "olsig-mcp-example-mjs", version: "1.1.0" },
   });
   console.log("initialize:", init.serverInfo?.name, init.serverInfo?.version, init.protocolVersion);
 
@@ -52,7 +52,14 @@ async function main() {
     throw new Error(`Expected 3 resources, got ${resourceUris.length}`);
   }
 
-  const callResult = await rpc(4, "tools/call", {
+  const promptsResult = await rpc(4, "prompts/list");
+  const promptNames = (promptsResult.prompts || []).map((p) => p.name);
+  console.log(`prompts/list (${promptNames.length}):`, promptNames.join(", "));
+  if (promptNames.length !== 4) {
+    throw new Error(`Expected 4 prompts, got ${promptNames.length}`);
+  }
+
+  const callResult = await rpc(5, "tools/call", {
     name: "get_live_signals",
     arguments: { limit: 3, lang: "en" },
   });

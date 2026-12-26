@@ -27,7 +27,7 @@ def rpc(req_id: int, method: str, params: dict | None = None) -> dict:
         headers={
             "Content-Type": "application/json",
             "Accept": "application/json, text/event-stream",
-            "User-Agent": "olsig-mcp-example-py/1.0.0",
+            "User-Agent": "olsig-mcp-example-py/1.1.0",
         },
         method="POST",
     )
@@ -50,7 +50,7 @@ def main() -> int:
         {
             "protocolVersion": "2025-03-26",
             "capabilities": {},
-            "clientInfo": {"name": "olsig-mcp-example-py", "version": "1.0.0"},
+            "clientInfo": {"name": "olsig-mcp-example-py", "version": "1.1.0"},
         },
     )
     server_info = init.get("serverInfo", {})
@@ -73,8 +73,14 @@ def main() -> int:
     if len(resource_uris) != 3:
         raise RuntimeError(f"Expected 3 resources, got {len(resource_uris)}")
 
+    prompts = rpc(4, "prompts/list").get("prompts", [])
+    prompt_names = [p["name"] for p in prompts]
+    print(f"prompts/list ({len(prompt_names)}):", ", ".join(prompt_names))
+    if len(prompt_names) != 4:
+        raise RuntimeError(f"Expected 4 prompts, got {len(prompt_names)}")
+
     call_result = rpc(
-        4,
+        5,
         "tools/call",
         {"name": "get_live_signals", "arguments": {"limit": 3, "lang": "en"}},
     )

@@ -190,7 +190,7 @@ test(
         params: {
           protocolVersion: "2025-11-25",
           capabilities: {},
-          clientInfo: { name: "olsig-mcp-stdio-test", version: "1.0.0" },
+          clientInfo: { name: "olsig-mcp-stdio-test", version: "1.1.0" },
         },
       },
       { jsonrpc: "2.0", method: "notifications/initialized" },
@@ -339,7 +339,20 @@ test("AGENTS.md and architecture/contracts.json SSOT paths and forbidden core im
 test("server.json and README.md stay aligned with Strict-Flat MCP 10x and canonical Olsig discovery", () => {
   const repoRoot = path.resolve(__dirname, "..");
   const server = JSON.parse(fs.readFileSync(path.join(repoRoot, "server.json"), "utf8"));
+  const pkg = JSON.parse(fs.readFileSync(path.join(repoRoot, "package.json"), "utf8"));
+  const binSrc = fs.readFileSync(path.join(repoRoot, "bin/olsig-mcp.mjs"), "utf8");
   const readme = fs.readFileSync(path.join(repoRoot, "README.md"), "utf8");
+  const securityPath = path.join(repoRoot, "SECURITY.md");
+  assert.ok(fs.existsSync(securityPath), "SECURITY.md must exist");
+  const security = fs.readFileSync(securityPath, "utf8");
+
+  // Version parity across server.json, package.json, and CLI entrypoint
+  assert.match(server.version, /^\d+\.\d+\.\d+$/, "server.json version must be semver");
+  assert.equal(pkg.version, server.version, "package.json version must match server.json version");
+  assert.ok(
+    binSrc.includes(`const VERSION = "${server.version}";`),
+    `bin/olsig-mcp.mjs VERSION must match server.json (${server.version})`,
+  );
 
   // Official MCP Registry schema (2025-12-11/server.schema.json) invariants
   assert.equal(
@@ -351,6 +364,19 @@ test("server.json and README.md stay aligned with Strict-Flat MCP 10x and canoni
     typeof server.description === "string" && server.description.length >= 1 && server.description.length <= 100,
     `server.json description must be 1..100 chars, got ${server.description?.length}`,
   );
+  for (const kw of ["Polymarket", "Kalshi", "prediction market", "spreads", "whale", "macro", "Brier"]) {
+    assert.ok(
+      server.description.toLowerCase().includes(kw.toLowerCase()),
+      `server.json description must include discovery keyword '${kw}'`,
+    );
+  }
+
+  // SECURITY.md invariants (read-only zero-auth, zero PII/secrets, CC-BY-4.0, responsible disclosure)
+  assert.match(security, /read-only/i, "SECURITY.md must document read-only posture");
+  assert.match(security, /zero-auth/i, "SECURITY.md must document zero-auth posture");
+  assert.match(security, /pii/i, "SECURITY.md must document zero PII posture");
+  assert.match(security, /CC-BY-4\.0/, "SECURITY.md must document CC-BY-4.0 data license");
+  assert.match(security, /security\/advisories/i, "SECURITY.md must document responsible disclosure channel");
   assert.equal(server.websiteUrl, "https://olsig.io");
   assert.deepEqual(server.repository, {
     url: "https://github.com/jjongguet-org/olsig-mcp",

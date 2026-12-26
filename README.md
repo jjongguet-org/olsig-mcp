@@ -180,7 +180,7 @@ All 9 tools expose **strict-flat JSON Schemas** (`0` `oneOf`, `0` union `type` a
 | :--- | :--- | :--- | :--- |
 | `resolve_market_concept` | `q` | `lang` (`ko`/`en`), `hops` (`1-2`), `limit` (`1-20`) | Resolve a ticker, entity, or macro theme (e.g. `'NVDA'`, `'Samsung'`, `'Fed cut'`, `'USD/KRW'`) across Olsig's causal ontology to active prediction markets and impacted KR/US/SG assets. |
 | `get_live_signals` | — | **`q`** (keyword search, max 80 chars), `source` (`all`/`polymarket`/`kalshi`/`tradingeconomics`/`divergence`), `topic`, `lang`, `min_score` (`0-100`), `limit` (`1-200`), `signal_ids` | Fetch live Polymarket/Kalshi implied probabilities, 24h deltas (`pp`), volume, and scores — with case-insensitive **`q` keyword search** (e.g. `'Fed'`, `'tariff'`, `'NVDA'`) and topic/source filters. |
-| `get_money_flow` | — | `side` (`all`/`buy`/`sell`), `topic`, `lang`, `min_usd` (default `10000`), `limit` (`1-50`) | Fetch `$10K+` large-order money flow split explicitly into directional BUY entries and SELL exits with raw wallet addresses redacted. |
+| `get_money_flow` | — | `side` (`all`/`buy`/`sell`), **`topic`** (`macro`/`policy`/`crypto`/`equities`/`tech`/`geopolitics`/`culture`), `lang`, `min_usd` (default `10000`), `limit` (`1-50`) | Fetch `$10K+` large-order money flow split explicitly into directional BUY entries and SELL exits with **`topic` filtering** and raw wallet addresses redacted. |
 | `get_venue_spreads` | — | `min_spread_pp` (`0-50`), **`topic`** (`macro`/`policy`/`crypto`/`equities`/`tech`/`geopolitics`/`culture`), `lang`, `limit` (`1-50`) | Fetch equivalence-verified cross-venue probability spreads comparing Polymarket vs Kalshi on matched events, with **`topic` filtering**. |
 | `get_track_record` | — | `limit` (`1-100`), `compact` (`true`/`false`), `lang` | Audit Olsig's no-lookahead calibration ledger (Brier score, major-event vs all-market cohorts, 80–98% probability buckets, and settled outcomes). |
 | `get_briefings` | — | `kind` (`daily`/`whale`/`shock`/`spread`/`sector`/`calibration`), `slug`, `limit` (`1-50`), `lang` | List published Olsig research briefings by category or retrieve one full report by exact `slug`. |
@@ -442,6 +442,10 @@ Olsig operates under **Governance Policy `2026-12-23.v6`** (`non_commercial_zero
 - **Tier-0 prohibited redlines:** War/kinetic strikes/death/terror, South Korean domestic elections, sports & eSports wagering, criminal sentencing/trials, speech/tweet-count trivia, and personalized investment advice or betting access facilitation.
 
 > **Disclaimer:** Prediction market prices represent crowd-implied probabilities for informational research only — not Olsig investment advice, forecasts, or recommendations. Always cite the specific `olsig.io` URL, probability %, 24h delta (`%p`), venue, and observation timestamp.
+
+## Security & Responsible Disclosure
+
+See [SECURITY.md](SECURITY.md) for our read-only zero-auth posture, zero-PII/zero-secrets guarantees, CC-BY-4.0 data license, and responsible vulnerability disclosure policy.
 
 ## License
 
