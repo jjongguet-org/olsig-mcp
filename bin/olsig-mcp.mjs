@@ -9,7 +9,7 @@
 
 import { DEFAULT_ENDPOINT, createStdioBridge } from "../src/server.mjs";
 
-const VERSION = "1.0.0";
+const VERSION = "1.1.0";
 
 function printHelp() {
   process.stderr.write(

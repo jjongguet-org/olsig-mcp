@@ -1,6 +1,6 @@
 {
   "name": "olsig-mcp",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "Zero-auth MCP stdio-to-Streamable-HTTP bridge for the hosted Olsig Public Intelligence MCP server (https://olsig.io/mcp).",
   "type": "module",
   "license": "MIT",
@@ -25,6 +25,7 @@
     "bin/",
     "src/",
     "README.md",
+    "SECURITY.md",
     "LICENSE",
     "server.json",
     "glama.json"
