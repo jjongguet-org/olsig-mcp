@@ -8,6 +8,7 @@ Olsig (olsig.io) aggregates live Polymarket Gamma API and Kalshi v2 API implied 
 
 [![CI](https://github.com/jjongguet-org/olsig-mcp/actions/workflows/ci.yml/badge.svg)](https://github.com/jjongguet-org/olsig-mcp/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
+[![Citation: CFF 1.2.0](https://img.shields.io/badge/Citation-CFF%201.2.0-6366f1.svg)](CITATION.cff)
 [![Transport: Streamable HTTP](https://img.shields.io/badge/MCP-Streamable%20HTTP-0f766e.svg)](https://olsig.io/mcp)
 [![Auth: None](https://img.shields.io/badge/Auth-None%20(Zero%20API%20Key)-16a34a.svg)](https://olsig.io/.well-known/mcp.json)
 [![Olsig MCP Connector](https://glama.ai/mcp/connectors/io.olsig/public-intelligence/badges/score.svg)](https://glama.ai/mcp/connectors/io.olsig/public-intelligence)
@@ -442,6 +443,10 @@ Olsig operates under **Governance Policy `2026-12-23.v6`** (`non_commercial_zero
 - **Tier-0 prohibited redlines:** War/kinetic strikes/death/terror, South Korean domestic elections, sports & eSports wagering, criminal sentencing/trials, speech/tweet-count trivia, and personalized investment advice or betting access facilitation.
 
 > **Disclaimer:** Prediction market prices represent crowd-implied probabilities for informational research only — not Olsig investment advice, forecasts, or recommendations. Always cite the specific `olsig.io` URL, probability %, 24h delta (`%p`), venue, and observation timestamp.
+
+## Citation
+
+This repository includes a machine-readable [CITATION.cff](CITATION.cff) (CFF 1.2.0) manifest that powers GitHub's native **Cite this repository** widget and scholarly indexing. When citing Olsig in papers, benchmarks, or agent reports, reference `https://olsig.io` (or the specific signal/briefing URL), probability %, 24h delta (`%p`), venue, and observation timestamp.
 
 ## Security & Responsible Disclosure
 
