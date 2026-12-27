@@ -64,14 +64,14 @@ def main() -> int:
     tools = rpc(2, "tools/list").get("tools", [])
     tool_names = [t["name"] for t in tools]
     print(f"tools/list ({len(tool_names)}):", ", ".join(tool_names))
-    if len(tool_names) != 9:
-        raise RuntimeError(f"Expected 9 tools, got {len(tool_names)}")
+    if len(tool_names) != 10:
+        raise RuntimeError(f"Expected 10 tools, got {len(tool_names)}")
 
     resources = rpc(3, "resources/list").get("resources", [])
     resource_uris = [r["uri"] for r in resources]
     print(f"resources/list ({len(resource_uris)}):", ", ".join(resource_uris))
-    if len(resource_uris) != 3:
-        raise RuntimeError(f"Expected 3 resources, got {len(resource_uris)}")
+    if len(resource_uris) != 4:
+        raise RuntimeError(f"Expected 4 resources, got {len(resource_uris)}")
 
     prompts = rpc(4, "prompts/list").get("prompts", [])
     prompt_names = [p["name"] for p in prompts]

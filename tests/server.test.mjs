@@ -241,7 +241,7 @@ test(
     assert.equal(initRes.id, 1);
     assert.equal(initRes.result.serverInfo.name, "olsig-public-mcp");
     assert.equal(toolsRes.id, 2);
-    assert.equal(toolsRes.result.tools.length, 9);
+    assert.equal(toolsRes.result.tools.length, 10);
 
     // Strict-Flat MCP 10x invariants (0 oneOf, 0 union type arrays, q/topic/flat interventions).
     function collectStrictFlatViolations(node, loc = "") {
@@ -279,9 +279,10 @@ test(
     assert.equal(toolsByName.get("get_live_signals")?.inputSchema?.properties?.q?.type, "string");
     assert.equal(toolsByName.get("get_venue_spreads")?.inputSchema?.properties?.topic?.type, "string");
     assert.equal(toolsByName.get("simulate_market_shock")?.inputSchema?.properties?.interventions?.type, "string");
+    assert.equal(toolsByName.get("score_portfolio_exposure")?.inputSchema?.properties?.holdings?.type, "string");
 
     assert.equal(resourcesRes.id, 3);
-    assert.equal(resourcesRes.result.resources.length, 3);
+    assert.equal(resourcesRes.result.resources.length, 4);
     assert.equal(promptsRes.id, 4);
     assert.equal(promptsRes.result.prompts.length, 4);
     assert.equal(callRes.id, 5);
@@ -415,6 +416,7 @@ test("server.json and README.md stay aligned with Strict-Flat MCP 10x and canoni
     "run_semantic_contract",
     "explain_causal_path",
     "simulate_market_shock",
+    "score_portfolio_exposure",
   ];
   for (const tool of requiredTools) {
     assert.ok(readme.includes(`\`${tool}\``), `README.md missing tool ${tool}`);

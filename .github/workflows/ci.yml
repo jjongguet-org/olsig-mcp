@@ -95,6 +95,6 @@ jobs:
           init_res, tools_res = (json.loads(l) for l in lines)
           assert init_res["id"] == 1 and init_res["result"]["serverInfo"]["name"] == "olsig-public-mcp"
           tools = tools_res["result"]["tools"]
-          assert tools_res["id"] == 2 and len(tools) == 9, f"Expected 9 tools, got {len(tools)}"
+          assert tools_res["id"] == 2 and len(tools) == 10, f"Expected 10 tools, got {len(tools)}"
           print(f"Docker stdio handshake OK ({len(tools)} tools)")
           '
