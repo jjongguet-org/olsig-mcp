@@ -84,10 +84,12 @@ def main() -> int:
         "tools/call",
         {"name": "get_live_signals", "arguments": {"limit": 3, "lang": "en"}},
     )
-    text = call_result.get("content", [{}])[0].get("text", "")
-    if "\n\n" not in text:
-        raise RuntimeError(f"Unexpected get_live_signals text payload: {text[:200]}")
-    payload = json.loads(text.split("\n\n", 1)[1])
+    payload = call_result.get("structuredContent")
+    if not isinstance(payload, dict):
+        text = call_result.get("content", [{}])[0].get("text", "")
+        if "\n\n" not in text:
+            raise RuntimeError(f"Unexpected get_live_signals text payload: {text[:200]}")
+        payload = json.loads(text.rsplit("\n\n", 1)[1])
     signals = payload.get("signals", [])
     print(
         f"get_live_signals: returned {len(signals)} signal(s) "

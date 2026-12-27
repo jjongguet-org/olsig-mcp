@@ -283,13 +283,18 @@ test(
 
     assert.equal(resourcesRes.id, 3);
     assert.equal(resourcesRes.result.resources.length, 4);
+    const resUris = resourcesRes.result.resources.map((r) => r.uri);
+    assert.ok(resUris.includes("olsig://signals/live"), "resources/list must include olsig://signals/live");
     assert.equal(promptsRes.id, 4);
     assert.equal(promptsRes.result.prompts.length, 4);
     assert.equal(callRes.id, 5);
-    const text = callRes.result.content?.[0]?.text || "";
-    const sep = text.indexOf("\n\n");
-    assert.ok(sep > 0, "expected summary header + JSON payload");
-    const payload = JSON.parse(text.slice(sep + 2));
+    let payload = callRes.result.structuredContent;
+    if (!payload || typeof payload !== "object") {
+      const text = callRes.result.content?.[0]?.text || "";
+      const sep = text.lastIndexOf("\n\n");
+      assert.ok(sep > 0, "expected summary header + JSON payload");
+      payload = JSON.parse(text.slice(sep + 2));
+    }
     assert.ok(Array.isArray(payload.signals) && payload.signals.length >= 1);
   },
 );
