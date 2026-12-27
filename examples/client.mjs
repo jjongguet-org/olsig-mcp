@@ -41,8 +41,8 @@ async function main() {
   const toolsResult = await rpc(2, "tools/list");
   const toolNames = (toolsResult.tools || []).map((t) => t.name);
   console.log(`tools/list (${toolNames.length}):`, toolNames.join(", "));
-  if (toolNames.length !== 10) {
-    throw new Error(`Expected 10 tools, got ${toolNames.length}`);
+  if (toolNames.length !== 11) {
+    throw new Error(`Expected 11 tools, got ${toolNames.length}`);
   }
 
   const resourcesResult = await rpc(3, "resources/list");

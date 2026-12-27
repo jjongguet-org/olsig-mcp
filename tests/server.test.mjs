@@ -241,7 +241,7 @@ test(
     assert.equal(initRes.id, 1);
     assert.equal(initRes.result.serverInfo.name, "olsig-public-mcp");
     assert.equal(toolsRes.id, 2);
-    assert.equal(toolsRes.result.tools.length, 10);
+    assert.equal(toolsRes.result.tools.length, 11);
 
     // Strict-Flat MCP 10x invariants (0 oneOf, 0 union type arrays, q/topic/flat interventions).
     function collectStrictFlatViolations(node, loc = "") {
@@ -422,6 +422,7 @@ test("server.json and README.md stay aligned with Strict-Flat MCP 10x and canoni
     "explain_causal_path",
     "simulate_market_shock",
     "score_portfolio_exposure",
+    "get_asset_repricing_gap",
   ];
   for (const tool of requiredTools) {
     assert.ok(readme.includes(`\`${tool}\``), `README.md missing tool ${tool}`);

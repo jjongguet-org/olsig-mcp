@@ -47,7 +47,7 @@ Olsig (olsig.io) aggregates live Polymarket Gamma API and Kalshi v2 API implied 
 
 ## Try & Inspect on Glama
 
-Browse all 10 tools, inspect strict-flat schemas, check the live TDQS quality score (`A`), and test the server online using [Glama MCP Inspector](https://glama.ai/mcp/inspector) before connecting your client:
+Browse all 11 tools, inspect strict-flat schemas, check the live TDQS quality score (`A`), and test the server online using [Glama MCP Inspector](https://glama.ai/mcp/inspector) before connecting your client:
 
 - **Glama Connector (Hosted Endpoint, Ownership Verified):** [glama.ai/mcp/connectors/io.olsig/public-intelligence](https://glama.ai/mcp/connectors/io.olsig/public-intelligence)
 - **Glama Server (GitHub Repository, Claimed):** [glama.ai/mcp/servers/jjongguet-org/olsig-mcp](https://glama.ai/mcp/servers/jjongguet-org/olsig-mcp)
@@ -175,7 +175,7 @@ docker run -i --rm olsig-mcp
 
 ## Tools Reference (10 Read-Only, `$0`-LLM Tools)
 
-All 10 tools expose **strict-flat JSON Schemas** (`0` `oneOf`, `0` union `type` arrays) and declare `readOnlyHint: true`, `destructiveHint: false`, `idempotentHint: true`, and `openWorldHint: false`.
+All 11 tools expose **strict-flat JSON Schemas** (`0` `oneOf`, `0` union `type` arrays) and declare `readOnlyHint: true`, `destructiveHint: false`, `idempotentHint: true`, and `openWorldHint: false`.
 
 | Tool | Required Args | Key Optional Args | Description |
 | :--- | :--- | :--- | :--- |
@@ -189,6 +189,7 @@ All 10 tools expose **strict-flat JSON Schemas** (`0` `oneOf`, `0` union `type` 
 | `explain_causal_path` | `source`, `target` | `hops` (`1-3`), `limit` (`1-10`), `lang` | Trace directed causal propagation paths between a source concept/entity (e.g. `'fed_rate'`, `'middle_east'`) and a target asset/ticker (e.g. `'005930'`, `'NVDA'`, `'kospi'`). |
 | `simulate_market_shock` | **`interventions`** (flat string) | `max_hops` (`1-3`), `lang` | Run a deterministic (`$0`-LLM) counterfactual What-If shock simulation using a **strict-flat string** of comma-separated `node_id:delta` pairs (`"fed_rate_cut:+10,us_tariff:-5"` in pp or `"middle_east:0.55,fed_rate:-0.25"` in decimal) to estimate KR/US/SG asset impacts and lag waves. |
 | `score_portfolio_exposure` | **`holdings`** (flat string) | `shock` (`node_id:delta`), `lang` | Score deterministic (`$0`-LLM) event-risk exposure of a 1–15 holding portfolio (`"005930:40,NVDA:30,TLT:20,IBIT:10"`) against live prediction markets, causal spillover catalysts, conflicting/suggested hedges, and stress scenarios. |
+| `get_asset_repricing_gap` | **`slug`** (canonical asset slug) | `lang` | 1-call empirical repricing gap oracle combining live prediction-market implied move, spot move, repricing gap, `[p10..p90]` empirical range, Top-3 drivers, Brier calibration, and honest `_provenance`. |
 
 ### Live Verified Output Snippets
 
@@ -369,6 +370,7 @@ Captured directly from `POST https://olsig.io/mcp`.
 | :--- | :--- | :--- | :--- |
 | `olsig://portfolio/{holdings}` | Portfolio Exposure X-Ray | `application/json` | Deterministic `$0`-LLM portfolio exposure & scenario stress test for a comma-separated holdings list (e.g., `005930,NVDA,BTC`). |
 | `olsig://triggers/{token}` | Personalized Trigger Feed | `application/json` | Read-only live snapshot of an authenticated trigger token's matched market shifts. |
+| `olsig://repricing/{slug}` | Asset Repricing Gap Oracle Snapshot | `application/json` | 1-call empirical repricing gap snapshot with honest `_provenance` and `completions/complete` slug autocomplete. |
 
 ---
 
@@ -438,7 +440,7 @@ node examples/client.mjs
 python3 examples/client.py
 ```
 
-Both smoke scripts execute `initialize`, `tools/list` (asserts 10 tools), `resources/list` (asserts 4 resources), and `tools/call` (`get_live_signals`) against `https://olsig.io/mcp`.
+Both smoke scripts execute `initialize`, `tools/list` (asserts 11 tools), `resources/list` (asserts 4 resources), and `tools/call` (`get_live_signals`) against `https://olsig.io/mcp`.
 
 ---
 

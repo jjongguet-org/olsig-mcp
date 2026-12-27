@@ -79,7 +79,8 @@
         "run_semantic_contract",
         "explain_causal_path",
         "simulate_market_shock",
-        "score_portfolio_exposure"
+        "score_portfolio_exposure",
+        "get_asset_repricing_gap"
       ],
       "resources_count": 4,
       "prompts": [
