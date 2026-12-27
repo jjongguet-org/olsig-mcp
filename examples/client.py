@@ -64,8 +64,8 @@ def main() -> int:
     tools = rpc(2, "tools/list").get("tools", [])
     tool_names = [t["name"] for t in tools]
     print(f"tools/list ({len(tool_names)}):", ", ".join(tool_names))
-    if len(tool_names) != 10:
-        raise RuntimeError(f"Expected 10 tools, got {len(tool_names)}")
+    if len(tool_names) != 11:
+        raise RuntimeError(f"Expected 11 tools, got {len(tool_names)}")
 
     resources = rpc(3, "resources/list").get("resources", [])
     resource_uris = [r["uri"] for r in resources]
