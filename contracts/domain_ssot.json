@@ -80,7 +80,8 @@
         "explain_causal_path",
         "simulate_market_shock",
         "score_portfolio_exposure",
-        "get_asset_repricing_gap"
+        "get_asset_repricing_gap",
+        "get_wallet_profile"
       ],
       "resources_count": 4,
       "prompts": [
