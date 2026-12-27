@@ -63,12 +63,15 @@ async function main() {
     name: "get_live_signals",
     arguments: { limit: 3, lang: "en" },
   });
-  const text = callResult.content?.[0]?.text || "";
-  const sep = text.indexOf("\n\n");
-  if (sep === -1) {
-    throw new Error(`Unexpected get_live_signals text payload: ${text.slice(0, 200)}`);
+  let payload = callResult.structuredContent;
+  if (!payload || typeof payload !== "object") {
+    const text = callResult.content?.[0]?.text || "";
+    const sep = text.lastIndexOf("\n\n");
+    if (sep === -1) {
+      throw new Error(`Unexpected get_live_signals text payload: ${text.slice(0, 200)}`);
+    }
+    payload = JSON.parse(text.slice(sep + 2));
   }
-  const payload = JSON.parse(text.slice(sep + 2));
   const signals = payload.signals || [];
   console.log(`get_live_signals: returned ${signals.length} signal(s) (policy ${payload.governance_policy_version})`);
   for (const s of signals) {

@@ -354,7 +354,7 @@ Captured directly from `POST https://olsig.io/mcp`.
 
 ---
 
-## Resources Reference (3 Read-Only Resources)
+## Resources Reference (4 Read-Only Resources + 2 Resource Templates)
 
 | URI | Name | MIME Type | Description |
 | :--- | :--- | :--- | :--- |
@@ -362,6 +362,13 @@ Captured directly from `POST https://olsig.io/mcp`.
 | `olsig://contracts` | Olsig Semantic Contracts Catalog | `application/json` | Registry of the 6 public zero-LLM semantic analytics contracts exposed via `run_semantic_contract`. |
 | `olsig://governance` | Olsig Governance SSOT Policy | `application/json` | Zero-mirror governance policy snapshot compiled from `market_governance_policy.json` (non-commercial posture, jurisdiction profiles, coverage matrix, venue regulatory profiles). |
 | `olsig://signals/live` | Olsig Live Prediction Market Signals | `application/json` | Subscribable live snapshot of active Polymarket and Kalshi implied probabilities, 24h deltas (pp), and scores. |
+
+### Resource Templates (`resources/templates/list`)
+
+| URI Template | Name | MIME Type | Description |
+| :--- | :--- | :--- | :--- |
+| `olsig://portfolio/{holdings}` | Portfolio Exposure X-Ray | `application/json` | Deterministic `$0`-LLM portfolio exposure & scenario stress test for a comma-separated holdings list (e.g., `005930,NVDA,BTC`). |
+| `olsig://triggers/{token}` | Personalized Trigger Feed | `application/json` | Read-only live snapshot of an authenticated trigger token's matched market shifts. |
 
 ---
 
