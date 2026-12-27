@@ -18,7 +18,7 @@ Olsig (olsig.io) aggregates live Polymarket Gamma API and Kalshi v2 API implied 
 
 - **Zero-Rejection Strict-Flat JSON Schemas:** Every tool `inputSchema` and `outputSchema` ships with **`0` `oneOf` combinators** and **`0` union `type` arrays** — drop-in compatible with **Claude Code**, **Claude Desktop**, **Cursor**, **OpenAI Codex CLI**, **ChatGPT Apps**, **VS Code**, **Windsurf**, and **AGY (Antigravity)**.
 - **Direct Live Filtering & Flat Shock Strings:** Case-insensitive `q` keyword search on `get_live_signals`, `topic` filtering on `get_venue_spreads`, and flat-string `interventions` on `simulate_market_shock` (e.g. `"fed_rate_cut:+10,us_tariff:-5"` or `"middle_east:0.55,fed_rate:-0.25"`).
-- **Complete Zero-Auth Surface:** **9 read-only `$0`-LLM tools**, **3 resources**, and **4 workflow prompts** over Streamable HTTP with forward-dated `YYYY-MM-DD` protocol negotiation — zero API keys, zero paywalls, zero ads, and zero affiliate links.
+- **Complete Zero-Auth Surface:** **10 read-only `$0`-LLM tools**, **4 resources**, and **4 workflow prompts** over Streamable HTTP with forward-dated `YYYY-MM-DD` protocol negotiation — zero API keys, zero paywalls, zero ads, and zero affiliate links.
 
 ## Endpoint & Agent Discovery
 
@@ -47,7 +47,7 @@ Olsig (olsig.io) aggregates live Polymarket Gamma API and Kalshi v2 API implied 
 
 ## Try & Inspect on Glama
 
-Browse all 9 tools, inspect strict-flat schemas, check the live TDQS quality score (`A`), and test the server online using [Glama MCP Inspector](https://glama.ai/mcp/inspector) before connecting your client:
+Browse all 10 tools, inspect strict-flat schemas, check the live TDQS quality score (`A`), and test the server online using [Glama MCP Inspector](https://glama.ai/mcp/inspector) before connecting your client:
 
 - **Glama Connector (Hosted Endpoint, Ownership Verified):** [glama.ai/mcp/connectors/io.olsig/public-intelligence](https://glama.ai/mcp/connectors/io.olsig/public-intelligence)
 - **Glama Server (GitHub Repository, Claimed):** [glama.ai/mcp/servers/jjongguet-org/olsig-mcp](https://glama.ai/mcp/servers/jjongguet-org/olsig-mcp)
@@ -173,9 +173,9 @@ docker run -i --rm olsig-mcp
 
 ---
 
-## Tools Reference (9 Read-Only, `$0`-LLM Tools)
+## Tools Reference (10 Read-Only, `$0`-LLM Tools)
 
-All 9 tools expose **strict-flat JSON Schemas** (`0` `oneOf`, `0` union `type` arrays) and declare `readOnlyHint: true`, `destructiveHint: false`, `idempotentHint: true`, and `openWorldHint: false`.
+All 10 tools expose **strict-flat JSON Schemas** (`0` `oneOf`, `0` union `type` arrays) and declare `readOnlyHint: true`, `destructiveHint: false`, `idempotentHint: true`, and `openWorldHint: false`.
 
 | Tool | Required Args | Key Optional Args | Description |
 | :--- | :--- | :--- | :--- |
@@ -188,6 +188,7 @@ All 9 tools expose **strict-flat JSON Schemas** (`0` `oneOf`, `0` union `type` a
 | `run_semantic_contract` | `contract` | `lang`, `limit` (`1-50`), `region` (`all`/`KR`/`US`/`SG`), `side`, `min_spread_pp`, `min_usd`, `topic`, `q` | Execute one of 6 governed `$0`-LLM semantic contracts: `top_verified_spreads`, `whale_net_flow`, `term_structure_curve`, `calibration_bucket`, `asset_spillover_rank`, `regime_flips`. |
 | `explain_causal_path` | `source`, `target` | `hops` (`1-3`), `limit` (`1-10`), `lang` | Trace directed causal propagation paths between a source concept/entity (e.g. `'fed_rate'`, `'middle_east'`) and a target asset/ticker (e.g. `'005930'`, `'NVDA'`, `'kospi'`). |
 | `simulate_market_shock` | **`interventions`** (flat string) | `max_hops` (`1-3`), `lang` | Run a deterministic (`$0`-LLM) counterfactual What-If shock simulation using a **strict-flat string** of comma-separated `node_id:delta` pairs (`"fed_rate_cut:+10,us_tariff:-5"` in pp or `"middle_east:0.55,fed_rate:-0.25"` in decimal) to estimate KR/US/SG asset impacts and lag waves. |
+| `score_portfolio_exposure` | **`holdings`** (flat string) | `shock` (`node_id:delta`), `lang` | Score deterministic (`$0`-LLM) event-risk exposure of a 1–15 holding portfolio (`"005930:40,NVDA:30,TLT:20,IBIT:10"`) against live prediction markets, causal spillover catalysts, conflicting/suggested hedges, and stress scenarios. |
 
 ### Live Verified Output Snippets
 
@@ -360,6 +361,7 @@ Captured directly from `POST https://olsig.io/mcp`.
 | `olsig://llms.txt` | Olsig AI Citation & MCP Guide | `text/markdown` | Concise guide for citing Olsig URLs, probabilities, and using the hosted remote MCP server. |
 | `olsig://contracts` | Olsig Semantic Contracts Catalog | `application/json` | Registry of the 6 public zero-LLM semantic analytics contracts exposed via `run_semantic_contract`. |
 | `olsig://governance` | Olsig Governance SSOT Policy | `application/json` | Zero-mirror governance policy snapshot compiled from `market_governance_policy.json` (non-commercial posture, jurisdiction profiles, coverage matrix, venue regulatory profiles). |
+| `olsig://signals/live` | Olsig Live Prediction Market Signals | `application/json` | Subscribable live snapshot of active Polymarket and Kalshi implied probabilities, 24h deltas (pp), and scores. |
 
 ---
 
@@ -429,7 +431,7 @@ node examples/client.mjs
 python3 examples/client.py
 ```
 
-Both smoke scripts execute `initialize`, `tools/list` (asserts 9 tools), `resources/list` (asserts 3 resources), and `tools/call` (`get_live_signals`) against `https://olsig.io/mcp`.
+Both smoke scripts execute `initialize`, `tools/list` (asserts 10 tools), `resources/list` (asserts 4 resources), and `tools/call` (`get_live_signals`) against `https://olsig.io/mcp`.
 
 ---
 

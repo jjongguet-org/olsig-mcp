@@ -41,15 +41,15 @@ async function main() {
   const toolsResult = await rpc(2, "tools/list");
   const toolNames = (toolsResult.tools || []).map((t) => t.name);
   console.log(`tools/list (${toolNames.length}):`, toolNames.join(", "));
-  if (toolNames.length !== 9) {
-    throw new Error(`Expected 9 tools, got ${toolNames.length}`);
+  if (toolNames.length !== 10) {
+    throw new Error(`Expected 10 tools, got ${toolNames.length}`);
   }
 
   const resourcesResult = await rpc(3, "resources/list");
   const resourceUris = (resourcesResult.resources || []).map((r) => r.uri);
   console.log(`resources/list (${resourceUris.length}):`, resourceUris.join(", "));
-  if (resourceUris.length !== 3) {
-    throw new Error(`Expected 3 resources, got ${resourceUris.length}`);
+  if (resourceUris.length !== 4) {
+    throw new Error(`Expected 4 resources, got ${resourceUris.length}`);
   }
 
   const promptsResult = await rpc(4, "prompts/list");
