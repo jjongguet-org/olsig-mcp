@@ -1,0 +1,228 @@
+{
+  "$schema": "https://jjongguet.internal/schemas/domain_ssot.v2.schema.json",
+  "schemaVersion": "jjongguet.domain-ssot/v2",
+  "service": "olsig-mcp",
+  "repo": "jjongguet-org/olsig-mcp",
+  "ownerHost": "mbp",
+  "openapi_ref": null,
+  "external_ssot_refs": [
+    {
+      "id": "mcp_registry_server",
+      "path": "server.json",
+      "version": "1.1.0"
+    },
+    {
+      "id": "glama_manifest",
+      "path": "glama.json"
+    },
+    {
+      "id": "package_manifest",
+      "path": "package.json",
+      "version": "1.1.0"
+    },
+    {
+      "id": "architecture_contracts",
+      "path": "architecture/contracts.json",
+      "version": "jjongguet.contracts/v1"
+    },
+    {
+      "id": "citation_metadata",
+      "path": "CITATION.cff",
+      "version": "1.2.0"
+    },
+    {
+      "id": "upstream_olsig_mcp",
+      "repo": "jjongguet-org/olsig",
+      "path": "web/api/mcp.mjs"
+    },
+    {
+      "id": "upstream_olsig_mcp_catalog",
+      "repo": "jjongguet-org/olsig",
+      "path": "web/lib/mcp_catalog.mjs"
+    },
+    {
+      "id": "upstream_olsig_governance",
+      "repo": "jjongguet-org/olsig",
+      "path": "contracts/market_governance_policy.json",
+      "version": "2026-12-23.v6"
+    }
+  ],
+  "domain_entities": {
+    "JsonRpcMessage": {
+      "kind": "wire_message",
+      "source": "src/server.mjs",
+      "description": "Newline-delimited JSON-RPC 2.0 request, notification (no id -> zero stdout output), response, or error frame bridged between stdio and Streamable HTTP"
+    },
+    "BridgeSession": {
+      "kind": "runtime_state",
+      "source": "src/server.mjs",
+      "description": "In-memory session relay propagating MCP-Protocol-Version and Mcp-Session-Id headers across upstream POST requests"
+    },
+    "McpRegistryManifest": {
+      "kind": "manifest",
+      "source": "server.json",
+      "name": "io.olsig/public-intelligence",
+      "version": "1.1.0",
+      "remote_url": "https://olsig.io/mcp",
+      "governance_policy_version": "2026-12-23.v6"
+    },
+    "UpstreamMcpSurface": {
+      "kind": "consumed_contract",
+      "contract_id": "olsig.public-mcp.v1",
+      "tools": [
+        "resolve_market_concept",
+        "get_live_signals",
+        "get_money_flow",
+        "get_venue_spreads",
+        "get_track_record",
+        "get_briefings",
+        "run_semantic_contract",
+        "explain_causal_path",
+        "simulate_market_shock",
+        "score_portfolio_exposure"
+      ],
+      "resources_count": 4,
+      "prompts": [
+        "macro_brief_today",
+        "compare_polymarket_kalshi_spreads",
+        "check_asset_event_risk",
+        "audit_prediction_calibration"
+      ]
+    }
+  },
+  "state_machines": {
+    "stdio_bridge_lifecycle": {
+      "description": "Bridge stream lifecycle in src/server.mjs::createStdioBridge",
+      "states": ["idle", "running", "stopping", "closed"],
+      "initial": "idle",
+      "terminal": ["closed"],
+      "transitions": {
+        "idle": ["running"],
+        "running": ["stopping", "closed"],
+        "stopping": ["closed"],
+        "closed": []
+      }
+    },
+    "jsonrpc_line_dispatch": {
+      "description": "Per-line NDJSON handling and upstream Streamable HTTP forwarding lifecycle",
+      "states": [
+        "received",
+        "validated",
+        "forwarded",
+        "responded",
+        "suppressed_notification",
+        "errored"
+      ],
+      "initial": "received",
+      "terminal": ["responded", "suppressed_notification", "errored"],
+      "transitions": {
+        "received": ["validated", "errored"],
+        "validated": ["forwarded"],
+        "forwarded": ["responded", "suppressed_notification", "errored"],
+        "responded": [],
+        "suppressed_notification": [],
+        "errored": []
+      }
+    }
+  },
+  "error_codes": {
+    "jsonrpc_parse_error": {
+      "jsonrpc_code": -32700,
+      "retryable": false,
+      "category": "validation",
+      "description": "Invalid JSON on stdin line"
+    },
+    "jsonrpc_invalid_request": {
+      "jsonrpc_code": -32600,
+      "retryable": false,
+      "category": "validation",
+      "description": "Request line exceeds 64 KiB (MAX_LINE_BYTES) or parsed JSON is not an object/array"
+    },
+    "jsonrpc_internal_error": {
+      "jsonrpc_code": -32603,
+      "retryable": true,
+      "category": "upstream",
+      "description": "Upstream fetch failure, timeout (DEFAULT_TIMEOUT_MS), non-2xx HTTP status, body read failure, or unparseable upstream response"
+    },
+    "cli_exit_1": {
+      "exit_code": 1,
+      "retryable": false,
+      "category": "cli",
+      "description": "Unknown CLI flag, missing --endpoint value, disallowed endpoint scheme/host, or fatal startup error (diagnostics strictly on stderr)"
+    }
+  },
+  "policies_and_budgets": {
+    "version": "1.1.0",
+    "default_endpoint": "https://olsig.io/mcp",
+    "governance_policy_version": "2026-12-23.v6",
+    "monetization_posture": "non_commercial_zero_ad_zero_affiliate",
+    "max_line_bytes": 65536,
+    "default_timeout_ms": 25000,
+    "server_json_description_max_chars": 100,
+    "zero_runtime_dependencies": true,
+    "stdout_purity": "ndjson_jsonrpc_only_zero_notification_stdout",
+    "strict_flat_schema": true,
+    "zero_auth_read_only": true
+  },
+  "allowlists": {
+    "endpoint_schemes": ["https:"],
+    "loopback_http_hosts": ["127.0.0.1", "localhost", "::1", "[::1]"],
+    "accepted_upstream_content_types": [
+      "application/json",
+      "text/event-stream"
+    ],
+    "cli_flags": [
+      "--endpoint",
+      "--endpoint=<url>",
+      "-h",
+      "--help",
+      "-v",
+      "--version"
+    ],
+    "forbidden_core_imports": [
+      "node:child_process",
+      "node:fs",
+      "node:http",
+      "node:https",
+      "node:net"
+    ]
+  },
+  "env_contract": {
+    "OLSIG_MCP_URL": {
+      "required": false,
+      "secret": false,
+      "default": "https://olsig.io/mcp",
+      "description": "Optional upstream Streamable HTTP MCP URL override (overridden by --endpoint)"
+    },
+    "OLSIG_SKIP_LIVE_TEST": {
+      "required": false,
+      "secret": false,
+      "default": "0",
+      "description": "Set to '1' to skip the live https://olsig.io/mcp subprocess test in tests/server.test.mjs"
+    }
+  },
+  "metrics_contract": [
+    "upstream_mcp_tools_count",
+    "upstream_mcp_resources_count",
+    "upstream_mcp_prompts_count",
+    "strict_flat_schema_violations"
+  ],
+  "storage_and_runtime": {
+    "runtime": "node>=20.0.0",
+    "module_type": "esm",
+    "dependencies": {},
+    "storage": "stateless",
+    "bin_entrypoint": "bin/olsig-mcp.mjs",
+    "library_export": "src/server.mjs",
+    "docker_base_image": "node:22-alpine",
+    "docker_user": "mcp",
+    "docker_entrypoint": ["node", "/app/bin/olsig-mcp.mjs"]
+  },
+  "api_surface": {
+    "openapi_ref": null,
+    "non_openapi_routes": [
+      "stdio NDJSON JSON-RPC 2.0 bridge (bin/olsig-mcp.mjs -> POST https://olsig.io/mcp)",
+      "ESM export src/server.mjs (DEFAULT_ENDPOINT, validateEndpointUrl, parseSseJsonRpc, createStdioBridge)"
+    ]
+  }
+}
