@@ -3,8 +3,25 @@
   "name": "io.olsig/public-intelligence",
   "title": "Olsig Public Intelligence MCP",
   "description": "Free Polymarket & Kalshi prediction market odds, venue spreads, whale flows, macro & Brier ($0-LLM)",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "websiteUrl": "https://olsig.io",
+  "icons": [
+    {
+      "src": "https://olsig.io/icons/icon-512.png",
+      "mimeType": "image/png",
+      "sizes": ["512x512"]
+    },
+    {
+      "src": "https://olsig.io/icons/icon-192.png",
+      "mimeType": "image/png",
+      "sizes": ["192x192"]
+    },
+    {
+      "src": "https://olsig.io/favicon.svg",
+      "mimeType": "image/svg+xml",
+      "sizes": ["any"]
+    }
+  ],
   "repository": {
     "url": "https://github.com/jjongguet-org/olsig-mcp",
     "source": "github"

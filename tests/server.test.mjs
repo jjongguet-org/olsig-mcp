@@ -190,7 +190,7 @@ test(
         params: {
           protocolVersion: "2025-11-25",
           capabilities: {},
-          clientInfo: { name: "olsig-mcp-stdio-test", version: "1.1.0" },
+          clientInfo: { name: "olsig-mcp-stdio-test", version: "1.2.0" },
         },
       },
       { jsonrpc: "2.0", method: "notifications/initialized" },
@@ -237,9 +237,15 @@ test(
       .filter(Boolean);
     assert.equal(lines.length, 5, `expected 5 JSON-RPC responses (0 for notification), got ${lines.length}`);
 
+    const pkg = JSON.parse(fs.readFileSync(path.resolve(__dirname, "../package.json"), "utf8"));
     const [initRes, toolsRes, resourcesRes, promptsRes, callRes] = lines.map((l) => JSON.parse(l));
     assert.equal(initRes.id, 1);
     assert.equal(initRes.result.serverInfo.name, "olsig-public-mcp");
+    assert.equal(
+      initRes.result.serverInfo.version,
+      pkg.version,
+      `live serverInfo.version (${initRes.result.serverInfo.version}) must match package.json (${pkg.version})`,
+    );
     assert.equal(toolsRes.id, 2);
     assert.equal(toolsRes.result.tools.length, 12);
 
@@ -353,13 +359,35 @@ test("server.json and README.md stay aligned with Strict-Flat MCP 10x and canoni
   assert.ok(fs.existsSync(securityPath), "SECURITY.md must exist");
   const security = fs.readFileSync(securityPath, "utf8");
 
-  // Version parity across server.json, package.json, and CLI entrypoint
+  // Version parity across server.json, package.json, CLI entrypoint, and contracts/domain_ssot.json
+  const domainSsot = JSON.parse(fs.readFileSync(path.join(repoRoot, "contracts/domain_ssot.json"), "utf8"));
   assert.match(server.version, /^\d+\.\d+\.\d+$/, "server.json version must be semver");
   assert.equal(pkg.version, server.version, "package.json version must match server.json version");
   assert.ok(
     binSrc.includes(`const VERSION = "${server.version}";`),
     `bin/olsig-mcp.mjs VERSION must match server.json (${server.version})`,
   );
+  assert.equal(
+    domainSsot.domain_entities?.McpRegistryManifest?.version,
+    server.version,
+    "contracts/domain_ssot.json McpRegistryManifest.version must match server.json",
+  );
+  assert.equal(
+    domainSsot.policies_and_budgets?.version,
+    server.version,
+    "contracts/domain_ssot.json policies_and_budgets.version must match server.json",
+  );
+  for (const refId of ["mcp_registry_server", "package_manifest"]) {
+    const ref = domainSsot.external_ssot_refs?.find((r) => r.id === refId);
+    assert.equal(
+      ref?.version,
+      server.version,
+      `contracts/domain_ssot.json external_ssot_refs[${refId}].version must match server.json`,
+    );
+  }
+  assert.equal(domainSsot.domain_entities?.UpstreamMcpSurface?.tools?.length, 12);
+  assert.equal(domainSsot.domain_entities?.UpstreamMcpSurface?.resources_count, 4);
+  assert.equal(domainSsot.domain_entities?.UpstreamMcpSurface?.prompts?.length, 4);
 
   // Official MCP Registry schema (2025-12-11/server.schema.json) invariants
   assert.equal(
