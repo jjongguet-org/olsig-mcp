@@ -465,6 +465,9 @@ test("server.json and README.md stay aligned with Strict-Flat MCP 10x and canoni
     "https://olsig.io/about",
     "https://olsig.io/track-record",
     "https://olsig.io/compare/polymarket-vs-kalshi",
+    "https://olsig.io/pricing",
+    "https://olsig.io/ko/pricing",
+    "https://olsig.io/.well-known/mcp/server-card.json",
     "https://olsig.io/api/public/signals.csv",
     "https://olsig.io/api/public/track-record.csv",
     "Accept: text/markdown",
@@ -474,6 +477,42 @@ test("server.json and README.md stay aligned with Strict-Flat MCP 10x and canoni
   for (const snippet of requiredUrls) {
     assert.ok(readme.includes(snippet), `README.md missing required canonical link/header: ${snippet}`);
   }
+
+  const eventHubs = [
+    "fomc-rate-odds",
+    "us-cpi-inflation-odds",
+    "us-recession-odds",
+    "us-tariff-trade-odds",
+    "btc-price-odds",
+    "bok-rate-odds",
+    "usdkrw-fx-odds",
+    "ai-frontier-model-odds",
+  ];
+  for (const slug of eventHubs) {
+    assert.ok(
+      readme.includes(`https://olsig.io/events/${slug}`),
+      `README.md missing EN event hub: /events/${slug}`,
+    );
+    assert.ok(
+      readme.includes(`https://olsig.io/ko/events/${slug}`),
+      `README.md missing KO event hub: /ko/events/${slug}`,
+    );
+  }
+
+  // server.json canonical SEP-2127 server card & open-data pointers
+  assert.equal(
+    server._meta?.["io.olsig/governance"]?.server_card,
+    "https://olsig.io/.well-known/mcp/server-card.json",
+  );
+  assert.equal(server._meta?.["io.olsig/governance"]?.pricing, "https://olsig.io/pricing");
+  assert.equal(server._meta?.["io.olsig/governance"]?.track_record, "https://olsig.io/track-record");
+
+  // Governance v7 forward-safety: no outbound markdown links to venue/social domains
+  const forbiddenOutboundLinkRe = /\]\(https?:\/\/(?:www\.)?(?:polymarket|kalshi|x)\.com\b/i;
+  assert.equal(forbiddenOutboundLinkRe.test(readme), false, "README.md must not contain outbound venue/social links");
+  const cffRaw = fs.readFileSync(path.join(repoRoot, "CITATION.cff"), "utf8");
+  assert.equal(/https?:\/\/(?:www\.)?(?:polymarket|kalshi|x)\.com\b/i.test(cffRaw), false, "CITATION.cff must not link to venue/social domains");
+  assert.equal(/https?:\/\/(?:www\.)?(?:polymarket|kalshi|x)\.com\b/i.test(JSON.stringify(server)), false, "server.json must not link to venue/social domains");
 
   // Guard against stale copy
   assert.equal(readme.toLowerCase().includes("moving to"), false, "README.md must not contain stale 'moving to'");

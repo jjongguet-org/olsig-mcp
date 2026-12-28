@@ -32,8 +32,9 @@ Olsig (olsig.io) aggregates live Polymarket Gamma API and Kalshi v2 API implied 
 | **Governance Policy** | `2026-12-23.v6` (`non_commercial_zero_ad_zero_affiliate`) |
 | **Live Terminal (EN / KO)** | [olsig.io](https://olsig.io) (Canonical EN) · [olsig.io/ko](https://olsig.io/ko) (Korean, KCSC-isolated) |
 | **Entity Home & Methodology** | [olsig.io/about](https://olsig.io/about) · [olsig.io/ko/about](https://olsig.io/ko/about) |
-| **Brier Calibration Ledger** | [olsig.io/track-record](https://olsig.io/track-record) (no-lookahead settled outcomes) |
+| **Brier Calibration Ledger** | [olsig.io/track-record](https://olsig.io/track-record) (no-lookahead settled outcomes · [CSV](https://olsig.io/api/public/track-record.csv?lang=en), [data license](https://olsig.io/terms#data-license)) |
 | **Polymarket vs Kalshi Spreads** | [olsig.io/compare/polymarket-vs-kalshi](https://olsig.io/compare/polymarket-vs-kalshi) |
+| **`$0 Forever` Open-Data** | [olsig.io/pricing](https://olsig.io/pricing) · [olsig.io/ko/pricing](https://olsig.io/ko/pricing) |
 | **Discovery Card** | [`/.well-known/mcp.json`](https://olsig.io/.well-known/mcp.json) |
 | **Official Registry Manifest** | [`/.well-known/mcp/server.json`](https://olsig.io/.well-known/mcp/server.json) |
 | **SEP-2127 Server Card** | [`/.well-known/mcp/server-card.json`](https://olsig.io/.well-known/mcp/server-card.json) |
@@ -388,14 +389,28 @@ Exposed via `prompts/list` and `prompts/get` for one-click agent workflows:
 
 ---
 
-## Live Terminal, CC-BY-4.0 CSV Exports & `Accept: text/markdown` Agent Endpoints
+## Live Terminal, Open-Data CSV Exports & `Accept: text/markdown` Agent Endpoints
 
 ### Bilingual Live Terminals & Core Hubs
 
 - **Live Terminal (EN / KO):** [`https://olsig.io`](https://olsig.io) · [`https://olsig.io/ko`](https://olsig.io/ko)
 - **Canonical Entity & Methodology:** [`https://olsig.io/about`](https://olsig.io/about) · [`https://olsig.io/ko/about`](https://olsig.io/ko/about)
-- **No-Lookahead Brier Calibration Ledger:** [`https://olsig.io/track-record`](https://olsig.io/track-record) · [`https://olsig.io/ko/track-record`](https://olsig.io/ko/track-record)
+- **No-Lookahead Brier Calibration Ledger:** [`https://olsig.io/track-record`](https://olsig.io/track-record) · [`https://olsig.io/ko/track-record`](https://olsig.io/ko/track-record) · CSV: [`https://olsig.io/api/public/track-record.csv`](https://olsig.io/api/public/track-record.csv) ([data license](https://olsig.io/terms#data-license))
 - **Polymarket vs Kalshi Live Spread Hub:** [`https://olsig.io/compare/polymarket-vs-kalshi`](https://olsig.io/compare/polymarket-vs-kalshi) · [`https://olsig.io/ko/compare/polymarket-vs-kalshi`](https://olsig.io/ko/compare/polymarket-vs-kalshi)
+- **`$0 Forever` Open-Data Pricing:** [`https://olsig.io/pricing`](https://olsig.io/pricing) · [`https://olsig.io/ko/pricing`](https://olsig.io/ko/pricing)
+
+### Permanent Recurring Event Hubs (8 Hubs, EN & KO)
+
+| Event Hub | English URL | Korean URL |
+| :--- | :--- | :--- |
+| FOMC Rate Odds | [`https://olsig.io/events/fomc-rate-odds`](https://olsig.io/events/fomc-rate-odds) | [`https://olsig.io/ko/events/fomc-rate-odds`](https://olsig.io/ko/events/fomc-rate-odds) |
+| US CPI Inflation Odds | [`https://olsig.io/events/us-cpi-inflation-odds`](https://olsig.io/events/us-cpi-inflation-odds) | [`https://olsig.io/ko/events/us-cpi-inflation-odds`](https://olsig.io/ko/events/us-cpi-inflation-odds) |
+| US Recession Odds | [`https://olsig.io/events/us-recession-odds`](https://olsig.io/events/us-recession-odds) | [`https://olsig.io/ko/events/us-recession-odds`](https://olsig.io/ko/events/us-recession-odds) |
+| US Tariff & Trade Odds | [`https://olsig.io/events/us-tariff-trade-odds`](https://olsig.io/events/us-tariff-trade-odds) | [`https://olsig.io/ko/events/us-tariff-trade-odds`](https://olsig.io/ko/events/us-tariff-trade-odds) |
+| Bitcoin (BTC) Price Odds | [`https://olsig.io/events/btc-price-odds`](https://olsig.io/events/btc-price-odds) | [`https://olsig.io/ko/events/btc-price-odds`](https://olsig.io/ko/events/btc-price-odds) |
+| Bank of Korea (BOK) Rate Odds | [`https://olsig.io/events/bok-rate-odds`](https://olsig.io/events/bok-rate-odds) | [`https://olsig.io/ko/events/bok-rate-odds`](https://olsig.io/ko/events/bok-rate-odds) |
+| USD/KRW FX Odds | [`https://olsig.io/events/usdkrw-fx-odds`](https://olsig.io/events/usdkrw-fx-odds) | [`https://olsig.io/ko/events/usdkrw-fx-odds`](https://olsig.io/ko/events/usdkrw-fx-odds) |
+| AI Frontier Model Odds | [`https://olsig.io/events/ai-frontier-model-odds`](https://olsig.io/events/ai-frontier-model-odds) | [`https://olsig.io/ko/events/ai-frontier-model-odds`](https://olsig.io/ko/events/ai-frontier-model-odds) |
 
 ### Native `Accept: text/markdown` Content Negotiation
 
@@ -407,14 +422,14 @@ curl -H "Accept: text/markdown" https://olsig.io/track-record
 curl -H "Accept: text/markdown" https://olsig.io/compare/polymarket-vs-kalshi
 ```
 
-### Open-Data RSS, JSON Feed & Keyless CSV Exports (CC-BY-4.0)
+### Open-Data RSS, JSON Feed & Keyless CSV Exports
 
-All open-data feeds and CSV exports are keyless, CORS-enabled, and licensed under **CC-BY-4.0**. English feeds live at the root (`https://olsig.io/feed.*`) and Korean feeds under `/ko/` (`https://olsig.io/ko/feed.*`).
+All open-data feeds and CSV exports are keyless and CORS-enabled (`CC-BY-4.0` for Olsig original commentary & aggregated outputs; raw upstream odds retain respective provider terms — see [olsig.io/terms#data-license](https://olsig.io/terms#data-license)). English feeds live at the root (`https://olsig.io/feed.*`) and Korean feeds under `/ko/` (`https://olsig.io/ko/feed.*`).
 
 | Feed / Export | Format | English URL | Korean URL |
 | :--- | :--- | :--- | :--- |
-| Live Signals Export | CSV (CC-BY-4.0) | `https://olsig.io/api/public/signals.csv?lang=en&limit=200` | `https://olsig.io/api/public/signals.csv` |
-| Track Record Ledger | CSV (CC-BY-4.0) | `https://olsig.io/api/public/track-record.csv?lang=en` | `https://olsig.io/api/public/track-record.csv` |
+| Live Signals Export | CSV ([data license](https://olsig.io/terms#data-license)) | `https://olsig.io/api/public/signals.csv?lang=en&limit=200` | `https://olsig.io/api/public/signals.csv` |
+| Track Record Ledger | CSV ([data license](https://olsig.io/terms#data-license)) | `https://olsig.io/api/public/track-record.csv?lang=en` | `https://olsig.io/api/public/track-record.csv` |
 | Combined Movers & Reports | JSON Feed 1.1 | `https://olsig.io/feed.json` | `https://olsig.io/ko/feed.json` |
 | Combined Movers & Reports | RSS 2.0 | `https://olsig.io/feed.xml` | `https://olsig.io/ko/feed.xml` |
 | Research Briefings (up to 40) | JSON Feed 1.1 | `https://olsig.io/feed/briefings.json` | `https://olsig.io/ko/feed/briefings.json` |
@@ -467,4 +482,4 @@ See [SECURITY.md](SECURITY.md) for our read-only zero-auth posture, zero-PII/zer
 ## License
 
 - Repository manifests, examples, and documentation: [MIT License](LICENSE) (© 2026 Olsig / `jjongguet-org`).
-- Olsig open data & CSV exports: see [olsig.io/terms#data-license](https://olsig.io/terms#data-license) (CC-BY-4.0). Upstream market odds and official filings remain owned by their respective providers.
+- Olsig open data & CSV exports: CC-BY-4.0 for Olsig original commentary & aggregated outputs; raw upstream odds retain respective provider terms — see [olsig.io/terms#data-license](https://olsig.io/terms#data-license).
