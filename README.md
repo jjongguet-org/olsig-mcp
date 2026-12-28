@@ -32,11 +32,12 @@ Olsig (olsig.io) aggregates live Polymarket Gamma API and Kalshi v2 API implied 
 | **Governance Policy** | `2026-12-23.v6` (`non_commercial_zero_ad_zero_affiliate`) |
 | **Live Terminal (EN / KO)** | [olsig.io](https://olsig.io) (Canonical EN) · [olsig.io/ko](https://olsig.io/ko) (Korean, KCSC-isolated) |
 | **Entity Home & Methodology** | [olsig.io/about](https://olsig.io/about) · [olsig.io/ko/about](https://olsig.io/ko/about) |
-| **Brier Calibration Ledger** | [olsig.io/track-record](https://olsig.io/track-record) (no-lookahead settled outcomes) |
+| **Brier Calibration Ledger** | [olsig.io/track-record](https://olsig.io/track-record) (no-lookahead settled outcomes · [CC-BY-4.0 CSV](https://olsig.io/api/public/track-record.csv?lang=en)) |
 | **Polymarket vs Kalshi Spreads** | [olsig.io/compare/polymarket-vs-kalshi](https://olsig.io/compare/polymarket-vs-kalshi) |
+| **`$0 Forever` Open-Data** | [olsig.io/pricing](https://olsig.io/pricing) · [olsig.io/ko/pricing](https://olsig.io/ko/pricing) |
 | **Discovery Card** | [`/.well-known/mcp.json`](https://olsig.io/.well-known/mcp.json) |
 | **Official Registry Manifest** | [`/.well-known/mcp/server.json`](https://olsig.io/.well-known/mcp/server.json) |
-| **SEP-2127 Server Card** | [`/.well-known/mcp/server-card.json`](https://olsig.io/.well-known/mcp/server-card.json) |
+| **SEP-2127 Server Card** | [`/mcp/server-card`](https://olsig.io/mcp/server-card) (canonical; alias: [`/.well-known/mcp/server-card.json`](https://olsig.io/.well-known/mcp/server-card.json)) |
 | **Agent Discovery Mesh** | [`/.well-known/ai-catalog.json`](https://olsig.io/.well-known/ai-catalog.json) · [`/.well-known/agent-card.json`](https://olsig.io/.well-known/agent-card.json) · [`/.well-known/api-catalog`](https://olsig.io/.well-known/api-catalog) |
 | **OpenAPI 3.1 Spec** | [`/openapi.json`](https://olsig.io/openapi.json) |
 | **AI Citation Guide** | [`/llms.txt`](https://olsig.io/llms.txt) · [`/llms-full.txt`](https://olsig.io/llms-full.txt) |
@@ -394,8 +395,22 @@ Exposed via `prompts/list` and `prompts/get` for one-click agent workflows:
 
 - **Live Terminal (EN / KO):** [`https://olsig.io`](https://olsig.io) · [`https://olsig.io/ko`](https://olsig.io/ko)
 - **Canonical Entity & Methodology:** [`https://olsig.io/about`](https://olsig.io/about) · [`https://olsig.io/ko/about`](https://olsig.io/ko/about)
-- **No-Lookahead Brier Calibration Ledger:** [`https://olsig.io/track-record`](https://olsig.io/track-record) · [`https://olsig.io/ko/track-record`](https://olsig.io/ko/track-record)
+- **No-Lookahead Brier Calibration Ledger (CC-BY-4.0):** [`https://olsig.io/track-record`](https://olsig.io/track-record) · [`https://olsig.io/ko/track-record`](https://olsig.io/ko/track-record) · CSV: [`https://olsig.io/api/public/track-record.csv`](https://olsig.io/api/public/track-record.csv)
 - **Polymarket vs Kalshi Live Spread Hub:** [`https://olsig.io/compare/polymarket-vs-kalshi`](https://olsig.io/compare/polymarket-vs-kalshi) · [`https://olsig.io/ko/compare/polymarket-vs-kalshi`](https://olsig.io/ko/compare/polymarket-vs-kalshi)
+- **`$0 Forever` Open-Data Pricing:** [`https://olsig.io/pricing`](https://olsig.io/pricing) · [`https://olsig.io/ko/pricing`](https://olsig.io/ko/pricing)
+
+### Permanent Recurring Event Hubs (8 Hubs, EN & KO)
+
+| Event Hub | English URL | Korean URL |
+| :--- | :--- | :--- |
+| FOMC Rate Odds | [`https://olsig.io/events/fomc-rate-odds`](https://olsig.io/events/fomc-rate-odds) | [`https://olsig.io/ko/events/fomc-rate-odds`](https://olsig.io/ko/events/fomc-rate-odds) |
+| US CPI Inflation Odds | [`https://olsig.io/events/us-cpi-inflation-odds`](https://olsig.io/events/us-cpi-inflation-odds) | [`https://olsig.io/ko/events/us-cpi-inflation-odds`](https://olsig.io/ko/events/us-cpi-inflation-odds) |
+| US Recession Odds | [`https://olsig.io/events/us-recession-odds`](https://olsig.io/events/us-recession-odds) | [`https://olsig.io/ko/events/us-recession-odds`](https://olsig.io/ko/events/us-recession-odds) |
+| US Tariff & Trade Odds | [`https://olsig.io/events/us-tariff-trade-odds`](https://olsig.io/events/us-tariff-trade-odds) | [`https://olsig.io/ko/events/us-tariff-trade-odds`](https://olsig.io/ko/events/us-tariff-trade-odds) |
+| Bitcoin (BTC) Price Odds | [`https://olsig.io/events/btc-price-odds`](https://olsig.io/events/btc-price-odds) | [`https://olsig.io/ko/events/btc-price-odds`](https://olsig.io/ko/events/btc-price-odds) |
+| Bank of Korea (BOK) Rate Odds | [`https://olsig.io/events/bok-rate-odds`](https://olsig.io/events/bok-rate-odds) | [`https://olsig.io/ko/events/bok-rate-odds`](https://olsig.io/ko/events/bok-rate-odds) |
+| USD/KRW FX Odds | [`https://olsig.io/events/usdkrw-fx-odds`](https://olsig.io/events/usdkrw-fx-odds) | [`https://olsig.io/ko/events/usdkrw-fx-odds`](https://olsig.io/ko/events/usdkrw-fx-odds) |
+| AI Frontier Model Odds | [`https://olsig.io/events/ai-frontier-model-odds`](https://olsig.io/events/ai-frontier-model-odds) | [`https://olsig.io/ko/events/ai-frontier-model-odds`](https://olsig.io/ko/events/ai-frontier-model-odds) |
 
 ### Native `Accept: text/markdown` Content Negotiation
 
