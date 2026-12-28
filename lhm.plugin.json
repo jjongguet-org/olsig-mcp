@@ -128,8 +128,148 @@
   ],
   "tools": [
     {
+      "name": "analyze_macro_impact",
+      "description": "Use when answering multi-hop macro, policy, FX, or asset-impact questions in one compact (<=1,200 tokens) call combining ontology concept resolution, verified Polymarket vs Kalshi spreads, empirical repricing gap, and settled Brier calibration. / 사용 시점: 연준 금리·관세·환율·반도체 등 거시 변수와 연관 자산 파급, 거래소 괴리, Brier 보정 기록을 한 번에 요약할 때. / Do NOT use when you need raw unfiltered market lists (use get_live_signals), individual wallet forensics (use get_wallet_profile), or full briefing prose (use get_briefings).",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "query": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200,
+            "description": "Macro question, entity, ticker, or theme (EN or KO, e.g. 'Fed cut NVDA USD/KRW')."
+          },
+          "lang": {
+            "type": "string",
+            "enum": [
+              "en",
+              "ko"
+            ],
+            "default": "en",
+            "description": "Jurisdiction surface language (en=US/global, ko=KR KCSC resilient)."
+          },
+          "horizon_days": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 90,
+            "default": 14,
+            "description": "Lookback/horizon window in days (1-90, default 14)."
+          }
+        },
+        "required": [
+          "query"
+        ],
+        "additionalProperties": false
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "query": {
+            "type": "string"
+          },
+          "lang": {
+            "type": "string"
+          },
+          "horizon_days": {
+            "type": "integer"
+          },
+          "matched_concepts": {
+            "type": "array",
+            "items": {
+              "type": "object"
+            }
+          },
+          "top_markets": {
+            "type": "array",
+            "items": {
+              "type": "object"
+            }
+          },
+          "venue_spreads": {
+            "type": "array",
+            "items": {
+              "type": "object"
+            }
+          },
+          "asset_impacts": {
+            "type": "array",
+            "items": {
+              "type": "object"
+            }
+          },
+          "repricing_gap": {
+            "type": "object"
+          },
+          "calibration": {
+            "type": "object"
+          },
+          "verdict": {
+            "type": "string"
+          },
+          "surface_profile": {
+            "type": "string"
+          },
+          "governance_policy_version": {
+            "type": "string"
+          },
+          "disclaimer": {
+            "type": "string"
+          },
+          "canonical_url": {
+            "type": "string"
+          },
+          "suggested_citation": {
+            "type": "string"
+          },
+          "as_of": {
+            "type": "string"
+          },
+          "license": {
+            "type": "string"
+          },
+          "citation_url": {
+            "type": "string"
+          },
+          "markdown_citation": {
+            "type": "string"
+          },
+          "source_attribution": {
+            "type": "string"
+          },
+          "_provenance": {
+            "type": "object"
+          }
+        },
+        "required": [
+          "query",
+          "lang",
+          "horizon_days",
+          "matched_concepts",
+          "top_markets",
+          "venue_spreads",
+          "asset_impacts",
+          "calibration",
+          "canonical_url",
+          "suggested_citation",
+          "as_of",
+          "license",
+          "citation_url",
+          "source_attribution",
+          "_provenance"
+        ],
+        "additionalProperties": true
+      },
+      "annotations": {
+        "title": "Analyze Macro Impact (1-Hop Composite)",
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false
+      }
+    },
+    {
       "name": "resolve_market_concept",
-      "description": "Use when mapping a ticker, entity, or macro theme (e.g. 'NVDA', 'Samsung', 'Fed cut', 'USD/KRW') to active prediction markets and impacted KR/US/SG assets via Olsig's causal ontology. Do NOT use when you already have numeric signal IDs or want raw market keyword filtering (use get_live_signals), or when tracing a specific A->B pair (use explain_causal_path). Call with q plus optional hops (1-2) and lang ('en'|'ko'). Returns matched_nodes, downstream_assets, paths, upstream_signals, and verdict.",
+      "description": "Use when mapping a ticker, entity, or macro theme (e.g. 'NVDA', 'Samsung', 'Fed cut', 'USD/KRW') to active prediction markets and impacted KR/US/SG assets via Olsig's causal ontology. / 사용 시점: 종목·티커·거시 테마와 연결된 예측시장과 한·미·싱 연관 자산을 찾을 때. / Do NOT use when you already have numeric signal IDs or want raw market keyword filtering (use get_live_signals), want a 1-hop summary with spreads and Brier calibration (use analyze_macro_impact), or when tracing a specific A->B pair (use explain_causal_path).",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -255,6 +395,18 @@
           "generated_at": {
             "type": "string"
           },
+          "canonical_url": {
+            "type": "string"
+          },
+          "suggested_citation": {
+            "type": "string"
+          },
+          "as_of": {
+            "type": "string"
+          },
+          "license": {
+            "type": "string"
+          },
           "citation_url": {
             "type": "string"
           },
@@ -269,6 +421,10 @@
           }
         },
         "required": [
+          "canonical_url",
+          "suggested_citation",
+          "as_of",
+          "license",
           "citation_url",
           "source_attribution",
           "_provenance"
@@ -285,7 +441,7 @@
     },
     {
       "name": "get_live_signals",
-      "description": "Use when fetching live Polymarket/Kalshi implied probabilities, 24h deltas (pp), volume, or specific numeric signal_ids filtered by keyword q, source, topic, or min_score. Do NOT use when comparing cross-venue spreads on matched events (use get_venue_spreads), inspecting $10K+ whale orders (use get_money_flow), or mapping causal stock impacts (use resolve_market_concept). Pass q (e.g. 'Fed', 'tariff') or topic (e.g. 'macro', 'crypto') to narrow live markets. Returns signals[], count, fx, and citation_url.",
+      "description": "Use when fetching live Polymarket/Kalshi implied probabilities, 24h deltas (pp), volume, or specific numeric signal_ids filtered by keyword q, source, topic, or min_score. / 사용 시점: 실시간 폴리마켓·칼시 확률, 24시간 변동(pp), 거래량을 키워드·주제·ID로 조회할 때. / Do NOT use when comparing cross-venue spreads on matched events (use get_venue_spreads), inspecting $10K+ whale orders (use get_money_flow), or running multi-hop macro impact synthesis (use analyze_macro_impact).",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -400,6 +556,18 @@
           "caveat": {
             "type": "string"
           },
+          "canonical_url": {
+            "type": "string"
+          },
+          "suggested_citation": {
+            "type": "string"
+          },
+          "as_of": {
+            "type": "string"
+          },
+          "license": {
+            "type": "string"
+          },
           "citation_url": {
             "type": "string"
           },
@@ -416,6 +584,10 @@
         "required": [
           "count",
           "signals",
+          "canonical_url",
+          "suggested_citation",
+          "as_of",
+          "license",
           "citation_url",
           "source_attribution",
           "_provenance"
@@ -432,7 +604,7 @@
     },
     {
       "name": "get_money_flow",
-      "description": "Use when inspecting $10K+ large-order directional conviction split by BUY/SELL and YES/NO entry vs exit (raw wallets redacted). Do NOT use when checking general market odds without trade-size filtering (use get_live_signals) or comparing Polymarket vs Kalshi prices (use get_venue_spreads). Filter with side ('all'|'buy'|'sell'), topic, and min_usd. Returns rows[], summary (buy/sell/net USD), buy_flows, and sell_flows.",
+      "description": "Use when inspecting $10K+ large-order directional conviction split by BUY/SELL and YES/NO entry vs exit (raw wallets redacted). / 사용 시점: $10K+ 대형 주문의 매수(BUY)·청산(SELL) 방향성 자금 흐름을 확인할 때. / Do NOT use when checking general market odds without trade-size filtering (use get_live_signals) or comparing Polymarket vs Kalshi prices (use get_venue_spreads).",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -528,6 +700,18 @@
               "type": "string"
             }
           },
+          "canonical_url": {
+            "type": "string"
+          },
+          "suggested_citation": {
+            "type": "string"
+          },
+          "as_of": {
+            "type": "string"
+          },
+          "license": {
+            "type": "string"
+          },
           "citation_url": {
             "type": "string"
           },
@@ -555,6 +739,10 @@
         },
         "required": [
           "rows",
+          "canonical_url",
+          "suggested_citation",
+          "as_of",
+          "license",
           "citation_url",
           "source_attribution",
           "_provenance"
@@ -571,7 +759,7 @@
     },
     {
       "name": "get_venue_spreads",
-      "description": "Use when comparing equivalence-verified Polymarket vs Kalshi probability spreads on matched events above min_spread_pp, optionally narrowed by topic (e.g. 'macro', 'policy', 'crypto'). Do NOT use when querying single-venue odds (use get_live_signals) or historical settlement accuracy (use get_track_record). Pass min_spread_pp (0-50) and optional topic to isolate actionable venue divergences. Returns rows[] with both venue odds, spread_pp, and summary.",
+      "description": "Use when comparing equivalence-verified Polymarket vs Kalshi probability spreads on matched events above min_spread_pp, optionally narrowed by topic. / 사용 시점: 동일 사건의 폴리마켓·칼시 확률 괴리를 기준치 이상으로 비교할 때. / Do NOT use when querying single-venue odds (use get_live_signals) or historical settlement accuracy (use get_track_record).",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -657,6 +845,18 @@
               "type": "string"
             }
           },
+          "canonical_url": {
+            "type": "string"
+          },
+          "suggested_citation": {
+            "type": "string"
+          },
+          "as_of": {
+            "type": "string"
+          },
+          "license": {
+            "type": "string"
+          },
           "citation_url": {
             "type": "string"
           },
@@ -672,6 +872,10 @@
         },
         "required": [
           "rows",
+          "canonical_url",
+          "suggested_citation",
+          "as_of",
+          "license",
           "citation_url",
           "source_attribution",
           "_provenance"
@@ -688,7 +892,7 @@
     },
     {
       "name": "get_track_record",
-      "description": "Use when auditing prediction market calibration accuracy, no-lookahead Brier scores, and 80-98% probability bucket hit rates across settled markets. Do NOT use when checking live unsettled market odds (use get_live_signals) or reading prose research articles (use get_briefings). Use compact=true for concise ledger summaries. Returns brier_score, cohorts (major_events vs all_markets), calibration_buckets[], and claims[].",
+      "description": "Use when auditing prediction market calibration accuracy, no-lookahead Brier scores, and 80-98% probability bucket hit rates across settled markets. / 사용 시점: 정산 완료 마켓의 Brier 보정 점수와 확률 구간별 실제 적중 비율을 검증할 때. / Do NOT use when checking live unsettled market odds (use get_live_signals) or reading prose research articles (use get_briefings).",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -764,6 +968,15 @@
           "disclaimer": {
             "type": "string"
           },
+          "canonical_url": {
+            "type": "string"
+          },
+          "suggested_citation": {
+            "type": "string"
+          },
+          "license": {
+            "type": "string"
+          },
           "citation_url": {
             "type": "string"
           },
@@ -778,6 +991,10 @@
           }
         },
         "required": [
+          "canonical_url",
+          "suggested_citation",
+          "as_of",
+          "license",
           "citation_url",
           "source_attribution",
           "_provenance"
@@ -794,7 +1011,7 @@
     },
     {
       "name": "get_briefings",
-      "description": "Use when reading published Olsig research briefings (daily, whale, shock, spread, sector, calibration) or retrieving one full report by exact slug. Do NOT use when you need raw live order-book probabilities or keyword-filtered markets (use get_live_signals). Omit slug to list recent briefings by kind, or pass slug for full prose. Returns items[], kind_counts, total, or the single slug report object.",
+      "description": "Use when reading published Olsig research briefings (daily, whale, shock, spread, sector, calibration) or retrieving one full report by exact slug. / 사용 시점: Olsig 리서치 브리핑 목록이나 특정 슬러그 전문 리포트를 읽을 때. / Do NOT use when you need raw live order-book probabilities or keyword-filtered markets (use get_live_signals).",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -896,6 +1113,18 @@
           "olsig_url": {
             "type": "string"
           },
+          "canonical_url": {
+            "type": "string"
+          },
+          "suggested_citation": {
+            "type": "string"
+          },
+          "as_of": {
+            "type": "string"
+          },
+          "license": {
+            "type": "string"
+          },
           "citation_url": {
             "type": "string"
           },
@@ -910,6 +1139,10 @@
           }
         },
         "required": [
+          "canonical_url",
+          "suggested_citation",
+          "as_of",
+          "license",
           "citation_url",
           "source_attribution",
           "_provenance"
@@ -926,7 +1159,7 @@
     },
     {
       "name": "run_semantic_contract",
-      "description": "Use when executing one of Olsig's 6 governed, zero-LLM semantic contracts (top_verified_spreads, whale_net_flow, term_structure_curve, calibration_bucket, asset_spillover_rank, regime_flips) with region, topic, q, or threshold filters. Do NOT use when running custom counterfactual What-If shocks (use simulate_market_shock) or free-form concept search (use resolve_market_concept). Pass contract plus relevant filters. Returns contract_name, rows[], summary, and mandatory_filters.",
+      "description": "Use when executing one of Olsig's 6 governed, zero-LLM semantic contracts (top_verified_spreads, whale_net_flow, term_structure_curve, calibration_bucket, asset_spillover_rank, regime_flips) with region, topic, q, or threshold filters. / 사용 시점: 거버넌스 검증을 거친 6대 시맨틱 계약을 지역·주제 필터로 직접 실행할 때. / Do NOT use when running custom counterfactual What-If shocks (use simulate_market_shock) or free-form concept search (use resolve_market_concept).",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -1056,6 +1289,18 @@
               "type": "string"
             }
           },
+          "canonical_url": {
+            "type": "string"
+          },
+          "suggested_citation": {
+            "type": "string"
+          },
+          "as_of": {
+            "type": "string"
+          },
+          "license": {
+            "type": "string"
+          },
           "citation_url": {
             "type": "string"
           },
@@ -1071,6 +1316,10 @@
         },
         "required": [
           "rows",
+          "canonical_url",
+          "suggested_citation",
+          "as_of",
+          "license",
           "citation_url",
           "source_attribution",
           "_provenance"
@@ -1087,7 +1336,7 @@
     },
     {
       "name": "explain_causal_path",
-      "description": "Use when tracing directed causal spillover chains between a specific source event/concept (e.g. 'fed_rate', 'middle_east') and a target asset/ticker (e.g. '005930', 'NVDA', 'kospi'). Do NOT use when doing open-ended single-entity search (use resolve_market_concept) or multi-shock counterfactual math (use simulate_market_shock). Pass source, target, and optional hops (1-3). Returns paths[], net_sign, total_lag_label, and verdict.",
+      "description": "Use when tracing directed causal spillover chains between a specific source event/concept (e.g. 'fed_rate', 'middle_east') and a target asset/ticker (e.g. '005930', 'NVDA', 'kospi'). / 사용 시점: 출발 거시 변수와 목표 자산 사이의 인과 전이 경로와 시차를 추적할 때. / Do NOT use when doing open-ended single-entity search (use resolve_market_concept) or multi-shock counterfactual math (use simulate_market_shock).",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -1202,6 +1451,15 @@
           "lang": {
             "type": "string"
           },
+          "canonical_url": {
+            "type": "string"
+          },
+          "suggested_citation": {
+            "type": "string"
+          },
+          "license": {
+            "type": "string"
+          },
           "citation_url": {
             "type": "string"
           },
@@ -1219,6 +1477,10 @@
           "source",
           "target",
           "paths",
+          "canonical_url",
+          "suggested_citation",
+          "as_of",
+          "license",
           "citation_url",
           "source_attribution",
           "_provenance"
@@ -1235,7 +1497,7 @@
     },
     {
       "name": "simulate_market_shock",
-      "description": "Use when running a deterministic ($0-LLM) counterfactual What-If shock simulation using comma-separated node_id:delta pairs (e.g. 'fed_rate_cut:+10,us_tariff:-5' in pp or 'middle_east:0.55,fed_rate:0.25' in decimal) to estimate directional KR/US/SG asset impacts and lag waves. Do NOT use when tracing an observed causal path without a custom delta (use explain_causal_path) or fetching live odds (use get_live_signals). Returns node_impacts[], asset_impacts[], affected_assets[], and lag_waves.",
+      "description": "Use when running a deterministic ($0-LLM) counterfactual What-If shock simulation using comma-separated node_id:delta pairs (e.g. 'fed_rate_cut:+10,us_tariff:-5' in pp or 'middle_east:0.55,fed_rate:-0.25' in decimal) to estimate directional KR/US/SG asset impacts and lag waves. / 사용 시점: 가상 충격 폭을 넣어 한·미·싱 자산별 방향성 파급과 시차를 모의 계산할 때. / Do NOT use when tracing an observed causal path without a custom delta (use explain_causal_path) or fetching live odds (use get_live_signals).",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -1318,6 +1580,15 @@
           "caveat": {
             "type": "string"
           },
+          "canonical_url": {
+            "type": "string"
+          },
+          "suggested_citation": {
+            "type": "string"
+          },
+          "license": {
+            "type": "string"
+          },
           "citation_url": {
             "type": "string"
           },
@@ -1333,6 +1604,10 @@
         },
         "required": [
           "asset_impacts",
+          "canonical_url",
+          "suggested_citation",
+          "as_of",
+          "license",
           "citation_url",
           "source_attribution",
           "_provenance"
@@ -1349,7 +1624,7 @@
     },
     {
       "name": "score_portfolio_exposure",
-      "description": "Use when scoring deterministic ($0-LLM) event-risk exposure of a 1-15 holding portfolio against live prediction markets, causal spillover catalysts, conflicting hedges, and counterfactual stress scenarios (pp shifts). Do NOT use when querying a single market (use get_live_signals) or raw pairwise causal paths (use explain_causal_path). Returns holdings exposure scores, summary risk metrics, top_catalysts, conflicting_hedges, suggested_hedges, stress_scenarios, presets, and canonical_holdings_param.",
+      "description": "Use when scoring deterministic ($0-LLM) event-risk exposure of a 1-15 holding portfolio against live prediction markets, causal spillover catalysts, conflicting hedges, and counterfactual stress scenarios (pp shifts). / 사용 시점: 보유 종목 비중을 입력해 예측시장 이벤트 위험과 상충 헷지, 스트레스 시나리오를 점검할 때. / Do NOT use when querying a single market (use get_live_signals) or raw pairwise causal paths (use explain_causal_path).",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -1449,6 +1724,15 @@
           "disclaimer": {
             "type": "string"
           },
+          "canonical_url": {
+            "type": "string"
+          },
+          "suggested_citation": {
+            "type": "string"
+          },
+          "license": {
+            "type": "string"
+          },
           "citation_url": {
             "type": "string"
           },
@@ -1466,6 +1750,10 @@
           "holdings",
           "summary",
           "canonical_holdings_param",
+          "canonical_url",
+          "suggested_citation",
+          "as_of",
+          "license",
           "citation_url",
           "source_attribution",
           "_provenance"
@@ -1482,7 +1770,7 @@
     },
     {
       "name": "get_asset_repricing_gap",
-      "description": "Use when fetching a 1-call asset repricing oracle lookup combining live prediction-market implied move, spot move, repricing gap, [p10..p90] empirical range, Top-3 Ridge/market drivers, and Brier calibration for a tracked KR/US/SG/crypto asset slug (e.g. 'btc', 'nvda', 'samsung', 'usd-krw'). Do NOT use when scoring a multi-holding portfolio (use score_portfolio_exposure) or filtering raw market odds (use get_live_signals). Returns slug, symbol, implied_move_pct, spot_move_pct, repricing_gap_pct, drivers[], empirical_range, embed_url, and honest _provenance.",
+      "description": "Use when fetching a 1-call asset repricing oracle lookup combining live prediction-market implied move, spot move, repricing gap, [p10..p90] empirical range, Top-3 Ridge/market drivers, and Brier calibration for a tracked KR/US/SG/crypto asset slug (e.g. 'btc', 'nvda', 'samsung', 'usd-krw'). / 사용 시점: 단일 자산의 예측시장 내재 변동폭과 현물 괴리, 상위 3개 요인을 조회할 때. / Do NOT use when scoring a multi-holding portfolio (use score_portfolio_exposure) or filtering raw market odds (use get_live_signals).",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -1564,6 +1852,18 @@
           "disclaimer": {
             "type": "string"
           },
+          "canonical_url": {
+            "type": "string"
+          },
+          "suggested_citation": {
+            "type": "string"
+          },
+          "as_of": {
+            "type": "string"
+          },
+          "license": {
+            "type": "string"
+          },
           "citation_url": {
             "type": "string"
           },
@@ -1582,6 +1882,10 @@
           "symbol",
           "drivers",
           "embed_url",
+          "canonical_url",
+          "suggested_citation",
+          "as_of",
+          "license",
           "citation_url",
           "source_attribution",
           "_provenance"
@@ -1598,7 +1902,7 @@
     },
     {
       "name": "get_wallet_profile",
-      "description": "Use when auditing a specific anonymized smart-money wallet by its 8-32 lowercase hex opaque_id to inspect Smart Score, 24h and 7d CLV (pp), CLV IR, Brier skill, sector alpha, score breakdown, insider Z-score, and recent trades (KO surface enforces KCSC activity-only mode). Do NOT use when browsing aggregate large-order flows without an opaque_id (use get_money_flow) or checking live market odds (use get_live_signals). Returns opaque_id, wallet_short, style, tier, recent_trades[], and EN alpha metrics.",
+      "description": "Use when auditing a specific anonymized smart-money wallet by its 8-32 lowercase hex opaque_id to inspect Smart Score, 24h and 7d CLV (pp), CLV IR, Brier skill, sector alpha, score breakdown, insider Z-score, and recent trades (KO surface enforces KCSC activity-only mode). / 사용 시점: 익명 지갑 ID로 최근 매매 활동과 EN 기준 CLV·Brier 지표를 점검할 때. / Do NOT use when browsing aggregate large-order flows without an opaque_id (use get_money_flow) or checking live market odds (use get_live_signals).",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -1760,6 +2064,18 @@
               "type": "object"
             }
           },
+          "canonical_url": {
+            "type": "string"
+          },
+          "suggested_citation": {
+            "type": "string"
+          },
+          "as_of": {
+            "type": "string"
+          },
+          "license": {
+            "type": "string"
+          },
           "citation_url": {
             "type": "string"
           },
@@ -1777,6 +2093,10 @@
           "opaque_id",
           "wallet_short",
           "recent_trades",
+          "canonical_url",
+          "suggested_citation",
+          "as_of",
+          "license",
           "citation_url",
           "source_attribution",
           "_provenance"
@@ -1793,7 +2113,7 @@
     },
     {
       "name": "get_briefing_receipts",
-      "description": "Use when verifying cryptographic PCN numeric claim receipts, SHA-256 receipt digests, integrity warnings (thin_orderbook, oracle_disputed), and 24h outcome tracking for a published Olsig briefing by exact slug. Do NOT use when browsing recent briefings or reading full narrative prose (use get_briefings) or checking live unsettled market odds (use get_live_signals). Pass slug plus optional lang ('en'|'ko'). Returns slug, receipt_sha256, claims_count, numeric_claims[], integrity_warnings[], outcome_24h, source_url, citation_url, source_attribution, and _provenance.",
+      "description": "Use when verifying cryptographic PCN numeric claim receipts, SHA-256 receipt digests, integrity warnings (thin_orderbook, oracle_disputed), and 24h outcome tracking for a published Olsig briefing by exact slug. Returns verified claims with canonical_url, suggested_citation, as_of, and license. / 사용 시점: 발행된 브리핑의 수치 검증 기록 해시와 무결성 경고를 검증할 때. / Do NOT use when browsing recent briefings or reading full narrative prose (use get_briefings) or checking live unsettled market odds (use get_live_signals).",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -1870,6 +2190,18 @@
           "governance_policy_version": {
             "type": "string"
           },
+          "canonical_url": {
+            "type": "string"
+          },
+          "suggested_citation": {
+            "type": "string"
+          },
+          "as_of": {
+            "type": "string"
+          },
+          "license": {
+            "type": "string"
+          },
           "citation_url": {
             "type": "string"
           },
@@ -1889,6 +2221,10 @@
           "claims_count",
           "numeric_claims",
           "integrity_warnings",
+          "canonical_url",
+          "suggested_citation",
+          "as_of",
+          "license",
           "citation_url",
           "source_attribution",
           "_provenance"

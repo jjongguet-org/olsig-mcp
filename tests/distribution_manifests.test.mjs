@@ -182,15 +182,30 @@ test("openai-plugin/skills/olsig/SKILL.md and .agents/plugins/marketplace.json a
   assert.equal(entry.category, "Finance");
 });
 
+test("root .mcp.json matches xAI plugin marketplace auto-index contract", () => {
+  const rootMcpPath = path.join(REPO_ROOT, ".mcp.json");
+  assert.ok(fs.existsSync(rootMcpPath), "root .mcp.json must exist");
+  const rootMcp = JSON.parse(fs.readFileSync(rootMcpPath, "utf8"));
+  assert.deepEqual(rootMcp, {
+    mcpServers: {
+      olsig: {
+        type: "streamable-http",
+        url: "https://olsig.io/mcp",
+      },
+    },
+  });
+});
+
 test("lhm.plugin.json and all distribution files satisfy Governance v7 and zero-secret guardrails", () => {
   const lhmPath = path.join(REPO_ROOT, "lhm.plugin.json");
   const lhm = JSON.parse(fs.readFileSync(lhmPath, "utf8"));
   assert.equal(lhm.cloudEndpoint, "https://olsig.io/mcp");
-  assert.ok(Array.isArray(lhm.tools) && lhm.tools.length >= 13, `expected >=13 tools, got ${lhm.tools?.length}`);
+  assert.ok(Array.isArray(lhm.tools) && lhm.tools.length >= 14, `expected >=14 tools, got ${lhm.tools?.length}`);
   assert.ok(Array.isArray(lhm.resources) && lhm.resources.length >= 4);
   assert.ok(Array.isArray(lhm.prompts) && lhm.prompts.length >= 4);
 
   const filesToScan = [
+    ".mcp.json",
     "openai-plugin/plugin.json",
     "openai-plugin/mcp.json",
     "openai-plugin/skills/olsig/SKILL.md",
