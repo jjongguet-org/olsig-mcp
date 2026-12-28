@@ -18,7 +18,7 @@ Olsig (olsig.io) aggregates live Polymarket Gamma API and Kalshi v2 API implied 
 
 - **Zero-Rejection Strict-Flat JSON Schemas:** Every tool `inputSchema` and `outputSchema` ships with **`0` `oneOf` combinators** and **`0` union `type` arrays** — drop-in compatible with **Claude Code**, **Claude Desktop**, **Cursor**, **OpenAI Codex CLI**, **ChatGPT Apps**, **VS Code**, **Windsurf**, and **AGY (Antigravity)**.
 - **Direct Live Filtering & Flat Shock Strings:** Case-insensitive `q` keyword search on `get_live_signals`, `topic` filtering on `get_venue_spreads`, and flat-string `interventions` on `simulate_market_shock` (e.g. `"fed_rate_cut:+10,us_tariff:-5"` or `"middle_east:0.55,fed_rate:-0.25"`).
-- **Complete Zero-Auth Surface:** **12 read-only `$0`-LLM tools**, **4 resources**, and **4 workflow prompts** over Streamable HTTP with forward-dated `YYYY-MM-DD` protocol negotiation — zero API keys, zero paywalls, zero ads, and zero affiliate links.
+- **Complete Zero-Auth Surface:** **13 read-only `$0`-LLM tools**, **4 resources**, and **4 workflow prompts** over Streamable HTTP with forward-dated `YYYY-MM-DD` protocol negotiation — zero API keys, zero paywalls, zero ads, and zero affiliate links.
 
 ## Endpoint & Agent Discovery
 
@@ -48,7 +48,7 @@ Olsig (olsig.io) aggregates live Polymarket Gamma API and Kalshi v2 API implied 
 
 ## Try & Inspect on Glama
 
-Browse all 12 tools, inspect strict-flat schemas, check the live TDQS quality score (`A`), and test the server online using [Glama MCP Inspector](https://glama.ai/mcp/inspector) before connecting your client:
+Browse all 13 tools, inspect strict-flat schemas, check the live TDQS quality score (`A`), and test the server online using [Glama MCP Inspector](https://glama.ai/mcp/inspector) before connecting your client:
 
 - **Glama Connector (Hosted Endpoint, Ownership Verified):** [glama.ai/mcp/connectors/io.olsig/public-intelligence](https://glama.ai/mcp/connectors/io.olsig/public-intelligence)
 - **Glama Server (GitHub Repository, Claimed):** [glama.ai/mcp/servers/jjongguet-org/olsig-mcp](https://glama.ai/mcp/servers/jjongguet-org/olsig-mcp)
@@ -174,9 +174,9 @@ docker run -i --rm olsig-mcp
 
 ---
 
-## Tools Reference (12 Read-Only, `$0`-LLM Tools)
+## Tools Reference (13 Read-Only, `$0`-LLM Tools)
 
-All 12 tools expose **strict-flat JSON Schemas** (`0` `oneOf`, `0` union `type` arrays) and declare `readOnlyHint: true`, `destructiveHint: false`, `idempotentHint: true`, and `openWorldHint: false`.
+All 13 tools expose **strict-flat JSON Schemas** (`0` `oneOf`, `0` union `type` arrays) and declare `readOnlyHint: true`, `destructiveHint: false`, `idempotentHint: true`, and `openWorldHint: false`.
 
 | Tool | Required Args | Key Optional Args | Description |
 | :--- | :--- | :--- | :--- |
@@ -192,6 +192,7 @@ All 12 tools expose **strict-flat JSON Schemas** (`0` `oneOf`, `0` union `type` 
 | `score_portfolio_exposure` | **`holdings`** (flat string) | `shock` (`node_id:delta`), `lang` | Score deterministic (`$0`-LLM) event-risk exposure of a 1–15 holding portfolio (`"005930:40,NVDA:30,TLT:20,IBIT:10"`) against live prediction markets, causal spillover catalysts, conflicting/suggested hedges, and stress scenarios. |
 | `get_asset_repricing_gap` | **`slug`** (canonical asset slug) | `lang` | 1-call empirical repricing gap oracle combining live prediction-market implied move, spot move, repricing gap, `[p10..p90]` empirical range, Top-3 drivers, Brier calibration, and honest `_provenance`. |
 | `get_wallet_profile` | **`opaque_id`** (8–32 lowercase hex) | `limit` (`1-100`), `lang` (`en`/`ko`) | Audit an anonymized smart-money wallet by `opaque_id` for Smart Score, 24h/7d CLV (`pp`), CLV IR, Brier skill, sector alpha, score breakdown, insider Z-score, and recent trades (`ko` enforces KCSC activity-only mode). |
+| `get_briefing_receipts` | **`slug`** (briefing slug) | `lang` (`en`/`ko`) | Verify cryptographic PCN numeric claim receipts, 64-char SHA-256 receipt digests, integrity warnings (`thin_orderbook`, `oracle_disputed`), and 24h outcome tracking for a published Olsig briefing (`$0`-LLM). |
 
 ### Live Verified Output Snippets
 
@@ -456,7 +457,7 @@ node examples/client.mjs
 python3 examples/client.py
 ```
 
-Both smoke scripts execute `initialize`, `tools/list` (asserts 12 tools), `resources/list` (asserts 4 resources), and `tools/call` (`get_live_signals`) against `https://olsig.io/mcp`.
+Both smoke scripts execute `initialize`, `tools/list` (asserts 13 tools), `resources/list` (asserts 4 resources), and `tools/call` (`get_live_signals`) against `https://olsig.io/mcp`.
 
 ---
 

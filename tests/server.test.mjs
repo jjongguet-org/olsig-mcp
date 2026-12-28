@@ -247,7 +247,7 @@ test(
       `live serverInfo.version (${initRes.result.serverInfo.version}) must match package.json (${pkg.version})`,
     );
     assert.equal(toolsRes.id, 2);
-    assert.equal(toolsRes.result.tools.length, 12);
+    assert.equal(toolsRes.result.tools.length, 13);
 
     // Strict-Flat MCP 10x invariants (0 oneOf, 0 union type arrays, q/topic/flat interventions).
     function collectStrictFlatViolations(node, loc = "") {
@@ -287,6 +287,7 @@ test(
     assert.equal(toolsByName.get("simulate_market_shock")?.inputSchema?.properties?.interventions?.type, "string");
     assert.equal(toolsByName.get("score_portfolio_exposure")?.inputSchema?.properties?.holdings?.type, "string");
     assert.equal(toolsByName.get("get_wallet_profile")?.inputSchema?.properties?.opaque_id?.type, "string");
+    assert.equal(toolsByName.get("get_briefing_receipts")?.inputSchema?.properties?.slug?.type, "string");
 
     assert.equal(resourcesRes.id, 3);
     assert.equal(resourcesRes.result.resources.length, 4);
@@ -385,7 +386,7 @@ test("server.json and README.md stay aligned with Strict-Flat MCP 10x and canoni
       `contracts/domain_ssot.json external_ssot_refs[${refId}].version must match server.json`,
     );
   }
-  assert.equal(domainSsot.domain_entities?.UpstreamMcpSurface?.tools?.length, 12);
+  assert.equal(domainSsot.domain_entities?.UpstreamMcpSurface?.tools?.length, 13);
   assert.equal(domainSsot.domain_entities?.UpstreamMcpSurface?.resources_count, 4);
   assert.equal(domainSsot.domain_entities?.UpstreamMcpSurface?.prompts?.length, 4);
 
@@ -453,6 +454,7 @@ test("server.json and README.md stay aligned with Strict-Flat MCP 10x and canoni
     "score_portfolio_exposure",
     "get_asset_repricing_gap",
     "get_wallet_profile",
+    "get_briefing_receipts",
   ];
   for (const tool of requiredTools) {
     assert.ok(readme.includes(`\`${tool}\``), `README.md missing tool ${tool}`);
