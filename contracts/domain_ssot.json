@@ -9,7 +9,7 @@
     {
       "id": "mcp_registry_server",
       "path": "server.json",
-      "version": "1.3.0"
+      "version": "1.4.0"
     },
     {
       "id": "glama_manifest",
@@ -18,7 +18,7 @@
     {
       "id": "package_manifest",
       "path": "package.json",
-      "version": "1.3.0"
+      "version": "1.4.0"
     },
     {
       "id": "architecture_contracts",
@@ -28,7 +28,7 @@
     {
       "id": "citation_metadata",
       "path": "CITATION.cff",
-      "version": "1.3.0"
+      "version": "1.4.0"
     },
     {
       "id": "upstream_olsig_mcp",
@@ -62,7 +62,7 @@
       "kind": "manifest",
       "source": "server.json",
       "name": "io.olsig/public-intelligence",
-      "version": "1.3.0",
+      "version": "1.4.0",
       "remote_url": "https://olsig.io/mcp",
       "governance_policy_version": "2026-12-28.v7"
     },
@@ -156,7 +156,7 @@
     }
   },
   "policies_and_budgets": {
-    "version": "1.3.0",
+    "version": "1.4.0",
     "default_endpoint": "https://olsig.io/mcp",
     "governance_policy_version": "2026-12-28.v7",
     "monetization_posture": "non_commercial_zero_ad_zero_affiliate",
@@ -178,6 +178,7 @@
     "cli_flags": [
       "--endpoint",
       "--endpoint=<url>",
+      "--local",
       "-h",
       "--help",
       "-v",
@@ -226,7 +227,8 @@
     "openapi_ref": null,
     "non_openapi_routes": [
       "stdio NDJSON JSON-RPC 2.0 bridge (bin/olsig-mcp.mjs -> POST https://olsig.io/mcp)",
-      "ESM export src/server.mjs (DEFAULT_ENDPOINT, validateEndpointUrl, parseSseJsonRpc, createStdioBridge)"
+      "ESM export src/server.mjs (DEFAULT_ENDPOINT, validateEndpointUrl, parseSseJsonRpc, createStdioBridge)",
+      "Offline zero-network --local stdio MCP server src/local-calculators.mjs (ev_calculator, kelly_sizer, brier_score, vig_remover, bayes_updater)"
     ]
   }
 }

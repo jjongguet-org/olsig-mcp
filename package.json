@@ -1,7 +1,7 @@
 {
   "name": "olsig-mcp",
-  "version": "1.3.0",
-  "description": "Zero-auth MCP stdio-to-Streamable-HTTP bridge for the hosted Olsig Public Intelligence MCP server (https://olsig.io/mcp).",
+  "version": "1.4.0",
+  "description": "Zero-auth MCP stdio bridge & offline --local calculators for Olsig live prediction market probabilities and macro impact analysis (https://olsig.io/mcp).",
   "type": "module",
   "license": "MIT",
   "homepage": "https://olsig.io",
@@ -15,17 +15,24 @@
   "engines": {
     "node": ">=20.0.0"
   },
+  "publishConfig": {
+    "access": "public"
+  },
   "bin": {
     "olsig-mcp": "./bin/olsig-mcp.mjs"
   },
   "exports": {
-    ".": "./src/server.mjs"
+    ".": "./src/server.mjs",
+    "./local": "./src/local-calculators.mjs"
   },
   "files": [
     "bin/",
     "src/",
     ".claude-plugin/",
+    ".cursor-plugin/",
     "assets/logo-400x400.png",
+    "gemini-extension.json",
+    "GEMINI.md",
     "SKILL.md",
     "llms-install.md",
     "README.md",

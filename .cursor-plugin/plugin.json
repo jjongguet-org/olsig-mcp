@@ -1,0 +1,34 @@
+{
+  "name": "olsig-mcp",
+  "displayName": "Olsig Public Intelligence MCP",
+  "version": "1.4.0",
+  "description": "Free, zero-auth MCP for live prediction market probabilities (Polymarket & Kalshi), macro impact analysis, cross-venue spreads, $10K+ flows, and Brier calibration.",
+  "author": {
+    "name": "Olsig",
+    "email": "hello@olsig.io",
+    "url": "https://olsig.io"
+  },
+  "homepage": "https://olsig.io/docs/mcp-tools",
+  "repository": "https://github.com/jjongguet-org/olsig-mcp",
+  "license": "MIT",
+  "keywords": [
+    "mcp",
+    "prediction-markets",
+    "polymarket",
+    "kalshi",
+    "macro-impact",
+    "spreads",
+    "brier-score",
+    "finance"
+  ],
+  "logo": "assets/logo-400x400.png",
+  "skills": [
+    "./SKILL.md"
+  ],
+  "mcpServers": {
+    "olsig": {
+      "type": "streamable-http",
+      "url": "https://olsig.io/mcp"
+    }
+  }
+}

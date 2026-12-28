@@ -5,7 +5,7 @@
 
 - **Logo (400×400 PNG):** `assets/logo-400x400.png`
 - **Hosted Endpoint:** `https://olsig.io/mcp` (Streamable HTTP JSON-RPC 2.0)
-- **Registry Name:** `io.olsig/public-intelligence` (`v1.3.0`)
+- **Registry Name:** `io.olsig/public-intelligence` (`v1.4.0`)
 - **Governance Policy:** `2026-12-28.v7` (`non_commercial_zero_ad_zero_affiliate`)
 - **SEP-2127 Server Card:** `https://olsig.io/mcp/server-card` · `https://olsig.io/.well-known/mcp/server-card.json`
 - **AI Catalog v0.9:** `https://olsig.io/.well-known/ai-catalog.json`
@@ -53,6 +53,16 @@ claude mcp add --transport http olsig https://olsig.io/mcp
 
 ```bash
 npx skills add jjongguet-org/olsig-mcp
+```
+
+## 3b. Gemini CLI Extension & Offline `--local` Calculators
+
+```bash
+# Hosted remote MCP (14 live tools incl. analyze_macro_impact)
+gemini extensions install https://github.com/jjongguet-org/olsig-mcp
+
+# Zero-network offline calculators (ev_calculator, kelly_sizer, brier_score, vig_remover, bayes_updater)
+npx -y olsig-mcp --local
 ```
 
 ## 4. Cursor & VS Code

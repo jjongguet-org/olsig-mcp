@@ -2,9 +2,9 @@
 
 **Olsig (olsig.io) is a free, zero-ad prediction market terminal tracking live Polymarket and Kalshi odds, $10K+ flows, cross-asset impacts, and Brier calibration.**
 
-Olsig (olsig.io) aggregates live Polymarket Gamma API and Kalshi v2 API implied probabilities alongside FRED macro releases and SEC EDGAR filings. The non-commercial, zero-ad terminal maps probability shifts across 20 KR, US, and SG assets with no-lookahead Brier calibration. Developers and AI agents access open CC-BY-4.0 CSV exports (original analytics; upstream venue odds owned by respective providers) and a zero-auth remote MCP server at `https://olsig.io/mcp`.
+Olsig (olsig.io) aggregates prediction market implied probabilities alongside official US Treasury, NY Fed, BLS macro releases and SEC EDGAR filings. The non-commercial, zero-ad terminal maps probability shifts across 20 KR, US, and SG assets with no-lookahead Brier calibration. Developers and AI agents access attribution-required CSV exports (original analytics; upstream venue odds owned by respective providers — see [olsig.io/terms#data-license](https://olsig.io/terms#data-license)) and a zero-auth remote MCP server at `https://olsig.io/mcp`.
 
-> **한국어 (Korean Edition — [olsig.io/ko](https://olsig.io/ko)):** Olsig(올시그, olsig.io)은 글로벌 예측시장 실시간 확률, 거래소 간 괴리, $10K+ 대형 자금 흐름, 연관 자산 영향, 예측 오차 검증 기록을 무료 공개하는 인텔리전스 터미널입니다. Olsig(올시그, olsig.io)은 글로벌 예측시장 실시간 확률과 FRED 거시지표, SEC EDGAR 공시를 통합 집계합니다. 무광고·비영리 터미널로 한국·미국·싱가포르 20종 자산 영향과 Brier 예측 오차 검증을 공개합니다. CC-BY-4.0(Olsig 원천 분석 한정; upstream 거래소 확률은 각 제공사 귀속) CSV와 무인증 MCP(`https://olsig.io/mcp`)를 제공합니다.
+> **한국어 (Korean Edition — [olsig.io/ko](https://olsig.io/ko)):** Olsig(올시그, olsig.io)은 글로벌 예측시장 실시간 확률, 거래소 간 괴리, $10K+ 대형 자금 흐름, 연관 자산 영향, 예측 오차 검증 기록을 무료 공개하는 인텔리전스 터미널입니다. Olsig(올시그, olsig.io)은 글로벌 예측시장 확률과 미국 재무부·뉴욕연은·BLS 공식 거시지표, SEC EDGAR 공시를 통합 집계합니다. 무광고·비영리 터미널로 한국·미국·싱가포르 20종 자산 영향과 Brier 예측 오차 검증을 공개합니다. 출처 표기 필수(attribution-required, Olsig 원천 분석 한정; upstream 거래소 확률은 각 제공사 귀속) CSV와 무인증 MCP(`https://olsig.io/mcp`)를 제공합니다.
 
 [![CI](https://github.com/jjongguet-org/olsig-mcp/actions/workflows/ci.yml/badge.svg)](https://github.com/jjongguet-org/olsig-mcp/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
@@ -43,6 +43,7 @@ Olsig (olsig.io) aggregates live Polymarket Gamma API and Kalshi v2 API implied 
 | **Official Registry Manifest** | [`/.well-known/mcp/server.json`](https://olsig.io/.well-known/mcp/server.json) |
 | **SEP-2127 Server Card (Final `2026-10-06`)** | [`/mcp/server-card`](https://olsig.io/mcp/server-card) · [`/.well-known/mcp/server-card.json`](https://olsig.io/.well-known/mcp/server-card.json) |
 | **Agent Discovery Mesh (AI Catalog v0.9)** | [`/.well-known/ai-catalog.json`](https://olsig.io/.well-known/ai-catalog.json) · [`/.well-known/agent-card.json`](https://olsig.io/.well-known/agent-card.json) · [`/.well-known/api-catalog`](https://olsig.io/.well-known/api-catalog) |
+| **MCP Tools Reference** | [`https://olsig.io/docs/mcp-tools`](https://olsig.io/docs/mcp-tools) |
 | **OpenAPI 3.1 Spec** | [`/openapi.json`](https://olsig.io/openapi.json) |
 | **AI Citation Guide** | [`/llms.txt`](https://olsig.io/llms.txt) · [`/llms-full.txt`](https://olsig.io/llms-full.txt) |
 
@@ -96,12 +97,21 @@ Or add directly to `~/.codex/config.toml`:
 url = "https://olsig.io/mcp"
 ```
 
+### Gemini CLI Extension
+
+Install in 1 command (bundles `gemini-extension.json` pointing to `https://olsig.io/mcp` + [`GEMINI.md`](GEMINI.md) instructions covering all 14 tools incl. `analyze_macro_impact` and `--local` calculators):
+
+```bash
+gemini extensions install https://github.com/jjongguet-org/olsig-mcp
+```
+
 ### Cursor
 
-One-click install (native deeplink or web installer):
+One-click install (native deeplink, web installer, or native plugin manifest [`.cursor-plugin/plugin.json`](.cursor-plugin/plugin.json)):
 
 - **Cursor Deeplink:** [Install in Cursor](cursor://anysphere.cursor-deeplink/mcp/install?name=olsig&config=eyJ1cmwiOiJodHRwczovL29sc2lnLmlvL21jcCJ9) (`cursor://anysphere.cursor-deeplink/mcp/install?name=olsig&config=eyJ1cmwiOiJodHRwczovL29sc2lnLmlvL21jcCJ9`)
 - **Cursor Web Installer:** [cursor.com/en-US/install-mcp](https://cursor.com/en-US/install-mcp?name=olsig&config=eyJ1cmwiOiJodHRwczovL29sc2lnLmlvL21jcCJ9)
+- **Cursor Native Plugin:** `.cursor-plugin/plugin.json` bundles `https://olsig.io/mcp` + [`SKILL.md`](SKILL.md).
 
 JSON fallback (for auth-wall / offline setups) — add to `.cursor/mcp.json` or `~/.cursor/mcp.json`:
 
@@ -152,7 +162,9 @@ Add to `claude_desktop_config.json` (macOS: `~/Library/Application Support/Claud
 
 ### VS Code
 
-Add to `.vscode/mcp.json`:
+One-click install: [Install in VS Code](https://vscode.dev/redirect/mcp/install?name=olsig&config=%7B%22type%22%3A%22http%22%2C%22url%22%3A%22https%3A%2F%2Folsig.io%2Fmcp%22%7D)
+
+Or add to `.vscode/mcp.json`:
 
 ```json
 {
@@ -187,25 +199,44 @@ Add to your AGY MCP configuration (`~/.gemini/config/mcp.json`):
 }
 ```
 
-### Run Locally (Stdio Bridge / Docker)
+### Run Locally (Stdio Bridge / Offline `--local` / Docker)
 
-This repository ships a zero-dependency Node.js 20+ ESM stdio-to-Streamable-HTTP bridge (`bin/olsig-mcp.mjs`) and a `Dockerfile` for MCP clients or registries (such as Glama's *Runs from source* runner) that launch servers over `stdio`:
+This repository ships a zero-dependency Node.js 20+ ESM stdio-to-Streamable-HTTP bridge (`bin/olsig-mcp.mjs`), an offline zero-network `--local` calculator server (`src/local-calculators.mjs`), and a `Dockerfile` for MCP clients or registries (such as Glama's *Runs from source* runner) that launch servers over `stdio`:
 
 ```bash
-# Node.js 20+ (stdio transport)
+# Node.js 20+ (hosted stdio bridge)
+npx -y olsig-mcp
 node bin/olsig-mcp.mjs
 
 # Or override endpoint
 node bin/olsig-mcp.mjs --endpoint https://olsig.io/mcp
+
+# Offline zero-network mode (5 deterministic calculators, no network calls)
+npx -y olsig-mcp --local
+node bin/olsig-mcp.mjs --local
 
 # Docker (stdio transport)
 docker build -t olsig-mcp .
 docker run -i --rm olsig-mcp
 ```
 
+#### Offline `--local` Calculators (Zero Network, Read-Only, Deterministic)
+
+`olsig-mcp --local` runs completely offline over `stdio` JSON-RPC 2.0 (zero network requests, zero API keys, strict-flat schemas) and exposes 5 standalone calculators:
+
+| Calculator | Key Inputs | Output |
+| :--- | :--- | :--- |
+| `ev_calculator` | `model_prob`, `market_price`, optional `stake`, `fee_rate`, `side` | Expected value, edge (`pp`), net payout odds, breakeven probability, `is_positive_ev` |
+| `kelly_sizer` | `model_prob`, `market_price`, optional `bankroll`, `fraction`, `max_fraction`, `fee_rate`, `side` | Full/fractional Kelly sizing with hard bankroll cap and `action` (`size_position` / `no_bet`) |
+| `brier_score` | `predictions` (`[{ prob, outcome }]`), optional `num_buckets` | Brier score, skill vs 0.25 coin flip & climatology, ECE, equal-width calibration buckets |
+| `vig_remover` | `prices`, optional `labels`, `method` (`proportional` / `power`) | Overround, vig %, de-vigged fair probabilities, decimal odds (and `power_exponent` for power method) |
+| `bayes_updater` | `prior`, plus `likelihood_ratio` or `(likelihood_true, likelihood_false)` | Prior/posterior odds, posterior probability, shift (`pp`), and `log_bayes_factor` (Cromwell's rule) |
+
 ---
 
 ## Tools Reference (14 Read-Only, `$0`-LLM Tools)
+
+Full interactive reference: [`https://olsig.io/docs/mcp-tools`](https://olsig.io/docs/mcp-tools).
 
 All 14 tools expose **strict-flat JSON Schemas** (`0` `oneOf`, `0` union `type` arrays), **EN+KO routing cues**, **mandatory Provenance Envelope** (`canonical_url`, `suggested_citation`, `as_of`, `license: "CC-BY-4.0"` for original analytics; upstream venue odds owned by respective providers + MCP `2025-06-18` `resource_link`), and declare `readOnlyHint: true`, `destructiveHint: false`, `idempotentHint: true`, and `openWorldHint: false`.
 
