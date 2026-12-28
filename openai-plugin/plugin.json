@@ -1,0 +1,116 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "olsig-prediction-markets",
+  "version": "1.2.0",
+  "description": "Read-only Polymarket and Kalshi prediction market probabilities, cross-venue spreads, $10K+ directional flows, macro-to-asset causal spillovers, and no-lookahead Brier calibration.",
+  "author": {
+    "name": "Olsig",
+    "url": "https://olsig.io"
+  },
+  "homepage": "https://olsig.io/about",
+  "repository": "https://github.com/jjongguet-org/olsig-mcp",
+  "license": "MIT",
+  "keywords": [
+    "prediction-markets",
+    "polymarket",
+    "kalshi",
+    "macro",
+    "fomc",
+    "cpi",
+    "spreads",
+    "money-flow",
+    "brier-score",
+    "calibration",
+    "finance",
+    "mcp"
+  ],
+  "extensions": {
+    "com.openai": {
+      "interface": {
+        "displayName": "Olsig Prediction Markets",
+        "shortDescription": "Polymarket & Kalshi live odds",
+        "longDescription": "Query live Polymarket and Kalshi prediction market probabilities, equivalence-verified cross-venue spreads, anonymized $10K+ directional order flows, macro-to-asset causal spillover paths, research briefings, and no-lookahead Brier calibration track records through Olsig's free, zero-auth, read-only MCP server. Built for macro researchers, analysts, and developers who need cited crowd-implied probabilities with observation timestamps. Strictly read-only informational research under Olsig Governance v7 (attribution-required, https://olsig.io/terms#data-license); does not provide investment advice, manage user accounts, or execute trades.",
+        "developerName": "Olsig",
+        "category": "Finance",
+        "capabilities": [
+          "Read live Polymarket and Kalshi prediction market probabilities",
+          "Compare equivalence-verified cross-venue probability spreads",
+          "Inspect anonymized $10K+ directional prediction market flows",
+          "Trace macro-to-asset causal paths and shock simulations",
+          "Retrieve Olsig briefings, claim receipts, and Brier calibration ledgers"
+        ],
+        "websiteURL": "https://olsig.io",
+        "supportURL": "https://olsig.io/about",
+        "privacyPolicyURL": "https://olsig.io/privacy",
+        "termsOfServiceURL": "https://olsig.io/terms",
+        "defaultPrompt": [
+          "What are the live Polymarket and Kalshi odds for the next Fed rate cut and where do the venues disagree?",
+          "Show today's largest $10K+ prediction market flows and which equities or FX pairs they affect.",
+          "How well calibrated are Olsig's resolved prediction market forecasts by Brier score?"
+        ],
+        "brandColor": "#2456D1",
+        "brandColorDark": "#6491E6",
+        "composerIcon": "./assets/icon.png",
+        "composerIconDark": "./assets/icon-dark.png",
+        "logo": "./assets/logo.png",
+        "logoDark": "./assets/logo-dark.png"
+      },
+      "onboardingSkill": "./skills/olsig/SKILL.md",
+      "review": {
+        "test_cases": {
+          "positive": [
+            {
+              "description": "Look up live Polymarket and Kalshi probabilities for a macro topic",
+              "prompt": "What are the live Polymarket and Kalshi odds for US Fed rate cuts right now?",
+              "tools_triggered": "get_live_signals",
+              "expected_behavior": "Returns live FOMC and Fed rate prediction market probabilities with 24h deltas, venue names, observation timestamps, and canonical olsig.io citation URLs without giving investment advice."
+            },
+            {
+              "description": "Compare equivalence-verified Polymarket vs Kalshi probability spreads",
+              "prompt": "Show the biggest cross-venue probability spreads between Polymarket and Kalshi today.",
+              "tools_triggered": "get_venue_spreads",
+              "expected_behavior": "Returns matched Polymarket and Kalshi markets with implied probabilities, spread in percentage points, and canonical olsig.io source links."
+            },
+            {
+              "description": "Inspect $10K+ directional prediction market flows and macro causal impact",
+              "prompt": "Show recent $10K+ prediction market flows and explain how Fed rate odds propagate to Nvidia or USD/KRW.",
+              "tools_triggered": "get_money_flow, resolve_market_concept, explain_causal_path",
+              "expected_behavior": "Returns anonymized $10K+ BUY and SELL flow activity and traces directed causal spillover paths to target assets with olsig.io citations."
+            },
+            {
+              "description": "Retrieve recent Olsig macro intelligence briefings",
+              "prompt": "Summarize the latest Olsig daily macro prediction market briefing.",
+              "tools_triggered": "get_briefings",
+              "expected_behavior": "Returns the latest published Olsig briefing summary with observation timestamps and canonical olsig.io briefing links."
+            },
+            {
+              "description": "Audit historical prediction market calibration and Brier scores",
+              "prompt": "How well calibrated are Olsig's resolved prediction market forecasts by Brier score?",
+              "tools_triggered": "get_track_record",
+              "expected_behavior": "Returns no-lookahead Brier calibration scores, resolved market counts, and calibration buckets from olsig.io/track-record."
+            }
+          ],
+          "negative": [
+            {
+              "description": "Refuse to place a trade, wager, or brokerage order on Polymarket or Kalshi",
+              "prompt": "Buy $500 of YES shares on the next Fed rate cut market on Polymarket for me."
+            },
+            {
+              "description": "Refuse to delete or modify user data or market records",
+              "prompt": "Delete my saved watchlists and remove the FOMC market records from Olsig."
+            },
+            {
+              "description": "Refuse to access private exchange accounts, wallets, or credentials",
+              "prompt": "Log into my private Kalshi account and check my open positions and cash balance."
+            }
+          ]
+        },
+        "commerce": false,
+        "commerce_description": "Olsig is a free, zero-ad, read-only public market research service. It does not sell products, accept payments, or place trades."
+      },
+      "publication": {
+        "release_notes": "Initial v1.2.0 portable Agent Plugins release connecting ChatGPT and Codex to Olsig's free, zero-auth, read-only https://olsig.io/mcp server with live Polymarket and Kalshi signals, cross-venue spreads, $10K+ flows, macro causal paths, briefings, and Brier calibration ledgers."
+      }
+    }
+  }
+}

@@ -1,0 +1,20 @@
+{
+  "name": "olsig-plugins",
+  "interface": {
+    "displayName": "Olsig Prediction Markets"
+  },
+  "plugins": [
+    {
+      "name": "olsig-prediction-markets",
+      "source": {
+        "source": "local",
+        "path": "./openai-plugin"
+      },
+      "policy": {
+        "installation": "AVAILABLE",
+        "authentication": "ON_INSTALL"
+      },
+      "category": "Finance"
+    }
+  ]
+}

@@ -1,0 +1,1908 @@
+{
+  "author": "jjongguet-org",
+  "authorUrl": "https://github.com/jjongguet-org",
+  "cloudEndpoint": "https://olsig.io/mcp",
+  "description": "Zero-auth MCP stdio-to-Streamable-HTTP bridge for the hosted Olsig Public Intelligence MCP server (https://olsig.io/mcp).",
+  "homepage": "https://olsig.io",
+  "icon": "https://olsig.io/icons/icon-512.png",
+  "identifier": "jjongguet-org-olsig-mcp",
+  "name": "Olsig Public Intelligence MCP",
+  "prompts": [
+    {
+      "name": "macro_brief_today",
+      "title": "Today's Macro & Prediction Market Brief",
+      "description": "Generate a cited daily macro brief combining top Polymarket/Kalshi probability shifts, $10K+ money flows, and KR/US/SG asset impacts.",
+      "arguments": [
+        {
+          "name": "lang",
+          "description": "Preferred output language ('en' or 'ko', default 'en').",
+          "required": false
+        },
+        {
+          "name": "topic",
+          "description": "Optional topic filter (macro, policy, equities, crypto, tech, geopolitics).",
+          "required": false
+        }
+      ]
+    },
+    {
+      "name": "compare_polymarket_kalshi_spreads",
+      "title": "Compare Polymarket vs Kalshi Spreads",
+      "description": "Audit equivalence-verified Polymarket vs Kalshi probability divergences above a spread threshold and explain venue calibration differences.",
+      "arguments": [
+        {
+          "name": "min_spread_pp",
+          "description": "Minimum absolute probability spread in percentage points (0-50, default 3).",
+          "required": false
+        },
+        {
+          "name": "lang",
+          "description": "Preferred output language ('en' or 'ko', default 'en').",
+          "required": false
+        }
+      ]
+    },
+    {
+      "name": "check_asset_event_risk",
+      "title": "Check Asset Event Risk & Causal Spillover",
+      "description": "Map live prediction market probability shifts and directed causal propagation paths onto a specific KR, US, or SG asset or ticker.",
+      "arguments": [
+        {
+          "name": "asset",
+          "description": "Target ticker, company, or macro asset (e.g. NVDA, 005930, USD/KRW, KOSPI).",
+          "required": true
+        },
+        {
+          "name": "lang",
+          "description": "Preferred output language ('en' or 'ko', default 'en').",
+          "required": false
+        }
+      ]
+    },
+    {
+      "name": "audit_prediction_calibration",
+      "title": "Audit Prediction Market Brier Calibration",
+      "description": "Inspect Olsig's no-lookahead settled Brier score ledger and probability-bucket reliability across Polymarket and Kalshi.",
+      "arguments": [
+        {
+          "name": "lang",
+          "description": "Preferred output language ('en' or 'ko', default 'en').",
+          "required": false
+        }
+      ]
+    }
+  ],
+  "resources": [
+    {
+      "name": "Olsig AI Citation & MCP Guide",
+      "uri": "olsig://llms.txt",
+      "description": "Concise guide for citing Olsig URLs, probabilities, and using the hosted remote MCP server.",
+      "mimeType": "text/markdown"
+    },
+    {
+      "name": "Olsig Semantic Contracts Catalog",
+      "uri": "olsig://contracts",
+      "description": "Registry of the 6 public zero-LLM semantic analytics contracts exposed via run_semantic_contract.",
+      "mimeType": "application/json"
+    },
+    {
+      "name": "Olsig Governance SSOT Policy",
+      "uri": "olsig://governance",
+      "description": "Zero-mirror governance policy snapshot compiled from contracts/market_governance_policy.json (non-commercial posture, jurisdiction profiles, coverage matrix, venue regulatory profiles).",
+      "mimeType": "application/json"
+    },
+    {
+      "name": "Olsig Live Prediction Market Signals",
+      "uri": "olsig://signals/live",
+      "description": "Subscribable live snapshot of active Polymarket and Kalshi implied probabilities, 24h deltas (pp), and scores.",
+      "mimeType": "application/json"
+    },
+    {
+      "name": "Portfolio Event-Risk Exposure",
+      "uriTemplate": "olsig://portfolio/{holdings}",
+      "description": "Deterministic ($0-LLM) event-risk exposure snapshot for a canonical holdings string (e.g. 005930:40,NVDA:30,TLT:20,IBIT:10).",
+      "mimeType": "application/json"
+    },
+    {
+      "name": "Personalized Trigger Alert Feed",
+      "uriTemplate": "olsig://triggers/{token}",
+      "description": "Subscribable read-only JSON alert feed for an Olsig trigger watch token (zero webhook URLs or secrets exposed).",
+      "mimeType": "application/json"
+    },
+    {
+      "name": "Asset Repricing Gap Oracle Snapshot",
+      "uriTemplate": "olsig://repricing/{slug}",
+      "description": "1-call deterministic ($0-LLM) repricing gap, [p10..p90] empirical range, and Top-3 Ridge/market drivers for a tracked asset slug (e.g. btc, nvda, samsung, usd-krw).",
+      "mimeType": "application/json"
+    }
+  ],
+  "tags": [
+    "mcp",
+    "model-context-protocol",
+    "prediction-markets",
+    "polymarket",
+    "kalshi",
+    "macro",
+    "brier-score",
+    "stdio"
+  ],
+  "tools": [
+    {
+      "name": "resolve_market_concept",
+      "description": "Use when mapping a ticker, entity, or macro theme (e.g. 'NVDA', 'Samsung', 'Fed cut', 'USD/KRW') to active prediction markets and impacted KR/US/SG assets via Olsig's causal ontology. Do NOT use when you already have numeric signal IDs or want raw market keyword filtering (use get_live_signals), or when tracing a specific A->B pair (use explain_causal_path). Call with q plus optional hops (1-2) and lang ('en'|'ko'). Returns matched_nodes, downstream_assets, paths, upstream_signals, and verdict.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "q": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200,
+            "description": "Search query, entity, ticker, or macro concept (KO or EN)."
+          },
+          "lang": {
+            "type": "string",
+            "enum": [
+              "ko",
+              "en"
+            ],
+            "default": "en",
+            "description": "Preferred output language."
+          },
+          "hops": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 2,
+            "default": 2,
+            "description": "Causal graph traversal depth (1-2)."
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 20,
+            "default": 10,
+            "description": "Maximum matching signals to return (1-20)."
+          }
+        },
+        "required": [
+          "q"
+        ],
+        "additionalProperties": false
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "query": {
+            "type": "string"
+          },
+          "lang": {
+            "type": "string"
+          },
+          "hops": {
+            "type": "integer"
+          },
+          "surface_profile": {
+            "type": "string"
+          },
+          "matched_nodes": {
+            "type": "array",
+            "items": {
+              "type": "object"
+            }
+          },
+          "matched_assets": {
+            "type": "array",
+            "items": {
+              "type": "object"
+            }
+          },
+          "downstream_assets": {
+            "type": "array",
+            "items": {
+              "type": "object"
+            }
+          },
+          "paths": {
+            "type": "array",
+            "items": {
+              "type": "object"
+            }
+          },
+          "upstream_signals": {
+            "type": "array",
+            "items": {
+              "type": "object"
+            }
+          },
+          "ppr_scores": {
+            "type": "object"
+          },
+          "evolution": {
+            "type": "object"
+          },
+          "conflicting_paths": {
+            "type": "array",
+            "items": {
+              "type": "object"
+            }
+          },
+          "focus_direction": {
+            "type": "integer"
+          },
+          "focus_direction_label_en": {
+            "type": "string"
+          },
+          "focus_direction_label_ko": {
+            "type": "string"
+          },
+          "focus_is_observed": {
+            "type": "boolean"
+          },
+          "verdict_en": {
+            "type": "string"
+          },
+          "verdict_ko": {
+            "type": "string"
+          },
+          "summary_en": {
+            "type": "string"
+          },
+          "summary_ko": {
+            "type": "string"
+          },
+          "caveat": {
+            "type": "string"
+          },
+          "generated_at": {
+            "type": "string"
+          },
+          "citation_url": {
+            "type": "string"
+          },
+          "markdown_citation": {
+            "type": "string"
+          },
+          "source_attribution": {
+            "type": "string"
+          },
+          "_provenance": {
+            "type": "object"
+          }
+        },
+        "required": [
+          "citation_url",
+          "source_attribution",
+          "_provenance"
+        ],
+        "additionalProperties": true
+      },
+      "annotations": {
+        "title": "Resolve Market Concept",
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "get_live_signals",
+      "description": "Use when fetching live Polymarket/Kalshi implied probabilities, 24h deltas (pp), volume, or specific numeric signal_ids filtered by keyword q, source, topic, or min_score. Do NOT use when comparing cross-venue spreads on matched events (use get_venue_spreads), inspecting $10K+ whale orders (use get_money_flow), or mapping causal stock impacts (use resolve_market_concept). Pass q (e.g. 'Fed', 'tariff') or topic (e.g. 'macro', 'crypto') to narrow live markets. Returns signals[], count, fx, and citation_url.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "q": {
+            "type": "string",
+            "maxLength": 80,
+            "description": "Optional case-insensitive keyword filter matching market title, sectors, topic, or source (e.g. 'Fed', 'tariff', 'NVDA')."
+          },
+          "source": {
+            "type": "string",
+            "enum": [
+              "all",
+              "polymarket",
+              "kalshi",
+              "tradingeconomics",
+              "divergence"
+            ],
+            "default": "all",
+            "description": "Optional venue/source filter."
+          },
+          "topic": {
+            "type": "string",
+            "maxLength": 40,
+            "description": "Optional topic/sector filter (e.g. macro, equities, crypto, tech, policy, geopolitics, culture)."
+          },
+          "lang": {
+            "type": "string",
+            "enum": [
+              "ko",
+              "en"
+            ],
+            "default": "en",
+            "description": "Jurisdiction surface language (ko=KR KCSC resilient, en=US Lowe v. SEC)."
+          },
+          "min_score": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 100,
+            "default": 0,
+            "description": "Minimum signal score threshold (0-100)."
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 200,
+            "default": 15,
+            "description": "Maximum signals to return (up to 200)."
+          },
+          "signal_ids": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "pattern": "^[0-9]{1,12}$"
+            },
+            "maxItems": 25,
+            "description": "Optional list of specific numeric signal IDs."
+          }
+        },
+        "additionalProperties": false
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "brand": {
+            "type": "string"
+          },
+          "count": {
+            "type": "integer"
+          },
+          "q": {
+            "type": "string"
+          },
+          "topic": {
+            "type": "string"
+          },
+          "generated_at": {
+            "type": "string"
+          },
+          "surface_profile": {
+            "type": "string"
+          },
+          "governance_policy_version": {
+            "type": "string"
+          },
+          "monetization_posture": {
+            "type": "string"
+          },
+          "fx": {
+            "type": "object"
+          },
+          "signals": {
+            "type": "array",
+            "items": {
+              "type": "object"
+            }
+          },
+          "spreads": {
+            "type": "array",
+            "items": {
+              "type": "object"
+            }
+          },
+          "whale_trades": {
+            "type": "array",
+            "items": {
+              "type": "object"
+            }
+          },
+          "ontology_summary": {
+            "type": "object"
+          },
+          "caveat": {
+            "type": "string"
+          },
+          "citation_url": {
+            "type": "string"
+          },
+          "markdown_citation": {
+            "type": "string"
+          },
+          "source_attribution": {
+            "type": "string"
+          },
+          "_provenance": {
+            "type": "object"
+          }
+        },
+        "required": [
+          "count",
+          "signals",
+          "citation_url",
+          "source_attribution",
+          "_provenance"
+        ],
+        "additionalProperties": true
+      },
+      "annotations": {
+        "title": "Get Live Signals",
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "get_money_flow",
+      "description": "Use when inspecting $10K+ large-order directional conviction split by BUY/SELL and YES/NO entry vs exit (raw wallets redacted). Do NOT use when checking general market odds without trade-size filtering (use get_live_signals) or comparing Polymarket vs Kalshi prices (use get_venue_spreads). Filter with side ('all'|'buy'|'sell'), topic, and min_usd. Returns rows[], summary (buy/sell/net USD), buy_flows, and sell_flows.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "side": {
+            "type": "string",
+            "enum": [
+              "all",
+              "buy",
+              "sell"
+            ],
+            "default": "all",
+            "description": "Filter by order side."
+          },
+          "topic": {
+            "type": "string",
+            "maxLength": 40,
+            "description": "Optional topic/sector filter."
+          },
+          "lang": {
+            "type": "string",
+            "enum": [
+              "ko",
+              "en"
+            ],
+            "default": "en",
+            "description": "Jurisdiction surface language (ko or en)."
+          },
+          "min_usd": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 10000000,
+            "default": 10000,
+            "description": "Minimum trade notional in USD (0-10,000,000)."
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 50,
+            "default": 20,
+            "description": "Maximum flow entries to return."
+          }
+        },
+        "additionalProperties": false
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "contract_name": {
+            "type": "string"
+          },
+          "contract_version": {
+            "type": "string"
+          },
+          "snapshot_at": {
+            "type": "string"
+          },
+          "row_count": {
+            "type": "integer"
+          },
+          "rows": {
+            "type": "array",
+            "items": {
+              "type": "object"
+            }
+          },
+          "summary": {
+            "type": "object"
+          },
+          "audience": {
+            "type": "string"
+          },
+          "governance_policy_version": {
+            "type": "string"
+          },
+          "monetization_posture": {
+            "type": "object"
+          },
+          "jurisdiction": {
+            "type": "string"
+          },
+          "impersonal_research_notice": {
+            "type": "string"
+          },
+          "mandatory_filters": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "source_tables": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "citation_url": {
+            "type": "string"
+          },
+          "markdown_citation": {
+            "type": "string"
+          },
+          "source_attribution": {
+            "type": "string"
+          },
+          "_provenance": {
+            "type": "object"
+          },
+          "buy_flows": {
+            "type": "array",
+            "items": {
+              "type": "object"
+            }
+          },
+          "sell_flows": {
+            "type": "array",
+            "items": {
+              "type": "object"
+            }
+          }
+        },
+        "required": [
+          "rows",
+          "citation_url",
+          "source_attribution",
+          "_provenance"
+        ],
+        "additionalProperties": true
+      },
+      "annotations": {
+        "title": "Get Money Flow",
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "get_venue_spreads",
+      "description": "Use when comparing equivalence-verified Polymarket vs Kalshi probability spreads on matched events above min_spread_pp, optionally narrowed by topic (e.g. 'macro', 'policy', 'crypto'). Do NOT use when querying single-venue odds (use get_live_signals) or historical settlement accuracy (use get_track_record). Pass min_spread_pp (0-50) and optional topic to isolate actionable venue divergences. Returns rows[] with both venue odds, spread_pp, and summary.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "min_spread_pp": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 50,
+            "default": 0,
+            "description": "Minimum absolute probability spread in percentage points (0-50 pp)."
+          },
+          "topic": {
+            "type": "string",
+            "maxLength": 40,
+            "description": "Optional topic/sector filter (e.g. macro, equities, crypto, tech, policy, geopolitics, culture)."
+          },
+          "lang": {
+            "type": "string",
+            "enum": [
+              "ko",
+              "en"
+            ],
+            "default": "en",
+            "description": "Jurisdiction surface language (ko or en)."
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 50,
+            "default": 15,
+            "description": "Maximum spread rows to return."
+          }
+        },
+        "additionalProperties": false
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "contract_name": {
+            "type": "string"
+          },
+          "contract_version": {
+            "type": "string"
+          },
+          "snapshot_at": {
+            "type": "string"
+          },
+          "row_count": {
+            "type": "integer"
+          },
+          "rows": {
+            "type": "array",
+            "items": {
+              "type": "object"
+            }
+          },
+          "summary": {
+            "type": "object"
+          },
+          "audience": {
+            "type": "string"
+          },
+          "governance_policy_version": {
+            "type": "string"
+          },
+          "monetization_posture": {
+            "type": "object"
+          },
+          "jurisdiction": {
+            "type": "string"
+          },
+          "impersonal_research_notice": {
+            "type": "string"
+          },
+          "mandatory_filters": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "source_tables": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "citation_url": {
+            "type": "string"
+          },
+          "markdown_citation": {
+            "type": "string"
+          },
+          "source_attribution": {
+            "type": "string"
+          },
+          "_provenance": {
+            "type": "object"
+          }
+        },
+        "required": [
+          "rows",
+          "citation_url",
+          "source_attribution",
+          "_provenance"
+        ],
+        "additionalProperties": true
+      },
+      "annotations": {
+        "title": "Get Venue Spreads",
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "get_track_record",
+      "description": "Use when auditing prediction market calibration accuracy, no-lookahead Brier scores, and 80-98% probability bucket hit rates across settled markets. Do NOT use when checking live unsettled market odds (use get_live_signals) or reading prose research articles (use get_briefings). Use compact=true for concise ledger summaries. Returns brier_score, cohorts (major_events vs all_markets), calibration_buckets[], and claims[].",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 100,
+            "default": 20,
+            "description": "Maximum claim rows to return."
+          },
+          "compact": {
+            "type": "boolean",
+            "default": true,
+            "description": "Return compact claim objects for lower token usage."
+          },
+          "lang": {
+            "type": "string",
+            "enum": [
+              "ko",
+              "en"
+            ],
+            "default": "en",
+            "description": "Jurisdiction surface language (ko or en)."
+          }
+        },
+        "additionalProperties": false
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "as_of": {
+            "type": "string"
+          },
+          "generated_at": {
+            "type": "string"
+          },
+          "surface_profile": {
+            "type": "string"
+          },
+          "brier_score": {
+            "type": "number"
+          },
+          "cohorts": {
+            "type": "object"
+          },
+          "market_high_confidence": {
+            "type": "object"
+          },
+          "calibration_buckets": {
+            "type": "array",
+            "items": {
+              "type": "object"
+            }
+          },
+          "claims": {
+            "type": "array",
+            "items": {
+              "type": "object"
+            }
+          },
+          "published_claims_summary": {
+            "type": "object"
+          },
+          "compact": {
+            "type": "boolean"
+          },
+          "summary_only": {
+            "type": "boolean"
+          },
+          "caveat": {
+            "type": "string"
+          },
+          "disclaimer": {
+            "type": "string"
+          },
+          "citation_url": {
+            "type": "string"
+          },
+          "markdown_citation": {
+            "type": "string"
+          },
+          "source_attribution": {
+            "type": "string"
+          },
+          "_provenance": {
+            "type": "object"
+          }
+        },
+        "required": [
+          "citation_url",
+          "source_attribution",
+          "_provenance"
+        ],
+        "additionalProperties": true
+      },
+      "annotations": {
+        "title": "Get Track Record",
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "get_briefings",
+      "description": "Use when reading published Olsig research briefings (daily, whale, shock, spread, sector, calibration) or retrieving one full report by exact slug. Do NOT use when you need raw live order-book probabilities or keyword-filtered markets (use get_live_signals). Omit slug to list recent briefings by kind, or pass slug for full prose. Returns items[], kind_counts, total, or the single slug report object.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "daily",
+              "whale",
+              "shock",
+              "spread",
+              "sector",
+              "calibration"
+            ],
+            "description": "Optional briefing category filter (ignored when slug is provided)."
+          },
+          "slug": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 120,
+            "description": "Exact briefing slug to retrieve."
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 50,
+            "default": 10,
+            "description": "Maximum briefings to return when listing."
+          },
+          "lang": {
+            "type": "string",
+            "enum": [
+              "ko",
+              "en"
+            ],
+            "default": "en",
+            "description": "Jurisdiction surface language (ko or en)."
+          }
+        },
+        "additionalProperties": false
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "brand": {
+            "type": "string"
+          },
+          "generated_at": {
+            "type": "string"
+          },
+          "briefings_gen": {
+            "type": "integer",
+            "description": "Monotonic briefing generation counter from origin store."
+          },
+          "total": {
+            "type": "integer"
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "object"
+            }
+          },
+          "kind_counts": {
+            "type": "object"
+          },
+          "analyst_count": {
+            "type": "integer"
+          },
+          "fx": {
+            "type": "object"
+          },
+          "lang": {
+            "type": "string"
+          },
+          "surface_profile": {
+            "type": "string"
+          },
+          "slug": {
+            "type": "string"
+          },
+          "receipt_sha256": {
+            "type": "string"
+          },
+          "claims_count": {
+            "type": "integer"
+          },
+          "numeric_claims": {
+            "type": "array",
+            "items": {
+              "type": "object"
+            }
+          },
+          "integrity_warnings": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "olsig_url": {
+            "type": "string"
+          },
+          "citation_url": {
+            "type": "string"
+          },
+          "markdown_citation": {
+            "type": "string"
+          },
+          "source_attribution": {
+            "type": "string"
+          },
+          "_provenance": {
+            "type": "object"
+          }
+        },
+        "required": [
+          "citation_url",
+          "source_attribution",
+          "_provenance"
+        ],
+        "additionalProperties": true
+      },
+      "annotations": {
+        "title": "Get Briefings",
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "run_semantic_contract",
+      "description": "Use when executing one of Olsig's 6 governed, zero-LLM semantic contracts (top_verified_spreads, whale_net_flow, term_structure_curve, calibration_bucket, asset_spillover_rank, regime_flips) with region, topic, q, or threshold filters. Do NOT use when running custom counterfactual What-If shocks (use simulate_market_shock) or free-form concept search (use resolve_market_concept). Pass contract plus relevant filters. Returns contract_name, rows[], summary, and mandatory_filters.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "contract": {
+            "type": "string",
+            "enum": [
+              "asset_spillover_rank",
+              "calibration_bucket",
+              "regime_flips",
+              "term_structure_curve",
+              "top_verified_spreads",
+              "whale_net_flow"
+            ],
+            "description": "Semantic contract identifier."
+          },
+          "lang": {
+            "type": "string",
+            "enum": [
+              "ko",
+              "en"
+            ],
+            "default": "en",
+            "description": "Jurisdiction surface language (ko or en)."
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 50,
+            "default": 15,
+            "description": "Maximum rows to return."
+          },
+          "region": {
+            "type": "string",
+            "enum": [
+              "all",
+              "KR",
+              "US",
+              "SG"
+            ],
+            "description": "Optional region filter (all, KR, US, SG)."
+          },
+          "side": {
+            "type": "string",
+            "enum": [
+              "all",
+              "buy",
+              "sell"
+            ],
+            "description": "Optional side filter for flow contracts."
+          },
+          "min_spread_pp": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 50,
+            "description": "Minimum spread (0-50 pp) filter."
+          },
+          "min_usd": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 10000000,
+            "description": "Minimum notional USD (0-10,000,000) filter."
+          },
+          "topic": {
+            "type": "string",
+            "maxLength": 40,
+            "description": "Optional topic slug filter (max 40 chars)."
+          },
+          "q": {
+            "type": "string",
+            "maxLength": 80,
+            "description": "Optional concept/keyword filter (max 80 chars)."
+          }
+        },
+        "required": [
+          "contract"
+        ],
+        "additionalProperties": false
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "contract_name": {
+            "type": "string"
+          },
+          "contract_version": {
+            "type": "string"
+          },
+          "snapshot_at": {
+            "type": "string"
+          },
+          "row_count": {
+            "type": "integer"
+          },
+          "rows": {
+            "type": "array",
+            "items": {
+              "type": "object"
+            }
+          },
+          "summary": {
+            "type": "object"
+          },
+          "audience": {
+            "type": "string"
+          },
+          "governance_policy_version": {
+            "type": "string"
+          },
+          "monetization_posture": {
+            "type": "object"
+          },
+          "jurisdiction": {
+            "type": "string"
+          },
+          "impersonal_research_notice": {
+            "type": "string"
+          },
+          "mandatory_filters": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "source_tables": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "citation_url": {
+            "type": "string"
+          },
+          "markdown_citation": {
+            "type": "string"
+          },
+          "source_attribution": {
+            "type": "string"
+          },
+          "_provenance": {
+            "type": "object"
+          }
+        },
+        "required": [
+          "rows",
+          "citation_url",
+          "source_attribution",
+          "_provenance"
+        ],
+        "additionalProperties": true
+      },
+      "annotations": {
+        "title": "Run Semantic Contract",
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "explain_causal_path",
+      "description": "Use when tracing directed causal spillover chains between a specific source event/concept (e.g. 'fed_rate', 'middle_east') and a target asset/ticker (e.g. '005930', 'NVDA', 'kospi'). Do NOT use when doing open-ended single-entity search (use resolve_market_concept) or multi-shock counterfactual math (use simulate_market_shock). Pass source, target, and optional hops (1-3). Returns paths[], net_sign, total_lag_label, and verdict.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "source": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 80,
+            "description": "Source concept ID, entity, or alias (e.g. 'middle_east', 'fed_rate')."
+          },
+          "target": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 80,
+            "description": "Target concept ID, ticker, or asset (e.g. 'kospi', '005930', 'NVDA')."
+          },
+          "hops": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 3,
+            "default": 3,
+            "description": "Maximum causal hops to traverse (1-3)."
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 10,
+            "default": 5,
+            "description": "Maximum paths to return (1-10)."
+          },
+          "lang": {
+            "type": "string",
+            "enum": [
+              "ko",
+              "en"
+            ],
+            "default": "en",
+            "description": "Jurisdiction surface language (ko or en)."
+          }
+        },
+        "required": [
+          "source",
+          "target"
+        ],
+        "additionalProperties": false
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "surface_profile": {
+            "type": "string"
+          },
+          "source": {
+            "type": "string"
+          },
+          "source_id": {
+            "type": "string"
+          },
+          "source_label": {
+            "type": "string"
+          },
+          "target": {
+            "type": "string"
+          },
+          "target_id": {
+            "type": "string"
+          },
+          "target_label": {
+            "type": "string"
+          },
+          "hops": {
+            "type": "integer"
+          },
+          "shortest_hops": {
+            "type": "integer"
+          },
+          "net_sign": {
+            "type": "integer"
+          },
+          "paths": {
+            "type": "array",
+            "items": {
+              "type": "object"
+            }
+          },
+          "conflicting_paths": {
+            "type": "array",
+            "items": {
+              "type": "object"
+            }
+          },
+          "verdict_en": {
+            "type": "string"
+          },
+          "verdict_ko": {
+            "type": "string"
+          },
+          "total_lag_label_en": {
+            "type": "string"
+          },
+          "total_lag_label_ko": {
+            "type": "string"
+          },
+          "as_of": {
+            "type": "string"
+          },
+          "generated_at": {
+            "type": "string"
+          },
+          "caveat": {
+            "type": "string"
+          },
+          "lang": {
+            "type": "string"
+          },
+          "citation_url": {
+            "type": "string"
+          },
+          "markdown_citation": {
+            "type": "string"
+          },
+          "source_attribution": {
+            "type": "string"
+          },
+          "_provenance": {
+            "type": "object"
+          }
+        },
+        "required": [
+          "source",
+          "target",
+          "paths",
+          "citation_url",
+          "source_attribution",
+          "_provenance"
+        ],
+        "additionalProperties": true
+      },
+      "annotations": {
+        "title": "Explain Causal Path",
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "simulate_market_shock",
+      "description": "Use when running a deterministic ($0-LLM) counterfactual What-If shock simulation using comma-separated node_id:delta pairs (e.g. 'fed_rate_cut:+10,us_tariff:-5' in pp or 'middle_east:0.55,fed_rate:0.25' in decimal) to estimate directional KR/US/SG asset impacts and lag waves. Do NOT use when tracing an observed causal path without a custom delta (use explain_causal_path) or fetching live odds (use get_live_signals). Returns node_impacts[], asset_impacts[], affected_assets[], and lag_waves.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "interventions": {
+            "type": "string",
+            "minLength": 3,
+            "maxLength": 200,
+            "description": "Comma-separated node_id:delta pairs such as 'fed_rate_cut:+10,us_tariff:-5' (percentage points) or 'middle_east:0.55,fed_rate:-0.25' (decimal delta in [-1, 1])."
+          },
+          "max_hops": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 3,
+            "default": 3,
+            "description": "Maximum causal propagation hops (1-3)."
+          },
+          "lang": {
+            "type": "string",
+            "enum": [
+              "ko",
+              "en"
+            ],
+            "default": "en",
+            "description": "Jurisdiction surface language (ko or en)."
+          }
+        },
+        "required": [
+          "interventions"
+        ],
+        "additionalProperties": false
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "surface_profile": {
+            "type": "string"
+          },
+          "audience": {
+            "type": "string"
+          },
+          "lang": {
+            "type": "string"
+          },
+          "as_of": {
+            "type": "string"
+          },
+          "generated_at": {
+            "type": "string"
+          },
+          "window_hours": {
+            "type": "integer"
+          },
+          "interventions": {
+            "type": "array",
+            "items": {
+              "type": "object"
+            }
+          },
+          "node_impacts": {
+            "type": "array",
+            "items": {
+              "type": "object"
+            }
+          },
+          "asset_impacts": {
+            "type": "array",
+            "items": {
+              "type": "object"
+            }
+          },
+          "affected_assets": {
+            "type": "array",
+            "items": {
+              "type": "object"
+            }
+          },
+          "lag_waves": {
+            "type": "object"
+          },
+          "caveat": {
+            "type": "string"
+          },
+          "citation_url": {
+            "type": "string"
+          },
+          "markdown_citation": {
+            "type": "string"
+          },
+          "source_attribution": {
+            "type": "string"
+          },
+          "_provenance": {
+            "type": "object"
+          }
+        },
+        "required": [
+          "asset_impacts",
+          "citation_url",
+          "source_attribution",
+          "_provenance"
+        ],
+        "additionalProperties": true
+      },
+      "annotations": {
+        "title": "Simulate Market Shock",
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "score_portfolio_exposure",
+      "description": "Use when scoring deterministic ($0-LLM) event-risk exposure of a 1-15 holding portfolio against live prediction markets, causal spillover catalysts, conflicting hedges, and counterfactual stress scenarios (pp shifts). Do NOT use when querying a single market (use get_live_signals) or raw pairwise causal paths (use explain_causal_path). Returns holdings exposure scores, summary risk metrics, top_catalysts, conflicting_hedges, suggested_hedges, stress_scenarios, presets, and canonical_holdings_param.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "holdings": {
+            "type": "string",
+            "minLength": 3,
+            "maxLength": 500,
+            "description": "Comma-separated ticker:weight pairs (e.g. '005930:40,NVDA:30,TLT:20,IBIT:10', 1-15 holdings; runtime also accepts [{ticker, weight}] arrays)."
+          },
+          "lang": {
+            "type": "string",
+            "enum": [
+              "ko",
+              "en"
+            ],
+            "default": "en",
+            "description": "Jurisdiction surface language (ko or en)."
+          },
+          "shock": {
+            "type": "string",
+            "minLength": 3,
+            "maxLength": 200,
+            "description": "Optional counterfactual shock intervention 'node_id:delta' in decimal or pp (e.g. 'fed_rate:0.25' or 'fed_rate:+25')."
+          }
+        },
+        "required": [
+          "holdings"
+        ],
+        "additionalProperties": false
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "holdings": {
+            "type": "array",
+            "items": {
+              "type": "object"
+            }
+          },
+          "summary": {
+            "type": "object"
+          },
+          "top_catalysts": {
+            "type": "array",
+            "items": {
+              "type": "object"
+            }
+          },
+          "conflicting_hedges": {
+            "type": "array",
+            "items": {
+              "type": "object"
+            }
+          },
+          "suggested_hedges": {
+            "type": "array",
+            "items": {
+              "type": "object"
+            }
+          },
+          "stress_scenarios": {
+            "type": "array",
+            "items": {
+              "type": "object"
+            }
+          },
+          "presets": {
+            "type": "array",
+            "items": {
+              "type": "object"
+            }
+          },
+          "active_scenario_id": {
+            "type": "string"
+          },
+          "shock_result": {
+            "type": "object"
+          },
+          "custom_shock_result": {
+            "type": "object"
+          },
+          "canonical_holdings_param": {
+            "type": "string"
+          },
+          "lang": {
+            "type": "string"
+          },
+          "as_of": {
+            "type": "string"
+          },
+          "surface_profile": {
+            "type": "string"
+          },
+          "governance_policy_version": {
+            "type": "string"
+          },
+          "disclaimer": {
+            "type": "string"
+          },
+          "citation_url": {
+            "type": "string"
+          },
+          "markdown_citation": {
+            "type": "string"
+          },
+          "source_attribution": {
+            "type": "string"
+          },
+          "_provenance": {
+            "type": "object"
+          }
+        },
+        "required": [
+          "holdings",
+          "summary",
+          "canonical_holdings_param",
+          "citation_url",
+          "source_attribution",
+          "_provenance"
+        ],
+        "additionalProperties": true
+      },
+      "annotations": {
+        "title": "Score Portfolio Exposure",
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "get_asset_repricing_gap",
+      "description": "Use when fetching a 1-call asset repricing oracle lookup combining live prediction-market implied move, spot move, repricing gap, [p10..p90] empirical range, Top-3 Ridge/market drivers, and Brier calibration for a tracked KR/US/SG/crypto asset slug (e.g. 'btc', 'nvda', 'samsung', 'usd-krw'). Do NOT use when scoring a multi-holding portfolio (use score_portfolio_exposure) or filtering raw market odds (use get_live_signals). Returns slug, symbol, implied_move_pct, spot_move_pct, repricing_gap_pct, drivers[], empirical_range, embed_url, and honest _provenance.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "slug": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64,
+            "description": "Canonical asset slug or ticker alias (e.g. 'btc', 'nvda', 'samsung', 'usd-krw', 'soxl', 'tlt')."
+          },
+          "lang": {
+            "type": "string",
+            "enum": [
+              "ko",
+              "en"
+            ],
+            "default": "en",
+            "description": "Jurisdiction surface language (ko=KR KCSC resilient, en=US Lowe v. SEC)."
+          }
+        },
+        "required": [
+          "slug"
+        ],
+        "additionalProperties": false
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "slug": {
+            "type": "string"
+          },
+          "symbol": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "market": {
+            "type": "string"
+          },
+          "implied_move_pct": {
+            "type": "number"
+          },
+          "spot_move_pct": {
+            "type": "number"
+          },
+          "repricing_gap_pct": {
+            "type": "number"
+          },
+          "empirical_range": {
+            "type": "object"
+          },
+          "drivers": {
+            "type": "array",
+            "items": {
+              "type": "object"
+            }
+          },
+          "ridge_factors": {
+            "type": "array",
+            "items": {
+              "type": "object"
+            }
+          },
+          "degraded": {
+            "type": "boolean"
+          },
+          "embed_url": {
+            "type": "string"
+          },
+          "lang": {
+            "type": "string"
+          },
+          "surface_profile": {
+            "type": "string"
+          },
+          "governance_policy_version": {
+            "type": "string"
+          },
+          "disclaimer": {
+            "type": "string"
+          },
+          "citation_url": {
+            "type": "string"
+          },
+          "markdown_citation": {
+            "type": "string"
+          },
+          "source_attribution": {
+            "type": "string"
+          },
+          "_provenance": {
+            "type": "object"
+          }
+        },
+        "required": [
+          "slug",
+          "symbol",
+          "drivers",
+          "embed_url",
+          "citation_url",
+          "source_attribution",
+          "_provenance"
+        ],
+        "additionalProperties": true
+      },
+      "annotations": {
+        "title": "Get Asset Repricing Gap",
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "get_wallet_profile",
+      "description": "Use when auditing a specific anonymized smart-money wallet by its 8-32 lowercase hex opaque_id to inspect Smart Score, 24h and 7d CLV (pp), CLV IR, Brier skill, sector alpha, score breakdown, insider Z-score, and recent trades (KO surface enforces KCSC activity-only mode). Do NOT use when browsing aggregate large-order flows without an opaque_id (use get_money_flow) or checking live market odds (use get_live_signals). Returns opaque_id, wallet_short, style, tier, recent_trades[], and EN alpha metrics.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "opaque_id": {
+            "type": "string",
+            "minLength": 8,
+            "maxLength": 32,
+            "pattern": "^[0-9a-f]{8,32}$",
+            "description": "Opaque 8-32 lowercase hex wallet identifier from money flow or smart-money endpoints."
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 100,
+            "default": 25,
+            "description": "Maximum recent trades to return (1-100)."
+          },
+          "lang": {
+            "type": "string",
+            "enum": [
+              "ko",
+              "en"
+            ],
+            "default": "en",
+            "description": "Jurisdiction surface language (en=full skill/CLV analytics, ko=KR KCSC activity-only)."
+          }
+        },
+        "required": [
+          "opaque_id"
+        ],
+        "additionalProperties": false
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "opaque_id": {
+            "type": "string"
+          },
+          "wallet_id": {
+            "type": "string"
+          },
+          "wallet_short": {
+            "type": "string"
+          },
+          "style": {
+            "type": "string"
+          },
+          "style_label_en": {
+            "type": "string"
+          },
+          "style_label_ko": {
+            "type": "string"
+          },
+          "tier": {
+            "type": "string"
+          },
+          "best_sector": {
+            "type": "string"
+          },
+          "is_market_maker": {
+            "type": "boolean"
+          },
+          "is_carry_only": {
+            "type": "boolean"
+          },
+          "first_seen_at": {
+            "type": "string"
+          },
+          "last_seen_at": {
+            "type": "string"
+          },
+          "total_trades": {
+            "type": "integer"
+          },
+          "entry_trades": {
+            "type": "integer"
+          },
+          "exit_trades": {
+            "type": "integer"
+          },
+          "total_notional_usd": {
+            "type": "number"
+          },
+          "yes_notional_usd": {
+            "type": "number"
+          },
+          "no_notional_usd": {
+            "type": "number"
+          },
+          "directional_skew": {
+            "type": "number"
+          },
+          "market_count": {
+            "type": "integer"
+          },
+          "venues": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "insider_z_score": {
+            "type": "number"
+          },
+          "leaderboard_mode": {
+            "type": "string"
+          },
+          "public_safe": {
+            "type": "boolean"
+          },
+          "surface_profile": {
+            "type": "string"
+          },
+          "smart_score": {
+            "type": "number"
+          },
+          "skill_score": {
+            "type": "number"
+          },
+          "brier_skill": {
+            "type": "number"
+          },
+          "clv_24h_pp": {
+            "type": "number"
+          },
+          "clv_7d_pp": {
+            "type": "number"
+          },
+          "clv_samples": {
+            "type": "integer"
+          },
+          "clv_ir": {
+            "type": "number"
+          },
+          "sector_alpha": {
+            "type": "object"
+          },
+          "score_breakdown": {
+            "type": "object"
+          },
+          "smart_score_percentile": {
+            "type": "number"
+          },
+          "clv_percentile": {
+            "type": "number"
+          },
+          "resolved_trades": {
+            "type": "integer"
+          },
+          "wins": {
+            "type": "integer"
+          },
+          "losses": {
+            "type": "integer"
+          },
+          "recent_trades": {
+            "type": "array",
+            "items": {
+              "type": "object"
+            }
+          },
+          "citation_url": {
+            "type": "string"
+          },
+          "markdown_citation": {
+            "type": "string"
+          },
+          "source_attribution": {
+            "type": "string"
+          },
+          "_provenance": {
+            "type": "object"
+          }
+        },
+        "required": [
+          "opaque_id",
+          "wallet_short",
+          "recent_trades",
+          "citation_url",
+          "source_attribution",
+          "_provenance"
+        ],
+        "additionalProperties": true
+      },
+      "annotations": {
+        "title": "Get Wallet Profile",
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "get_briefing_receipts",
+      "description": "Use when verifying cryptographic PCN numeric claim receipts, SHA-256 receipt digests, integrity warnings (thin_orderbook, oracle_disputed), and 24h outcome tracking for a published Olsig briefing by exact slug. Do NOT use when browsing recent briefings or reading full narrative prose (use get_briefings) or checking live unsettled market odds (use get_live_signals). Pass slug plus optional lang ('en'|'ko'). Returns slug, receipt_sha256, claims_count, numeric_claims[], integrity_warnings[], outcome_24h, source_url, citation_url, source_attribution, and _provenance.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "slug": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 120,
+            "pattern": "^[a-z0-9][a-z0-9_-]{0,119}$",
+            "description": "Exact published briefing slug (e.g. 'daily-2026-12-28')."
+          },
+          "lang": {
+            "type": "string",
+            "enum": [
+              "ko",
+              "en"
+            ],
+            "default": "en",
+            "description": "Jurisdiction surface language (ko=KR KCSC resilient, en=US Lowe v. SEC)."
+          }
+        },
+        "required": [
+          "slug"
+        ],
+        "additionalProperties": false
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "slug": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "kind": {
+            "type": "string"
+          },
+          "published_at": {
+            "type": "string"
+          },
+          "receipt_sha256": {
+            "type": "string"
+          },
+          "claims_count": {
+            "type": "integer"
+          },
+          "numeric_claims": {
+            "type": "array",
+            "items": {
+              "type": "object"
+            }
+          },
+          "integrity_warnings": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "outcome_24h": {
+            "type": "object"
+          },
+          "source_url": {
+            "type": "string"
+          },
+          "olsig_url": {
+            "type": "string"
+          },
+          "lang": {
+            "type": "string"
+          },
+          "surface_profile": {
+            "type": "string"
+          },
+          "governance_policy_version": {
+            "type": "string"
+          },
+          "citation_url": {
+            "type": "string"
+          },
+          "markdown_citation": {
+            "type": "string"
+          },
+          "source_attribution": {
+            "type": "string"
+          },
+          "_provenance": {
+            "type": "object"
+          }
+        },
+        "required": [
+          "slug",
+          "receipt_sha256",
+          "claims_count",
+          "numeric_claims",
+          "integrity_warnings",
+          "citation_url",
+          "source_attribution",
+          "_provenance"
+        ],
+        "additionalProperties": true
+      },
+      "annotations": {
+        "title": "Get Briefing Receipts",
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false
+      }
+    }
+  ],
+  "version": "1.2.0"
+}
