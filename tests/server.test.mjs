@@ -467,7 +467,6 @@ test("server.json and README.md stay aligned with Strict-Flat MCP 10x and canoni
     "https://olsig.io/compare/polymarket-vs-kalshi",
     "https://olsig.io/pricing",
     "https://olsig.io/ko/pricing",
-    "https://olsig.io/mcp/server-card",
     "https://olsig.io/.well-known/mcp/server-card.json",
     "https://olsig.io/api/public/signals.csv",
     "https://olsig.io/api/public/track-record.csv",
@@ -501,9 +500,8 @@ test("server.json and README.md stay aligned with Strict-Flat MCP 10x and canoni
   }
 
   // server.json canonical SEP-2127 server card & open-data pointers
-  assert.equal(server._meta?.["io.olsig/governance"]?.server_card, "https://olsig.io/mcp/server-card");
   assert.equal(
-    server._meta?.["io.olsig/governance"]?.server_card_alias,
+    server._meta?.["io.olsig/governance"]?.server_card,
     "https://olsig.io/.well-known/mcp/server-card.json",
   );
   assert.equal(server._meta?.["io.olsig/governance"]?.pricing, "https://olsig.io/pricing");

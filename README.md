@@ -37,7 +37,7 @@ Olsig (olsig.io) aggregates live Polymarket Gamma API and Kalshi v2 API implied 
 | **`$0 Forever` Open-Data** | [olsig.io/pricing](https://olsig.io/pricing) · [olsig.io/ko/pricing](https://olsig.io/ko/pricing) |
 | **Discovery Card** | [`/.well-known/mcp.json`](https://olsig.io/.well-known/mcp.json) |
 | **Official Registry Manifest** | [`/.well-known/mcp/server.json`](https://olsig.io/.well-known/mcp/server.json) |
-| **SEP-2127 Server Card** | [`/mcp/server-card`](https://olsig.io/mcp/server-card) (canonical; alias: [`/.well-known/mcp/server-card.json`](https://olsig.io/.well-known/mcp/server-card.json)) |
+| **SEP-2127 Server Card** | [`/.well-known/mcp/server-card.json`](https://olsig.io/.well-known/mcp/server-card.json) |
 | **Agent Discovery Mesh** | [`/.well-known/ai-catalog.json`](https://olsig.io/.well-known/ai-catalog.json) · [`/.well-known/agent-card.json`](https://olsig.io/.well-known/agent-card.json) · [`/.well-known/api-catalog`](https://olsig.io/.well-known/api-catalog) |
 | **OpenAPI 3.1 Spec** | [`/openapi.json`](https://olsig.io/openapi.json) |
 | **AI Citation Guide** | [`/llms.txt`](https://olsig.io/llms.txt) · [`/llms-full.txt`](https://olsig.io/llms-full.txt) |
