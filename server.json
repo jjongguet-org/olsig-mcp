@@ -34,10 +34,13 @@
   ],
   "_meta": {
     "io.olsig/governance": {
-      "policy_version": "2026-12-23.v6",
+      "policy_version": "2026-12-28.v7",
       "monetization_posture": "non_commercial_zero_ad_zero_affiliate",
       "discovery_card": "https://olsig.io/.well-known/mcp.json",
-      "server_card": "https://olsig.io/.well-known/mcp/server-card.json",
+      "server_card": "https://olsig.io/mcp/server-card",
+      "server_card_well_known": "https://olsig.io/.well-known/mcp/server-card.json",
+      "ai_catalog": "https://olsig.io/.well-known/ai-catalog.json",
+      "composite_tool": "analyze_macro_impact",
       "pricing": "https://olsig.io/pricing",
       "track_record": "https://olsig.io/track-record",
       "llms_txt": "https://olsig.io/llms.txt",

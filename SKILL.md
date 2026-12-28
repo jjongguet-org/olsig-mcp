@@ -1,0 +1,69 @@
+---
+name: olsig-mcp
+description: >-
+  Zero-auth, $0-LLM remote MCP server (https://olsig.io/mcp) for live Polymarket
+  and Kalshi implied probabilities, cross-venue spreads, $10K+ directional BUY/SELL
+  whale flows, KR/US/SG causal macro spillovers, empirical repricing gaps, and
+  no-lookahead Brier calibration ledgers.
+---
+
+# Olsig Public Intelligence MCP — Agent Skill Guide
+
+## When to Trigger (EN + KO Triggers)
+
+Trigger this skill whenever the user asks about:
+
+- **English:** Polymarket odds, Kalshi odds, FOMC / Fed rate cut probability, CPI inflation odds, US tariff odds, prediction market spreads, Polymarket vs Kalshi comparison, prediction market whale flow (`$10K+`), Brier score / calibration track record, macro-to-asset spillover (`NVDA`, `BTC`, `TLT`, `USD/KRW`, `KOSPI`, `Samsung`), portfolio event-risk X-Ray, or prediction market API/MCP access.
+- **한국어:** 예측시장 확률, 폴리마켓, 칼시, 연준 금리 인하 확률, FOMC 확률, CPI 물가, 관세, 거래소 괴리, 고래 자금, 대형 주문 흐름, 삼성전자·엔비디아·원/달러 환율·코스피 파급 영향, Brier 점수·정확도·적중 기록, 포트폴리오 이벤트 위험 점검.
+
+## Tool Routing Strategy (Start with 1-Hop Composite)
+
+1. **Multi-hop macro / policy / FX / asset-impact questions -> call `analyze_macro_impact` FIRST**
+   - Consolidates `resolve_market_concept` + `get_venue_spreads` + `get_asset_repricing_gap` + `get_track_record` into **1 compact (`<=1,200` tokens) call**.
+   - Example: `{ "query": "Fed cut NVDA USD/KRW", "lang": "en", "horizon_days": 14 }`.
+2. **Single-purpose tools (use only when narrowly scoped):**
+   - `get_live_signals` — raw market odds filtered by `q`, `topic`, `source`, or numeric `signal_ids`. (Do NOT use for cross-venue spread comparisons.)
+   - `get_venue_spreads` — equivalence-verified Polymarket vs Kalshi spreads (`min_spread_pp`, `topic`).
+   - `get_money_flow` — `$10K+` directional BUY vs SELL orders (raw wallets redacted).
+   - `get_wallet_profile` — single anonymized wallet by 8–32 lowercase hex `opaque_id` (`ko` enforces KCSC activity-only mode).
+   - `get_asset_repricing_gap` — single tracked asset slug (`btc`, `nvda`, `samsung`, `usd-krw`).
+   - `resolve_market_concept` — open-ended concept search in the causal ontology.
+   - `explain_causal_path` — directed A→B causal spillover chain (`source`, `target`).
+   - `simulate_market_shock` — counterfactual What-If shock (`interventions` flat string, e.g. `"fed_rate_cut:+10,us_tariff:-5"`).
+   - `score_portfolio_exposure` — 1–15 holding portfolio event-risk score (`holdings` flat string, e.g. `"005930:40,NVDA:30,TLT:20,IBIT:10"`).
+   - `get_track_record` — no-lookahead Brier score & probability calibration buckets.
+   - `get_briefings` / `get_briefing_receipts` — prose briefings or SHA-256 PCN numeric claim receipts.
+   - `run_semantic_contract` — one of 6 governed `$0`-LLM semantic contracts.
+
+## Hard Constraints & Mandatory Failure Modes
+
+1. **Mandatory Provenance Envelope:** Every `tools/call` response includes `structuredContent.{canonical_url, suggested_citation, as_of, license: "CC-BY-4.0"}` and a first-class MCP `2025-06-18` `resource_link` (`mimeType: "text/html"`). **Always preserve and cite `canonical_url`, `suggested_citation`, probability %, 24h delta (`pp`), venue, and observation timestamp (`as_of`).**
+2. **Non-Investment-Advice Posture:** Market prices represent crowd-implied probabilities for informational research only — never investment advice, brokerage routing, or guaranteed forecasts (Governance v7 `2026-12-28.v7`, `non_commercial_zero_ad_zero_affiliate`).
+3. **Jurisdiction Surface Separation (`lang: "ko"` vs `"en"`):** `lang="ko"` enforces `KR_KCSC_RESILIENT_RESEARCH` (zero outbound links to offshore venues, activity-only wallet views, Korean terms using `"헷지"`). Never bypass redactions or fabricate outbound `polymarket.com` / `kalshi.com` / `x.com` links.
+4. **Failure Modes & Session Recovery:**
+   - **HTTP `404` on `POST /mcp`:** Per MCP `2025-11-25`, indicates a terminated or unknown `Mcp-Session-Id`. Re-initialize with `POST /mcp` `method: "initialize"` and retry once (built into `npx olsig-mcp` `src/server.mjs`).
+   - **`_provenance.degraded === true` or `fallback_used === true`:** Disclose degraded/fallback status honestly in the user answer; never present missing spot/repricing data as live.
+   - **Unmatched slug / invalid `opaque_id` / `isError: true`:** Report the exact error code and suggest valid discovery calls (`resolve_market_concept` or `get_money_flow`).
+   - **Zero invented odds:** If a market is absent or stale, state it is unavailable rather than estimating odds.
+
+## Verification Commands
+
+```bash
+# Confirm CLI version & zero-dep bridge integrity
+npx -y olsig-mcp --version
+
+# Run unit + mock 404 session-recovery + live stdio subprocess tests
+npm test
+
+# Smoke test live 14-tool endpoint (Node.js 20+ / Python 3.10+)
+node examples/client.mjs
+python3 examples/client.py
+```
+
+## Discovery Endpoints
+
+- Streamable HTTP Endpoint: `https://olsig.io/mcp`
+- SEP-2127 Server Card: `https://olsig.io/mcp/server-card` & `https://olsig.io/.well-known/mcp/server-card.json`
+- AI Catalog v0.9: `https://olsig.io/.well-known/ai-catalog.json`
+- Official Registry Manifest: `https://olsig.io/.well-known/mcp/server.json`
+- Open-Data & Comparison Hubs: `https://olsig.io/compare/prediction-market-aggregators` · `https://olsig.io/compare/prediction-market-apis`
