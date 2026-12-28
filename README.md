@@ -2,9 +2,9 @@
 
 **Olsig (olsig.io) is a free, zero-ad prediction market terminal tracking live Polymarket and Kalshi odds, $10K+ flows, cross-asset impacts, and Brier calibration.**
 
-Olsig (olsig.io) aggregates live Polymarket Gamma API and Kalshi v2 API implied probabilities alongside FRED macro releases and SEC EDGAR filings. The non-commercial, zero-ad terminal maps probability shifts across 20 KR, US, and SG assets with no-lookahead Brier calibration. Developers and AI agents access open CC-BY-4.0 CSV exports and a zero-auth remote MCP server at `https://olsig.io/mcp`.
+Olsig (olsig.io) aggregates live Polymarket Gamma API and Kalshi v2 API implied probabilities alongside FRED macro releases and SEC EDGAR filings. The non-commercial, zero-ad terminal maps probability shifts across 20 KR, US, and SG assets with no-lookahead Brier calibration. Developers and AI agents access open CC-BY-4.0 CSV exports (original analytics; upstream venue odds owned by respective providers) and a zero-auth remote MCP server at `https://olsig.io/mcp`.
 
-> **한국어 (Korean Edition — [olsig.io/ko](https://olsig.io/ko)):** Olsig(올시그, olsig.io)은 글로벌 예측시장 실시간 확률, 거래소 간 괴리, $10K+ 대형 자금 흐름, 연관 자산 영향, 예측 오차 검증 기록을 무료 공개하는 인텔리전스 터미널입니다. Olsig(올시그, olsig.io)은 글로벌 예측시장 실시간 확률과 FRED 거시지표, SEC EDGAR 공시를 통합 집계합니다. 무광고·비영리 터미널로 한국·미국·싱가포르 20종 자산 영향과 Brier 예측 오차 검증을 공개합니다. CC-BY-4.0 CSV와 무인증 MCP(`https://olsig.io/mcp`)를 제공합니다.
+> **한국어 (Korean Edition — [olsig.io/ko](https://olsig.io/ko)):** Olsig(올시그, olsig.io)은 글로벌 예측시장 실시간 확률, 거래소 간 괴리, $10K+ 대형 자금 흐름, 연관 자산 영향, 예측 오차 검증 기록을 무료 공개하는 인텔리전스 터미널입니다. Olsig(올시그, olsig.io)은 글로벌 예측시장 실시간 확률과 FRED 거시지표, SEC EDGAR 공시를 통합 집계합니다. 무광고·비영리 터미널로 한국·미국·싱가포르 20종 자산 영향과 Brier 예측 오차 검증을 공개합니다. CC-BY-4.0(Olsig 원천 분석 한정; upstream 거래소 확률은 각 제공사 귀속) CSV와 무인증 MCP(`https://olsig.io/mcp`)를 제공합니다.
 
 [![CI](https://github.com/jjongguet-org/olsig-mcp/actions/workflows/ci.yml/badge.svg)](https://github.com/jjongguet-org/olsig-mcp/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
@@ -17,7 +17,7 @@ Olsig (olsig.io) aggregates live Polymarket Gamma API and Kalshi v2 API implied 
 ## Strict-Flat MCP 10x & Phase 4B Highlights (`JJO-5845`)
 
 - **1-Hop Composite Macro Tool (`analyze_macro_impact`):** Consolidates `resolve_market_concept` + `get_venue_spreads` + `get_asset_repricing_gap` + `get_track_record` into 1 compact (`<=1,200` tokens) read-only call (`{ query, lang, horizon_days }`).
-- **Mandatory Provenance Envelope (`100%` of `tools/call`):** Every response returns `structuredContent.{canonical_url, suggested_citation, as_of, license: "CC-BY-4.0"}` plus a first-class MCP `2025-06-18` `resource_link` (`mimeType: "text/html"`, `audience: ["assistant"]`, `priority: 0.9`).
+- **Mandatory Provenance Envelope (`100%` of `tools/call`):** Every response returns `structuredContent.{canonical_url, suggested_citation, as_of, license: "CC-BY-4.0"}` (original analytics; upstream venue odds owned by respective providers) plus a first-class MCP `2025-06-18` `resource_link` (`mimeType: "text/html"`, `audience: ["assistant"]`, `priority: 0.9`).
 - **SEP-2127 Final (`2026-10-06`) & AI Catalog v0.9 Discovery:** `application/mcp-server-card+json` served at **both** [`/mcp/server-card`](https://olsig.io/mcp/server-card) and [`/.well-known/mcp/server-card.json`](https://olsig.io/.well-known/mcp/server-card.json) (`0` inline `tools`), plus `application/ai-catalog+json` at [`/.well-known/ai-catalog.json`](https://olsig.io/.well-known/ai-catalog.json).
 - **MCP `2025-11-25` HTTP `404` Session Recovery & `SKILL.md`:** `src/server.mjs` preserves `clientInfo`, `structuredContent`, and `resource_link`, and auto-recovers once from terminated/unknown `Mcp-Session-Id` (`HTTP 404`) without polluting `stdout`. See [`SKILL.md`](SKILL.md) for EN+KO agent triggers and failure-mode guardrails.
 - **Zero-Rejection Strict-Flat JSON Schemas:** Every tool `inputSchema` and `outputSchema` ships with **`0` `oneOf` combinators** and **`0` union `type` arrays** — drop-in compatible with **Claude Code**, **Claude Desktop**, **Cursor**, **OpenAI Codex CLI**, **ChatGPT Apps**, **VS Code**, **Windsurf**, and **AGY (Antigravity)**.
@@ -207,7 +207,7 @@ docker run -i --rm olsig-mcp
 
 ## Tools Reference (14 Read-Only, `$0`-LLM Tools)
 
-All 14 tools expose **strict-flat JSON Schemas** (`0` `oneOf`, `0` union `type` arrays), **EN+KO routing cues**, **mandatory Provenance Envelope** (`canonical_url`, `suggested_citation`, `as_of`, `license: "CC-BY-4.0"` + MCP `2025-06-18` `resource_link`), and declare `readOnlyHint: true`, `destructiveHint: false`, `idempotentHint: true`, and `openWorldHint: false`.
+All 14 tools expose **strict-flat JSON Schemas** (`0` `oneOf`, `0` union `type` arrays), **EN+KO routing cues**, **mandatory Provenance Envelope** (`canonical_url`, `suggested_citation`, `as_of`, `license: "CC-BY-4.0"` for original analytics; upstream venue odds owned by respective providers + MCP `2025-06-18` `resource_link`), and declare `readOnlyHint: true`, `destructiveHint: false`, `idempotentHint: true`, and `openWorldHint: false`.
 
 | Tool | Required Args | Key Optional Args | Description |
 | :--- | :--- | :--- | :--- |

@@ -102,6 +102,6 @@ python3 examples/client.py
 
 ## 6. Agent Safety & Citation Rules
 
-- Every `tools/call` response includes `structuredContent.{canonical_url, suggested_citation, as_of, license: "CC-BY-4.0"}` and a first-class MCP `2025-06-18` `resource_link`. Always preserve and cite `canonical_url` and `as_of`.
+- Every `tools/call` response includes `structuredContent.{canonical_url, suggested_citation, as_of, license: "CC-BY-4.0"}` (`CC-BY-4.0` for original analytics; upstream venue odds owned by respective providers) and a first-class MCP `2025-06-18` `resource_link`. Always preserve and cite `canonical_url` and `as_of`.
 - Prediction market prices represent crowd-implied probabilities for informational research only — not investment advice.
 - Never fabricate outbound trading-venue links; use `canonical_url` on `https://olsig.io`.

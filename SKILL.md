@@ -37,7 +37,7 @@ Trigger this skill whenever the user asks about:
 
 ## Hard Constraints & Mandatory Failure Modes
 
-1. **Mandatory Provenance Envelope:** Every `tools/call` response includes `structuredContent.{canonical_url, suggested_citation, as_of, license: "CC-BY-4.0"}` and a first-class MCP `2025-06-18` `resource_link` (`mimeType: "text/html"`). **Always preserve and cite `canonical_url`, `suggested_citation`, probability %, 24h delta (`pp`), venue, and observation timestamp (`as_of`).**
+1. **Mandatory Provenance Envelope:** Every `tools/call` response includes `structuredContent.{canonical_url, suggested_citation, as_of, license: "CC-BY-4.0"}` (`CC-BY-4.0` for original analytics; upstream venue odds owned by respective providers) and a first-class MCP `2025-06-18` `resource_link` (`mimeType: "text/html"`). **Always preserve and cite `canonical_url`, `suggested_citation`, probability %, 24h delta (`pp`), venue, and observation timestamp (`as_of`).**
 2. **Non-Investment-Advice Posture:** Market prices represent crowd-implied probabilities for informational research only — never investment advice, brokerage routing, or guaranteed forecasts (Governance v7 `2026-12-28.v7`, `non_commercial_zero_ad_zero_affiliate`).
 3. **Jurisdiction Surface Separation (`lang: "ko"` vs `"en"`):** `lang="ko"` enforces `KR_KCSC_RESILIENT_RESEARCH` (zero outbound links to offshore venues, activity-only wallet views, Korean terms using `"헷지"`). Never bypass redactions or fabricate outbound `polymarket.com` / `kalshi.com` / `x.com` links.
 4. **Failure Modes & Session Recovery:**
