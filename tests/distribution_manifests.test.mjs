@@ -213,6 +213,9 @@ test("lhm.plugin.json and all distribution files satisfy Governance v7 and zero-
     "openai-plugin/mcp.json",
     "openai-plugin/skills/olsig/SKILL.md",
     ".agents/plugins/marketplace.json",
+    "gemini-extension.json",
+    "GEMINI.md",
+    ".cursor-plugin/plugin.json",
     "lhm.plugin.json",
   ];
   const forbiddenPatterns = [
@@ -229,6 +232,60 @@ test("lhm.plugin.json and all distribution files satisfy Governance v7 and zero-
       assert.equal(pat.test(content), false, `${rel} matched forbidden pattern ${pat}`);
     }
   }
+});
+
+test("gemini-extension.json, GEMINI.md, .cursor-plugin/plugin.json and npm publishConfig invariants", () => {
+  const pkg = JSON.parse(fs.readFileSync(path.join(REPO_ROOT, "package.json"), "utf8"));
+  assert.deepEqual(pkg.publishConfig, { access: "public" });
+  assert.equal(pkg.exports?.["./local"], "./src/local-calculators.mjs");
+  for (const requiredFile of ["gemini-extension.json", "GEMINI.md", ".cursor-plugin/"]) {
+    assert.ok(pkg.files.includes(requiredFile), `package.json files missing ${requiredFile}`);
+  }
+
+  const geminiExtPath = path.join(REPO_ROOT, "gemini-extension.json");
+  const geminiMdPath = path.join(REPO_ROOT, "GEMINI.md");
+  const cursorPluginPath = path.join(REPO_ROOT, ".cursor-plugin/plugin.json");
+  assert.ok(fs.existsSync(geminiExtPath), "gemini-extension.json must exist");
+  assert.ok(fs.existsSync(geminiMdPath), "GEMINI.md must exist");
+  assert.ok(fs.existsSync(cursorPluginPath), ".cursor-plugin/plugin.json must exist");
+
+  const geminiExt = JSON.parse(fs.readFileSync(geminiExtPath, "utf8"));
+  assert.equal(geminiExt.name, "olsig-mcp");
+  assert.equal(geminiExt.version, pkg.version);
+  assert.equal(geminiExt.contextFileName, "GEMINI.md");
+  assert.equal(geminiExt.mcpServers?.olsig?.httpUrl, "https://olsig.io/mcp");
+  assert.ok(
+    typeof geminiExt.description === "string" &&
+      geminiExt.description.toLowerCase().includes("live prediction market probabilities") &&
+      geminiExt.description.toLowerCase().includes("macro impact analysis"),
+    "gemini-extension.json description must cover live probabilities and macro impact analysis",
+  );
+
+  const geminiMd = fs.readFileSync(geminiMdPath, "utf8");
+  const ssot = JSON.parse(fs.readFileSync(path.join(REPO_ROOT, "contracts/domain_ssot.json"), "utf8"));
+  for (const toolName of ssot.domain_entities?.UpstreamMcpSurface?.tools || []) {
+    assert.ok(geminiMd.includes(`\`${toolName}\``), `GEMINI.md missing hosted tool ${toolName}`);
+  }
+  for (const localTool of ["ev_calculator", "kelly_sizer", "brier_score", "vig_remover", "bayes_updater"]) {
+    assert.ok(geminiMd.includes(`\`${localTool}\``), `GEMINI.md missing --local tool ${localTool}`);
+  }
+  assert.ok(geminiMd.includes("https://olsig.io/docs/mcp-tools"), "GEMINI.md must link docs/mcp-tools");
+  assert.ok(geminiMd.includes("attribution-required"), "GEMINI.md must cite attribution-required license");
+
+  const cursorPlugin = JSON.parse(fs.readFileSync(cursorPluginPath, "utf8"));
+  assert.equal(cursorPlugin.name, "olsig-mcp");
+  assert.equal(cursorPlugin.version, pkg.version);
+  assert.equal(cursorPlugin.license, "MIT");
+  assert.equal(cursorPlugin.homepage, "https://olsig.io/docs/mcp-tools");
+  assert.equal(cursorPlugin.repository, "https://github.com/jjongguet-org/olsig-mcp");
+  assert.equal(cursorPlugin.author?.email, "hello@olsig.io");
+  assert.ok(fs.existsSync(path.join(REPO_ROOT, cursorPlugin.logo)), "cursor plugin logo must exist");
+  assert.ok(Array.isArray(cursorPlugin.skills) && cursorPlugin.skills.includes("./SKILL.md"));
+  assert.ok(fs.existsSync(path.join(REPO_ROOT, "SKILL.md")));
+  assert.deepEqual(cursorPlugin.mcpServers?.olsig, {
+    type: "streamable-http",
+    url: "https://olsig.io/mcp",
+  });
 });
 
 test("version parity across manifests, SECURITY.md contact email, and dist zip integrity", () => {

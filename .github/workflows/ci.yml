@@ -58,26 +58,67 @@ jobs:
           with open("openai-plugin/plugin.json", "r", encoding="utf-8") as f:
               plugin = json.load(f)
 
-          assert pkg["version"] == server["version"] == plugin["version"], (
-              f"version drift: pkg={pkg['version']} server={server['version']} plugin={plugin['version']}"
+          with open("gemini-extension.json", "r", encoding="utf-8") as f:
+              gemini_ext = json.load(f)
+
+          with open(".cursor-plugin/plugin.json", "r", encoding="utf-8") as f:
+              cursor_plugin = json.load(f)
+
+          assert (
+              pkg["version"]
+              == server["version"]
+              == plugin["version"]
+              == gemini_ext["version"]
+              == cursor_plugin["version"]
+          ), (
+              f"version drift: pkg={pkg['version']} server={server['version']} "
+              f"plugin={plugin['version']} gemini={gemini_ext['version']} cursor={cursor_plugin['version']}"
           )
+          assert pkg.get("publishConfig", {}).get("access") == "public"
           assert pkg.get("bin", {}).get("olsig-mcp") == "./bin/olsig-mcp.mjs"
           assert pkg.get("dependencies", {}) == {}
+          assert gemini_ext["mcpServers"]["olsig"]["httpUrl"] == "https://olsig.io/mcp"
+          assert gemini_ext["contextFileName"] == "GEMINI.md"
+          assert cursor_plugin["mcpServers"]["olsig"]["url"] == "https://olsig.io/mcp"
 
           with open("README.md", "r", encoding="utf-8") as f:
               readme = f.read()
 
           assert "moving to" not in readme.lower(), "stale 'moving to' text found in README.md"
           assert "olsig.io/en/feed" not in readme, "stale olsig.io/en/feed link found in README.md"
+          for stale in ("FRED", "Polymarket Gamma API", "Kalshi v2 API"):
+              assert stale not in readme, f"stale mirror phrase '{stale}' found in README.md"
 
           print(f"server.json OK (description len={len(server['description'])})")
           print("glama.json OK")
+          print("gemini-extension.json OK")
+          print(".cursor-plugin/plugin.json OK")
           print("package.json OK")
           print("README.md OK")
           PY
 
       - name: Run stdio bridge unit and live tests
         run: npm test
+
+      - name: Smoke test offline --local calculators (zero network)
+        run: |
+          printf '%s\n%s\n%s\n' \
+            '{"jsonrpc":"2.0","id":1,"method":"initialize","params":{"protocolVersion":"2025-11-25","capabilities":{},"clientInfo":{"name":"local-ci","version":"1.0"}}}' \
+            '{"jsonrpc":"2.0","method":"notifications/initialized"}' \
+            '{"jsonrpc":"2.0","id":2,"method":"tools/list","params":{}}' \
+            | OLSIG_MCP_URL=http://127.0.0.1:1/unreachable node bin/olsig-mcp.mjs --local \
+            | python3 -c '
+          import json, sys
+
+          lines = [line.strip() for line in sys.stdin if line.strip()]
+          assert len(lines) == 2, f"Expected 2 responses (0 for notification), got {len(lines)}: {lines}"
+          init_res, tools_res = (json.loads(l) for l in lines)
+          assert init_res["id"] == 1 and init_res["result"]["serverInfo"]["name"] == "olsig-mcp-local"
+          names = [t["name"] for t in tools_res["result"]["tools"]]
+          expected = ["ev_calculator", "kelly_sizer", "brier_score", "vig_remover", "bayes_updater"]
+          assert names == expected, f"Expected {expected}, got {names}"
+          print(f"Offline --local stdio handshake OK ({len(names)} tools)")
+          '
 
       - name: Smoke test live MCP server (Node.js)
         run: node examples/client.mjs

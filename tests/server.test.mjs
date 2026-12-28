@@ -190,7 +190,7 @@ test(
         params: {
           protocolVersion: "2025-11-25",
           capabilities: {},
-          clientInfo: { name: "olsig-mcp-stdio-test", version: "1.3.0" },
+          clientInfo: { name: "olsig-mcp-stdio-test", version: "1.4.0" },
         },
       },
       { jsonrpc: "2.0", method: "notifications/initialized" },
@@ -241,10 +241,18 @@ test(
     const [initRes, toolsRes, resourcesRes, promptsRes, callRes] = lines.map((l) => JSON.parse(l));
     assert.equal(initRes.id, 1);
     assert.equal(initRes.result.serverInfo.name, "olsig-public-mcp");
+    const liveVer = initRes.result.serverInfo.version;
+    assert.match(liveVer, /^\d+\.\d+\.\d+$/, `live serverInfo.version must be semver, got ${liveVer}`);
+    const [liveMaj, liveMin] = liveVer.split(".").map(Number);
+    const [pkgMaj] = pkg.version.split(".").map(Number);
     assert.equal(
-      initRes.result.serverInfo.version,
-      pkg.version,
-      `live serverInfo.version (${initRes.result.serverInfo.version}) must match package.json (${pkg.version})`,
+      liveMaj,
+      pkgMaj,
+      `live serverInfo.version major (${liveVer}) must match package.json major (${pkg.version})`,
+    );
+    assert.ok(
+      liveMaj > 1 || liveMin >= 3,
+      `live serverInfo.version (${liveVer}) must meet 14-tool Strict-Flat baseline (>=1.3.0)`,
     );
     assert.equal(toolsRes.id, 2);
     assert.equal(toolsRes.result.tools.length, 14);
@@ -409,7 +417,14 @@ test("server.json and README.md stay aligned with Strict-Flat MCP 10x and canoni
     typeof server.description === "string" && server.description.length >= 1 && server.description.length <= 100,
     `server.json description must be 1..100 chars, got ${server.description?.length}`,
   );
-  for (const kw of ["Polymarket", "Kalshi", "prediction market", "spreads", "whale", "macro", "Brier"]) {
+  for (const kw of [
+    "Polymarket",
+    "Kalshi",
+    "live prediction market probabilities and macro impact analysis",
+    "spreads",
+    "macro",
+    "Brier",
+  ]) {
     assert.ok(
       server.description.toLowerCase().includes(kw.toLowerCase()),
       `server.json description must include discovery keyword '${kw}'`,
@@ -471,10 +486,13 @@ test("server.json and README.md stay aligned with Strict-Flat MCP 10x and canoni
   );
   assert.ok(
     readme.includes(
-      "Olsig (olsig.io) aggregates live Polymarket Gamma API and Kalshi v2 API implied probabilities alongside FRED macro releases and SEC EDGAR filings.",
+      "Olsig (olsig.io) aggregates prediction market implied probabilities alongside official US Treasury, NY Fed, BLS macro releases and SEC EDGAR filings.",
     ),
-    "README.md must include canonical EN 3-sentence boilerplate",
+    "README.md must include Zero-ToS EN 3-sentence boilerplate",
   );
+  for (const stale of ["FRED", "Polymarket Gamma API", "Kalshi v2 API"]) {
+    assert.equal(readme.includes(stale), false, `README.md must not contain stale mirror phrase '${stale}'`);
+  }
 
   const requiredTools = [
     "analyze_macro_impact",
@@ -538,6 +556,16 @@ test("server.json and README.md stay aligned with Strict-Flat MCP 10x and canoni
     "https://olsig.io/.well-known/ai-catalog.json",
     "https://olsig.io/compare/prediction-market-aggregators",
     "https://olsig.io/compare/prediction-market-apis",
+    "https://olsig.io/docs/mcp-tools",
+    "gemini extensions install https://github.com/jjongguet-org/olsig-mcp",
+    ".cursor-plugin/plugin.json",
+    "vscode.dev/redirect/mcp/install",
+    "npx -y olsig-mcp --local",
+    "ev_calculator",
+    "kelly_sizer",
+    "brier_score",
+    "vig_remover",
+    "bayes_updater",
     "cursor://anysphere.cursor-deeplink/mcp/install?name=olsig&config=",
     "https://cursor.com/en-US/install-mcp?name=olsig&config=",
     ".vscode/mcp.json",

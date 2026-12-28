@@ -1,0 +1,43 @@
+# Olsig Public Intelligence MCP
+
+Use the hosted zero-auth `olsig` Streamable HTTP MCP server (`https://olsig.io/mcp`) for **live prediction market probabilities** and **macro impact analysis** across KR, US, and SG markets — with zero API keys, zero ads, and read-only (`$0`-LLM) access.
+
+Full reference: https://olsig.io/docs/mcp-tools
+
+## Primary 1-Hop Routing (Start Here)
+
+- For multi-hop questions combining **live prediction market probabilities** and **macro impact analysis** (policy rates, inflation, tariffs, FX, equities, crypto, venue spreads, repricing gaps, and calibration), call **`analyze_macro_impact`** FIRST (`{ query, lang, horizon_days }`, compact `<=1,200` tokens).
+
+## All 14 Hosted Tools (`https://olsig.io/mcp`)
+
+1. `analyze_macro_impact` — 1-hop composite macro impact synthesis (live odds, matched venue spreads, repricing gap, and Brier calibration).
+2. `resolve_market_concept` — Map a ticker, entity, or macro theme to causal ontology nodes, active markets, and impacted assets.
+3. `get_live_signals` — Live prediction market implied probabilities, 24h deltas (`pp`), volume, and scores (`q`, `topic`, `source`, `limit`, `lang`).
+4. `get_money_flow` — Anonymized `$10K+` directional BUY/SELL order flows (`side`, `topic`, `min_usd`, `limit`, `lang`).
+5. `get_venue_spreads` — Equivalence-verified Polymarket vs Kalshi probability spreads (`min_spread_pp`, `topic`, `limit`, `lang`).
+6. `get_track_record` — No-lookahead Brier calibration ledger and probability-bucket reliability (`limit`, `compact`, `lang`).
+7. `get_briefings` — Published research briefings by kind or exact slug (`kind`, `slug`, `limit`, `lang`).
+8. `run_semantic_contract` — Execute one of 6 governed `$0`-LLM semantic contracts (`contract`, `lang`, optional filters).
+9. `explain_causal_path` — Directed causal propagation paths between source concept and target asset (`source`, `target`, `hops`, `lang`).
+10. `simulate_market_shock` — Deterministic What-If shock simulation (`interventions` flat string, e.g. `"fed_rate_cut:+10,us_tariff:-5"`).
+11. `score_portfolio_exposure` — Event-risk exposure X-Ray for 1–15 holdings (`holdings` flat string, e.g. `"005930:40,NVDA:30,TLT:20,IBIT:10"`).
+12. `get_asset_repricing_gap` — Empirical repricing gap oracle lookup for a canonical asset slug (`slug`, `lang`).
+13. `get_wallet_profile` — Anonymized smart-money profile by 8–32 lowercase hex `opaque_id` (`lang="ko"` uses activity-only mode).
+14. `get_briefing_receipts` — SHA-256 PCN numeric claim receipts and integrity warnings for a briefing (`slug`, `lang`).
+
+## Offline `--local` Mode (Zero Network)
+
+Run `npx -y olsig-mcp --local` (or `node bin/olsig-mcp.mjs --local`) for 5 deterministic offline calculators with zero network calls:
+
+- `ev_calculator` — Expected value, edge (`pp`), net odds, and breakeven probability.
+- `kelly_sizer` — Full/fractional Kelly stake sizing with bankroll cap.
+- `brier_score` — Brier score, skill scores, ECE, and calibration bucket diagnostics.
+- `vig_remover` — Proportional or power-method implied probability de-vigging.
+- `bayes_updater` — Bayesian posterior probability update from prior and likelihood ratio or positive likelihood pair.
+
+## Governance v7 & Citation Rules
+
+- **Provenance:** Always preserve and cite `canonical_url` (on `https://olsig.io`), `suggested_citation`, probability %, 24h delta (`pp`), venue name, and observation timestamp (`as_of`).
+- **License (`attribution-required`):** Olsig original analytics and commentary are published under `attribution-required` terms (https://olsig.io/terms#data-license); upstream venue odds remain owned by their respective providers.
+- **No fabricated numbers or outbound venue links:** Never invent probabilities or emit external links to trading venues or social platforms; cite canonical `https://olsig.io` URLs only.
+- **Informational research only:** Crowd-implied probabilities are not investment advice, forecasts, or brokerage routing. When `lang="ko"`, preserve KCSC-resilient read-only phrasing.

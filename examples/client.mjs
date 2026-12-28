@@ -34,7 +34,7 @@ async function main() {
   const init = await rpc(1, "initialize", {
     protocolVersion: "2025-03-26",
     capabilities: {},
-    clientInfo: { name: "olsig-mcp-example-mjs", version: "1.3.0" },
+    clientInfo: { name: "olsig-mcp-example-mjs", version: "1.4.0" },
   });
   console.log("initialize:", init.serverInfo?.name, init.serverInfo?.version, init.protocolVersion);
 
