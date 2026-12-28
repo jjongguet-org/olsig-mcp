@@ -824,3 +824,65 @@ test("Phase 4B: SKILL.md exists with EN+KO triggers, provenance constraints, fai
     assert.ok(skill.includes(needle), `SKILL.md missing required content: ${needle}`);
   }
 });
+
+test("Phase 4B follow-up: Claude Code marketplace.json, Cline llms-install.md, 400x400 logo & skills.sh CLI", () => {
+  const repoRoot = path.resolve(__dirname, "..");
+  const pkg = JSON.parse(fs.readFileSync(path.join(repoRoot, "package.json"), "utf8"));
+  const readme = fs.readFileSync(path.join(repoRoot, "README.md"), "utf8");
+  const forbiddenOutboundLinkRe = /https?:\/\/(?:www\.)?(?:polymarket|kalshi|x)\.com\b/i;
+
+  assert.deepEqual(pkg.dependencies, {});
+  for (const entry of [".claude-plugin/", "assets/logo-400x400.png", "llms-install.md"]) {
+    assert.ok(pkg.files.includes(entry), `package.json files missing ${entry}`);
+  }
+
+  // 1) .claude-plugin/marketplace.json
+  const mpPath = path.join(repoRoot, ".claude-plugin/marketplace.json");
+  assert.ok(fs.existsSync(mpPath), ".claude-plugin/marketplace.json must exist");
+  const mpRaw = fs.readFileSync(mpPath, "utf8");
+  const mp = JSON.parse(mpRaw);
+  assert.equal(mp.$schema, "https://anthropic.com/claude-code/marketplace.schema.json");
+  assert.equal(mp.name, "olsig-mcp");
+  assert.equal(mp.version, pkg.version);
+  assert.ok(Array.isArray(mp.plugins) && mp.plugins.length === 1);
+  assert.equal(mp.plugins[0].mcpServers?.olsig?.url, "https://olsig.io/mcp");
+  assert.ok(mp.plugins[0].skills?.includes("./SKILL.md"), "marketplace plugin must link ./SKILL.md");
+  assert.equal(forbiddenOutboundLinkRe.test(mpRaw), false, "marketplace.json must not link to venue/social domains");
+
+  // 2) llms-install.md
+  const installPath = path.join(repoRoot, "llms-install.md");
+  assert.ok(fs.existsSync(installPath), "llms-install.md must exist");
+  const installMd = fs.readFileSync(installPath, "utf8");
+  for (const needle of [
+    "https://olsig.io/mcp",
+    "npx -y olsig-mcp",
+    "cline_mcp_settings.json",
+    "Zero-Auth",
+    "Zero-API-Key",
+    "assets/logo-400x400.png",
+    "npx skills add jjongguet-org/olsig-mcp",
+  ]) {
+    assert.ok(installMd.includes(needle), `llms-install.md missing ${needle}`);
+  }
+  assert.equal(forbiddenOutboundLinkRe.test(installMd), false, "llms-install.md must not link to venue/social domains");
+
+  // 3) assets/logo-400x400.png (PNG signature + IHDR 400x400)
+  const logoPath = path.join(repoRoot, "assets/logo-400x400.png");
+  assert.ok(fs.existsSync(logoPath), "assets/logo-400x400.png must exist");
+  const buf = fs.readFileSync(logoPath);
+  const pngSig = Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]);
+  assert.equal(buf.subarray(0, 8).equals(pngSig), true, "logo must have valid PNG signature");
+  assert.equal(buf.subarray(12, 16).toString("ascii"), "IHDR", "logo missing IHDR chunk");
+  assert.equal(buf.readUInt32BE(16), 400, "logo width must be 400px");
+  assert.equal(buf.readUInt32BE(20), 400, "logo height must be 400px");
+
+  // 4) README.md references skills.sh, marketplace & llms-install.md
+  for (const needle of [
+    "npx skills add jjongguet-org/olsig-mcp",
+    "claude plugin marketplace add jjongguet-org/olsig-mcp",
+    "llms-install.md",
+    "assets/logo-400x400.png",
+  ]) {
+    assert.ok(readme.includes(needle), `README.md missing ${needle}`);
+  }
+});

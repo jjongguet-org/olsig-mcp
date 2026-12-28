@@ -24,7 +24,10 @@
   "files": [
     "bin/",
     "src/",
+    ".claude-plugin/",
+    "assets/logo-400x400.png",
     "SKILL.md",
+    "llms-install.md",
     "README.md",
     "SECURITY.md",
     "CITATION.cff",

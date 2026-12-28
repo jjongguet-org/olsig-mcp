@@ -67,6 +67,22 @@ Browse all 14 tools, inspect strict-flat schemas, check the live TDQS quality sc
 claude mcp add --transport http olsig https://olsig.io/mcp
 ```
 
+Or add via the Claude Code Plugin Marketplace (bundles `https://olsig.io/mcp` + [`SKILL.md`](SKILL.md)):
+
+```bash
+claude plugin marketplace add jjongguet-org/olsig-mcp
+```
+
+### Agent Skills (`skills.sh` — 78 Runtimes)
+
+```bash
+npx skills add jjongguet-org/olsig-mcp
+```
+
+### Cline (`cline/mcp-marketplace`)
+
+See [`llms-install.md`](llms-install.md) (zero-auth agent installer instructions) and [`assets/logo-400x400.png`](assets/logo-400x400.png) (`400×400` PNG icon).
+
 ### OpenAI Codex CLI
 
 ```bash
