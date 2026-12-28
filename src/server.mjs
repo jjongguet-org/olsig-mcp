@@ -114,13 +114,11 @@ export function createStdioBridge({
 
   let protocolVersion = null;
   let sessionId = null;
+  let lastInitMessage = null;
   let queue = Promise.resolve();
   let stopped = false;
 
-  async function forwardMessage(message) {
-    const notification = isNotification(message);
-    const reqId = !Array.isArray(message) && message && typeof message === "object" ? message.id : null;
-
+  async function doFetch(message) {
     const headers = {
       "Content-Type": "application/json",
       Accept: "application/json, text/event-stream",
@@ -140,10 +138,33 @@ export function createStdioBridge({
     if (typeof AbortSignal !== "undefined" && typeof AbortSignal.timeout === "function" && timeoutMs > 0) {
       fetchOptions.signal = AbortSignal.timeout(timeoutMs);
     }
+    return fetchImpl(targetUrl, fetchOptions);
+  }
 
+  function captureSessionHeaders(response) {
+    const respProtocol = response.headers?.get?.("mcp-protocol-version");
+    if (respProtocol) {
+      protocolVersion = respProtocol;
+    }
+    const respSession = response.headers?.get?.("mcp-session-id");
+    if (respSession) {
+      sessionId = respSession;
+    }
+  }
+
+  async function forwardMessage(message) {
+    const notification = isNotification(message);
+    const reqId = !Array.isArray(message) && message && typeof message === "object" ? message.id : null;
+    const isInitRequest = !Array.isArray(message) && message && typeof message === "object" && message.method === "initialize";
+
+    if (isInitRequest) {
+      lastInitMessage = message;
+    }
+
+    const hadSessionId = Boolean(sessionId);
     let response;
     try {
-      response = await fetchImpl(targetUrl, fetchOptions);
+      response = await doFetch(message);
     } catch (err) {
       if (!notification) {
         const reason = err instanceof Error ? err.message : String(err);
@@ -154,14 +175,54 @@ export function createStdioBridge({
       return;
     }
 
-    const respProtocol = response.headers?.get?.("mcp-protocol-version");
-    if (respProtocol) {
-      protocolVersion = respProtocol;
+    // MCP 2025-11-25 transport spec: HTTP 404 indicates terminated/unknown session ID.
+    // Silently re-initialize once (never writing internal re-init response to stdout) and retry.
+    if (response.status === 404 && !isInitRequest && hadSessionId && lastInitMessage) {
+      try {
+        await response.text();
+      } catch {
+        // ignore body drain
+      }
+      logErr(errOutput, "Session expired (HTTP 404); re-initializing MCP session once.");
+      sessionId = null;
+      try {
+        const reinitResp = await doFetch(lastInitMessage);
+        if (reinitResp.ok) {
+          captureSessionHeaders(reinitResp);
+          try {
+            const reinitText = await reinitResp.text();
+            const reinitCt = (reinitResp.headers?.get?.("content-type") || "").toLowerCase();
+            const reinitParsed = reinitCt.includes("text/event-stream")
+              ? parseSseJsonRpc(reinitText)
+              : reinitText.trim()
+                ? JSON.parse(reinitText)
+                : null;
+            if (reinitParsed?.result?.protocolVersion && typeof reinitParsed.result.protocolVersion === "string") {
+              protocolVersion = reinitParsed.result.protocolVersion;
+            }
+          } catch {
+            // ignore re-init body parse errors if session header already captured
+          }
+          response = await doFetch(message);
+        } else {
+          try {
+            await reinitResp.text();
+          } catch {
+            // ignore body drain
+          }
+        }
+      } catch (err) {
+        if (!notification) {
+          const reason = err instanceof Error ? err.message : String(err);
+          writeLine(output, formatJsonRpcError(reqId, -32603, `Upstream MCP session recovery failed: ${reason}`));
+        } else {
+          logErr(errOutput, `Session recovery failed: ${err instanceof Error ? err.message : String(err)}`);
+        }
+        return;
+      }
     }
-    const respSession = response.headers?.get?.("mcp-session-id");
-    if (respSession) {
-      sessionId = respSession;
-    }
+
+    captureSessionHeaders(response);
 
     if (notification) {
       // Per MCP stdio transport specification, notifications never emit stdout lines.

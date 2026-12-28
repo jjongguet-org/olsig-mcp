@@ -247,7 +247,7 @@ test(
       `live serverInfo.version (${initRes.result.serverInfo.version}) must match package.json (${pkg.version})`,
     );
     assert.equal(toolsRes.id, 2);
-    assert.equal(toolsRes.result.tools.length, 13);
+    assert.equal(toolsRes.result.tools.length, 14);
 
     // Strict-Flat MCP 10x invariants (0 oneOf, 0 union type arrays, q/topic/flat interventions).
     function collectStrictFlatViolations(node, loc = "") {
@@ -282,6 +282,7 @@ test(
         );
       }
     }
+    assert.equal(toolsByName.get("analyze_macro_impact")?.inputSchema?.properties?.query?.type, "string");
     assert.equal(toolsByName.get("get_live_signals")?.inputSchema?.properties?.q?.type, "string");
     assert.equal(toolsByName.get("get_venue_spreads")?.inputSchema?.properties?.topic?.type, "string");
     assert.equal(toolsByName.get("simulate_market_shock")?.inputSchema?.properties?.interventions?.type, "string");
@@ -304,6 +305,14 @@ test(
       payload = JSON.parse(text.slice(sep + 2));
     }
     assert.ok(Array.isArray(payload.signals) && payload.signals.length >= 1);
+    assert.ok(typeof payload.canonical_url === "string" && payload.canonical_url.startsWith("https://olsig.io/"));
+    assert.ok(typeof payload.suggested_citation === "string" && payload.suggested_citation.length > 0);
+    assert.equal(payload.license, "CC-BY-4.0");
+    assert.ok(
+      Array.isArray(callRes.result.content) &&
+        callRes.result.content.some((c) => c?.type === "resource_link" && c?.uri === payload.canonical_url),
+      "tools/call must include MCP 2025-06-18 resource_link matching canonical_url",
+    );
   },
 );
 
@@ -386,7 +395,7 @@ test("server.json and README.md stay aligned with Strict-Flat MCP 10x and canoni
       `contracts/domain_ssot.json external_ssot_refs[${refId}].version must match server.json`,
     );
   }
-  assert.equal(domainSsot.domain_entities?.UpstreamMcpSurface?.tools?.length, 13);
+  assert.equal(domainSsot.domain_entities?.UpstreamMcpSurface?.tools?.length, 14);
   assert.equal(domainSsot.domain_entities?.UpstreamMcpSurface?.resources_count, 4);
   assert.equal(domainSsot.domain_entities?.UpstreamMcpSurface?.prompts?.length, 4);
 
@@ -421,7 +430,7 @@ test("server.json and README.md stay aligned with Strict-Flat MCP 10x and canoni
   assert.deepEqual(server.remotes, [
     { type: "streamable-http", url: "https://olsig.io/mcp" },
   ]);
-  assert.equal(server._meta?.["io.olsig/governance"]?.policy_version, "2026-12-23.v6");
+  assert.equal(server._meta?.["io.olsig/governance"]?.policy_version, "2026-12-28.v7");
   assert.equal(
     server._meta?.["io.olsig/governance"]?.monetization_posture,
     "non_commercial_zero_ad_zero_affiliate",
@@ -442,6 +451,7 @@ test("server.json and README.md stay aligned with Strict-Flat MCP 10x and canoni
   );
 
   const requiredTools = [
+    "analyze_macro_impact",
     "resolve_market_concept",
     "get_live_signals",
     "get_money_flow",
@@ -497,7 +507,15 @@ test("server.json and README.md stay aligned with Strict-Flat MCP 10x and canoni
     "https://olsig.io/compare/polymarket-vs-kalshi",
     "https://olsig.io/pricing",
     "https://olsig.io/ko/pricing",
+    "https://olsig.io/mcp/server-card",
     "https://olsig.io/.well-known/mcp/server-card.json",
+    "https://olsig.io/.well-known/ai-catalog.json",
+    "https://olsig.io/compare/prediction-market-aggregators",
+    "https://olsig.io/compare/prediction-market-apis",
+    "cursor://anysphere.cursor-deeplink/mcp/install?name=olsig&config=",
+    "https://cursor.com/en-US/install-mcp?name=olsig&config=",
+    ".vscode/mcp.json",
+    "SKILL.md",
     "https://olsig.io/api/public/signals.csv",
     "https://olsig.io/api/public/track-record.csv",
     "Accept: text/markdown",
@@ -529,11 +547,20 @@ test("server.json and README.md stay aligned with Strict-Flat MCP 10x and canoni
     );
   }
 
-  // server.json canonical SEP-2127 server card & open-data pointers
+  // server.json canonical SEP-2127 server card, AI Catalog v0.9 & open-data pointers
   assert.equal(
     server._meta?.["io.olsig/governance"]?.server_card,
+    "https://olsig.io/mcp/server-card",
+  );
+  assert.equal(
+    server._meta?.["io.olsig/governance"]?.server_card_well_known,
     "https://olsig.io/.well-known/mcp/server-card.json",
   );
+  assert.equal(
+    server._meta?.["io.olsig/governance"]?.ai_catalog,
+    "https://olsig.io/.well-known/ai-catalog.json",
+  );
+  assert.equal(server._meta?.["io.olsig/governance"]?.composite_tool, "analyze_macro_impact");
   assert.equal(server._meta?.["io.olsig/governance"]?.pricing, "https://olsig.io/pricing");
   assert.equal(server._meta?.["io.olsig/governance"]?.track_record, "https://olsig.io/track-record");
 
@@ -652,5 +679,210 @@ test("CITATION.cff exists, is valid YAML/CFF 1.2.0, matches package.json version
   assert.ok(Array.isArray(cff.keywords), "CITATION.cff must declare keywords list");
   for (const kw of requiredKeywords) {
     assert.ok(cff.keywords.includes(kw), `CITATION.cff missing required keyword '${kw}'`);
+  }
+});
+
+test("Phase 4B: stdio bridge preserves clientInfo, structuredContent, resource_link & auto-recovers HTTP 404 session", async () => {
+  let initCount = 0;
+  const seenClientInfos = [];
+  const seenSessions = [];
+  const server = http.createServer(async (req, res) => {
+    const chunks = [];
+    for await (const chunk of req) chunks.push(chunk);
+    const body = JSON.parse(Buffer.concat(chunks).toString("utf8"));
+    seenSessions.push({ method: body.method, session: req.headers["mcp-session-id"] || null });
+
+    if (body.method === "initialize") {
+      initCount += 1;
+      seenClientInfos.push(body.params?.clientInfo || null);
+      res.writeHead(200, {
+        "Content-Type": "application/json",
+        "MCP-Protocol-Version": "2025-11-25",
+        "Mcp-Session-Id": `v1.cursor.000000000000000${initCount}`,
+      });
+      res.end(
+        JSON.stringify({
+          jsonrpc: "2.0",
+          id: body.id,
+          result: { protocolVersion: "2025-11-25", serverInfo: { name: "mock" } },
+        }),
+      );
+      return;
+    }
+
+    if (body.method === "tools/call") {
+      if (req.headers["mcp-session-id"] === "v1.cursor.0000000000000001") {
+        res.writeHead(404, { "Content-Type": "application/json" });
+        res.end(JSON.stringify({ jsonrpc: "2.0", id: body.id, error: { code: -32001, message: "session expired" } }));
+        return;
+      }
+      res.writeHead(200, { "Content-Type": "application/json" });
+      res.end(
+        JSON.stringify({
+          jsonrpc: "2.0",
+          id: body.id,
+          result: {
+            content: [
+              { type: "text", text: "ok" },
+              {
+                type: "resource_link",
+                uri: "https://olsig.io/impact",
+                name: "Macro",
+                mimeType: "text/html",
+                annotations: { audience: ["assistant"], priority: 0.9 },
+              },
+            ],
+            structuredContent: {
+              canonical_url: "https://olsig.io/impact",
+              suggested_citation: "Olsig (2026-12-28).",
+              as_of: "2026-12-28T00:00:00.000Z",
+              license: "CC-BY-4.0",
+            },
+            isError: false,
+          },
+        }),
+      );
+      return;
+    }
+
+    res.writeHead(404);
+    res.end();
+  });
+
+  await new Promise((resolve) => server.listen(0, "127.0.0.1", resolve));
+  const { port } = server.address();
+  const endpoint = `http://127.0.0.1:${port}/mcp`;
+
+  try {
+    const input = new PassThrough();
+    const output = new PassThrough();
+    const errOutput = new PassThrough();
+    const getLines = collectLines(output);
+
+    const bridge = createStdioBridge({ endpoint, input, output, errOutput });
+    const done = bridge.start();
+    input.write(
+      `${JSON.stringify({
+        jsonrpc: "2.0",
+        id: 1,
+        method: "initialize",
+        params: { clientInfo: { name: "Cursor", version: "2.0" } },
+      })}\n`,
+    );
+    input.write(
+      `${JSON.stringify({
+        jsonrpc: "2.0",
+        id: 2,
+        method: "tools/call",
+        params: { name: "analyze_macro_impact", arguments: { query: "Fed" } },
+      })}\n`,
+    );
+    input.end();
+    await done;
+
+    const responses = getLines().map((line) => JSON.parse(line));
+    // Silent re-init must NOT leak an extra response to stdout.
+    assert.equal(responses.length, 2);
+    assert.equal(initCount, 2);
+    assert.deepEqual(seenClientInfos, [
+      { name: "Cursor", version: "2.0" },
+      { name: "Cursor", version: "2.0" },
+    ]);
+    assert.equal(responses[1].id, 2);
+    assert.equal(responses[1].result.structuredContent.canonical_url, "https://olsig.io/impact");
+    assert.equal(responses[1].result.structuredContent.license, "CC-BY-4.0");
+    assert.equal(responses[1].result.content[1].type, "resource_link");
+    assert.equal(responses[1].result.content[1].uri, "https://olsig.io/impact");
+    assert.equal(seenSessions[2].session, null);
+    assert.equal(seenSessions[3].session, "v1.cursor.0000000000000002");
+  } finally {
+    await new Promise((resolve) => server.close(resolve));
+  }
+});
+
+test("Phase 4B: SKILL.md exists with EN+KO triggers, provenance constraints, failure modes, and verify cmds", () => {
+  const repoRoot = path.resolve(__dirname, "..");
+  const skillPath = path.join(repoRoot, "SKILL.md");
+  const pkg = JSON.parse(fs.readFileSync(path.join(repoRoot, "package.json"), "utf8"));
+  assert.ok(fs.existsSync(skillPath), "SKILL.md must exist");
+  assert.ok(pkg.files.includes("SKILL.md"), "package.json files must include SKILL.md");
+
+  const skill = fs.readFileSync(skillPath, "utf8");
+  for (const needle of [
+    "analyze_macro_impact",
+    "Polymarket",
+    "Kalshi",
+    "예측시장",
+    "삼성전자",
+    "canonical_url",
+    "suggested_citation",
+    "resource_link",
+    "HTTP `404`",
+    "npm test",
+    "node examples/client.mjs",
+  ]) {
+    assert.ok(skill.includes(needle), `SKILL.md missing required content: ${needle}`);
+  }
+});
+
+test("Phase 4B follow-up: Claude Code marketplace.json, Cline llms-install.md, 400x400 logo & skills.sh CLI", () => {
+  const repoRoot = path.resolve(__dirname, "..");
+  const pkg = JSON.parse(fs.readFileSync(path.join(repoRoot, "package.json"), "utf8"));
+  const readme = fs.readFileSync(path.join(repoRoot, "README.md"), "utf8");
+  const forbiddenOutboundLinkRe = /https?:\/\/(?:www\.)?(?:polymarket|kalshi|x)\.com\b/i;
+
+  assert.deepEqual(pkg.dependencies, {});
+  for (const entry of [".claude-plugin/", "assets/logo-400x400.png", "llms-install.md"]) {
+    assert.ok(pkg.files.includes(entry), `package.json files missing ${entry}`);
+  }
+
+  // 1) .claude-plugin/marketplace.json
+  const mpPath = path.join(repoRoot, ".claude-plugin/marketplace.json");
+  assert.ok(fs.existsSync(mpPath), ".claude-plugin/marketplace.json must exist");
+  const mpRaw = fs.readFileSync(mpPath, "utf8");
+  const mp = JSON.parse(mpRaw);
+  assert.equal(mp.$schema, "https://anthropic.com/claude-code/marketplace.schema.json");
+  assert.equal(mp.name, "olsig-mcp");
+  assert.equal(mp.version, pkg.version);
+  assert.ok(Array.isArray(mp.plugins) && mp.plugins.length === 1);
+  assert.equal(mp.plugins[0].mcpServers?.olsig?.url, "https://olsig.io/mcp");
+  assert.ok(mp.plugins[0].skills?.includes("./SKILL.md"), "marketplace plugin must link ./SKILL.md");
+  assert.equal(forbiddenOutboundLinkRe.test(mpRaw), false, "marketplace.json must not link to venue/social domains");
+
+  // 2) llms-install.md
+  const installPath = path.join(repoRoot, "llms-install.md");
+  assert.ok(fs.existsSync(installPath), "llms-install.md must exist");
+  const installMd = fs.readFileSync(installPath, "utf8");
+  for (const needle of [
+    "https://olsig.io/mcp",
+    "npx -y olsig-mcp",
+    "cline_mcp_settings.json",
+    "Zero-Auth",
+    "Zero-API-Key",
+    "assets/logo-400x400.png",
+    "npx skills add jjongguet-org/olsig-mcp",
+  ]) {
+    assert.ok(installMd.includes(needle), `llms-install.md missing ${needle}`);
+  }
+  assert.equal(forbiddenOutboundLinkRe.test(installMd), false, "llms-install.md must not link to venue/social domains");
+
+  // 3) assets/logo-400x400.png (PNG signature + IHDR 400x400)
+  const logoPath = path.join(repoRoot, "assets/logo-400x400.png");
+  assert.ok(fs.existsSync(logoPath), "assets/logo-400x400.png must exist");
+  const buf = fs.readFileSync(logoPath);
+  const pngSig = Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]);
+  assert.equal(buf.subarray(0, 8).equals(pngSig), true, "logo must have valid PNG signature");
+  assert.equal(buf.subarray(12, 16).toString("ascii"), "IHDR", "logo missing IHDR chunk");
+  assert.equal(buf.readUInt32BE(16), 400, "logo width must be 400px");
+  assert.equal(buf.readUInt32BE(20), 400, "logo height must be 400px");
+
+  // 4) README.md references skills.sh, marketplace & llms-install.md
+  for (const needle of [
+    "npx skills add jjongguet-org/olsig-mcp",
+    "claude plugin marketplace add jjongguet-org/olsig-mcp",
+    "llms-install.md",
+    "assets/logo-400x400.png",
+  ]) {
+    assert.ok(readme.includes(needle), `README.md missing ${needle}`);
   }
 });

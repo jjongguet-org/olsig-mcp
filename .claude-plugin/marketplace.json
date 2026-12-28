@@ -1,0 +1,29 @@
+{
+  "$schema": "https://anthropic.com/claude-code/marketplace.schema.json",
+  "name": "olsig-mcp",
+  "version": "1.2.0",
+  "description": "Free, zero-auth Olsig Public Intelligence MCP plugin (https://olsig.io/mcp) and agent skill for live Polymarket and Kalshi probabilities, venue spreads, $10K+ directional flows, KR/US/SG macro spillovers, and Brier calibration.",
+  "owner": {
+    "name": "jjongguet-org",
+    "url": "https://github.com/jjongguet-org"
+  },
+  "plugins": [
+    {
+      "name": "olsig",
+      "source": "./",
+      "strict": false,
+      "version": "1.2.0",
+      "category": "finance",
+      "description": "Connect Claude Code to Olsig's 14 read-only $0-LLM prediction market MCP tools (incl. analyze_macro_impact) with EN+KO routing skill and mandatory CC-BY-4.0 provenance.",
+      "skills": [
+        "./SKILL.md"
+      ],
+      "mcpServers": {
+        "olsig": {
+          "type": "http",
+          "url": "https://olsig.io/mcp"
+        }
+      }
+    }
+  ]
+}

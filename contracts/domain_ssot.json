@@ -44,7 +44,7 @@
       "id": "upstream_olsig_governance",
       "repo": "jjongguet-org/olsig",
       "path": "contracts/market_governance_policy.json",
-      "version": "2026-12-23.v6"
+      "version": "2026-12-28.v7"
     }
   ],
   "domain_entities": {
@@ -64,12 +64,13 @@
       "name": "io.olsig/public-intelligence",
       "version": "1.2.0",
       "remote_url": "https://olsig.io/mcp",
-      "governance_policy_version": "2026-12-23.v6"
+      "governance_policy_version": "2026-12-28.v7"
     },
     "UpstreamMcpSurface": {
       "kind": "consumed_contract",
       "contract_id": "olsig.public-mcp.v1",
       "tools": [
+        "analyze_macro_impact",
         "resolve_market_concept",
         "get_live_signals",
         "get_money_flow",
@@ -157,7 +158,7 @@
   "policies_and_budgets": {
     "version": "1.2.0",
     "default_endpoint": "https://olsig.io/mcp",
-    "governance_policy_version": "2026-12-23.v6",
+    "governance_policy_version": "2026-12-28.v7",
     "monetization_posture": "non_commercial_zero_ad_zero_affiliate",
     "max_line_bytes": 65536,
     "default_timeout_ms": 25000,

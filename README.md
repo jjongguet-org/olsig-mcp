@@ -14,11 +14,14 @@ Olsig (olsig.io) aggregates live Polymarket Gamma API and Kalshi v2 API implied 
 [![Olsig MCP Connector](https://glama.ai/mcp/connectors/io.olsig/public-intelligence/badges/score.svg)](https://glama.ai/mcp/connectors/io.olsig/public-intelligence)
 [![Olsig MCP Server](https://glama.ai/mcp/servers/jjongguet-org/olsig-mcp/badges/score.svg)](https://glama.ai/mcp/servers/jjongguet-org/olsig-mcp)
 
-## Strict-Flat MCP 10x Highlights (`PR #528`)
+## Strict-Flat MCP 10x & Phase 4B Highlights (`JJO-5845`)
 
+- **1-Hop Composite Macro Tool (`analyze_macro_impact`):** Consolidates `resolve_market_concept` + `get_venue_spreads` + `get_asset_repricing_gap` + `get_track_record` into 1 compact (`<=1,200` tokens) read-only call (`{ query, lang, horizon_days }`).
+- **Mandatory Provenance Envelope (`100%` of `tools/call`):** Every response returns `structuredContent.{canonical_url, suggested_citation, as_of, license: "CC-BY-4.0"}` plus a first-class MCP `2025-06-18` `resource_link` (`mimeType: "text/html"`, `audience: ["assistant"]`, `priority: 0.9`).
+- **SEP-2127 Final (`2026-10-06`) & AI Catalog v0.9 Discovery:** `application/mcp-server-card+json` served at **both** [`/mcp/server-card`](https://olsig.io/mcp/server-card) and [`/.well-known/mcp/server-card.json`](https://olsig.io/.well-known/mcp/server-card.json) (`0` inline `tools`), plus `application/ai-catalog+json` at [`/.well-known/ai-catalog.json`](https://olsig.io/.well-known/ai-catalog.json).
+- **MCP `2025-11-25` HTTP `404` Session Recovery & `SKILL.md`:** `src/server.mjs` preserves `clientInfo`, `structuredContent`, and `resource_link`, and auto-recovers once from terminated/unknown `Mcp-Session-Id` (`HTTP 404`) without polluting `stdout`. See [`SKILL.md`](SKILL.md) for EN+KO agent triggers and failure-mode guardrails.
 - **Zero-Rejection Strict-Flat JSON Schemas:** Every tool `inputSchema` and `outputSchema` ships with **`0` `oneOf` combinators** and **`0` union `type` arrays** — drop-in compatible with **Claude Code**, **Claude Desktop**, **Cursor**, **OpenAI Codex CLI**, **ChatGPT Apps**, **VS Code**, **Windsurf**, and **AGY (Antigravity)**.
-- **Direct Live Filtering & Flat Shock Strings:** Case-insensitive `q` keyword search on `get_live_signals`, `topic` filtering on `get_venue_spreads`, and flat-string `interventions` on `simulate_market_shock` (e.g. `"fed_rate_cut:+10,us_tariff:-5"` or `"middle_east:0.55,fed_rate:-0.25"`).
-- **Complete Zero-Auth Surface:** **13 read-only `$0`-LLM tools**, **4 resources**, and **4 workflow prompts** over Streamable HTTP with forward-dated `YYYY-MM-DD` protocol negotiation — zero API keys, zero paywalls, zero ads, and zero affiliate links.
+- **Complete Zero-Auth Surface:** **14 read-only `$0`-LLM tools** (`13` atomic + `analyze_macro_impact`), **4 resources**, and **4 workflow prompts** over Streamable HTTP with forward-dated `YYYY-MM-DD` protocol negotiation — zero API keys, zero paywalls, zero ads, and zero affiliate links.
 
 ## Endpoint & Agent Discovery
 
@@ -29,16 +32,17 @@ Olsig (olsig.io) aggregates live Polymarket Gamma API and Kalshi v2 API implied 
 | **Authentication** | None (`auth: "none"`, read-only, `$0`-LLM, CORS `*`) |
 | **Registry Name** | `io.olsig/public-intelligence` (`serverInfo.name`: `olsig-public-mcp`) |
 | **Protocol Versions** | `2025-11-25`, `2025-06-18`, `2025-03-26`, `2024-11-05` (plus forward-dated negotiation) |
-| **Governance Policy** | `2026-12-23.v6` (`non_commercial_zero_ad_zero_affiliate`) |
+| **Governance Policy** | `2026-12-28.v7` (`non_commercial_zero_ad_zero_affiliate`) |
 | **Live Terminal (EN / KO)** | [olsig.io](https://olsig.io) (Canonical EN) · [olsig.io/ko](https://olsig.io/ko) (Korean, KCSC-isolated) |
 | **Entity Home & Methodology** | [olsig.io/about](https://olsig.io/about) · [olsig.io/ko/about](https://olsig.io/ko/about) |
 | **Brier Calibration Ledger** | [olsig.io/track-record](https://olsig.io/track-record) (no-lookahead settled outcomes · [CSV](https://olsig.io/api/public/track-record.csv?lang=en), [data license](https://olsig.io/terms#data-license)) |
 | **Polymarket vs Kalshi Spreads** | [olsig.io/compare/polymarket-vs-kalshi](https://olsig.io/compare/polymarket-vs-kalshi) |
+| **Category Comparison Hubs** | [Prediction Market Aggregators](https://olsig.io/compare/prediction-market-aggregators) · [Prediction Market APIs & MCP](https://olsig.io/compare/prediction-market-apis) |
 | **`$0 Forever` Open-Data** | [olsig.io/pricing](https://olsig.io/pricing) · [olsig.io/ko/pricing](https://olsig.io/ko/pricing) |
 | **Discovery Card** | [`/.well-known/mcp.json`](https://olsig.io/.well-known/mcp.json) |
 | **Official Registry Manifest** | [`/.well-known/mcp/server.json`](https://olsig.io/.well-known/mcp/server.json) |
-| **SEP-2127 Server Card** | [`/.well-known/mcp/server-card.json`](https://olsig.io/.well-known/mcp/server-card.json) |
-| **Agent Discovery Mesh** | [`/.well-known/ai-catalog.json`](https://olsig.io/.well-known/ai-catalog.json) · [`/.well-known/agent-card.json`](https://olsig.io/.well-known/agent-card.json) · [`/.well-known/api-catalog`](https://olsig.io/.well-known/api-catalog) |
+| **SEP-2127 Server Card (Final `2026-10-06`)** | [`/mcp/server-card`](https://olsig.io/mcp/server-card) · [`/.well-known/mcp/server-card.json`](https://olsig.io/.well-known/mcp/server-card.json) |
+| **Agent Discovery Mesh (AI Catalog v0.9)** | [`/.well-known/ai-catalog.json`](https://olsig.io/.well-known/ai-catalog.json) · [`/.well-known/agent-card.json`](https://olsig.io/.well-known/agent-card.json) · [`/.well-known/api-catalog`](https://olsig.io/.well-known/api-catalog) |
 | **OpenAPI 3.1 Spec** | [`/openapi.json`](https://olsig.io/openapi.json) |
 | **AI Citation Guide** | [`/llms.txt`](https://olsig.io/llms.txt) · [`/llms-full.txt`](https://olsig.io/llms-full.txt) |
 
@@ -48,7 +52,7 @@ Olsig (olsig.io) aggregates live Polymarket Gamma API and Kalshi v2 API implied 
 
 ## Try & Inspect on Glama
 
-Browse all 13 tools, inspect strict-flat schemas, check the live TDQS quality score (`A`), and test the server online using [Glama MCP Inspector](https://glama.ai/mcp/inspector) before connecting your client:
+Browse all 14 tools, inspect strict-flat schemas, check the live TDQS quality score (`A`), and test the server online using [Glama MCP Inspector](https://glama.ai/mcp/inspector) before connecting your client:
 
 - **Glama Connector (Hosted Endpoint, Ownership Verified):** [glama.ai/mcp/connectors/io.olsig/public-intelligence](https://glama.ai/mcp/connectors/io.olsig/public-intelligence)
 - **Glama Server (GitHub Repository, Claimed):** [glama.ai/mcp/servers/jjongguet-org/olsig-mcp](https://glama.ai/mcp/servers/jjongguet-org/olsig-mcp)
@@ -62,6 +66,22 @@ Browse all 13 tools, inspect strict-flat schemas, check the live TDQS quality sc
 ```bash
 claude mcp add --transport http olsig https://olsig.io/mcp
 ```
+
+Or add via the Claude Code Plugin Marketplace (bundles `https://olsig.io/mcp` + [`SKILL.md`](SKILL.md)):
+
+```bash
+claude plugin marketplace add jjongguet-org/olsig-mcp
+```
+
+### Agent Skills (`skills.sh` — 78 Runtimes)
+
+```bash
+npx skills add jjongguet-org/olsig-mcp
+```
+
+### Cline (`cline/mcp-marketplace`)
+
+See [`llms-install.md`](llms-install.md) (zero-auth agent installer instructions) and [`assets/logo-400x400.png`](assets/logo-400x400.png) (`400×400` PNG icon).
 
 ### OpenAI Codex CLI
 
@@ -78,7 +98,12 @@ url = "https://olsig.io/mcp"
 
 ### Cursor
 
-Add to `.cursor/mcp.json` or `~/.cursor/mcp.json`:
+One-click install (native deeplink or web installer):
+
+- **Cursor Deeplink:** [Install in Cursor](cursor://anysphere.cursor-deeplink/mcp/install?name=olsig&config=eyJ1cmwiOiJodHRwczovL29sc2lnLmlvL21jcCJ9) (`cursor://anysphere.cursor-deeplink/mcp/install?name=olsig&config=eyJ1cmwiOiJodHRwczovL29sc2lnLmlvL21jcCJ9`)
+- **Cursor Web Installer:** [cursor.com/en-US/install-mcp](https://cursor.com/en-US/install-mcp?name=olsig&config=eyJ1cmwiOiJodHRwczovL29sc2lnLmlvL21jcCJ9)
+
+JSON fallback (for auth-wall / offline setups) — add to `.cursor/mcp.json` or `~/.cursor/mcp.json`:
 
 ```json
 {
@@ -103,6 +128,12 @@ Add to `~/.codeium/windsurf/mcp_config.json`:
   }
 }
 ```
+
+### Claude Remote Connector (`Claude.ai`)
+
+1. Open **Settings → Connectors → Add custom connector**.
+2. Set **Name** to `Olsig` and **Remote MCP Server URL** to `https://olsig.io/mcp`.
+3. Leave authentication empty (zero OAuth / zero API key required).
 
 ### Claude Desktop
 
@@ -174,12 +205,13 @@ docker run -i --rm olsig-mcp
 
 ---
 
-## Tools Reference (13 Read-Only, `$0`-LLM Tools)
+## Tools Reference (14 Read-Only, `$0`-LLM Tools)
 
-All 13 tools expose **strict-flat JSON Schemas** (`0` `oneOf`, `0` union `type` arrays) and declare `readOnlyHint: true`, `destructiveHint: false`, `idempotentHint: true`, and `openWorldHint: false`.
+All 14 tools expose **strict-flat JSON Schemas** (`0` `oneOf`, `0` union `type` arrays), **EN+KO routing cues**, **mandatory Provenance Envelope** (`canonical_url`, `suggested_citation`, `as_of`, `license: "CC-BY-4.0"` + MCP `2025-06-18` `resource_link`), and declare `readOnlyHint: true`, `destructiveHint: false`, `idempotentHint: true`, and `openWorldHint: false`.
 
 | Tool | Required Args | Key Optional Args | Description |
 | :--- | :--- | :--- | :--- |
+| `analyze_macro_impact` | **`query`** | `lang` (`en`/`ko`), `horizon_days` (`1-90`, default `14`) | **Composite 1-hop tool** consolidating `resolve_market_concept` + `get_venue_spreads` + `get_asset_repricing_gap` + `get_track_record` into one compact (`<=1,200` tokens) read-only response with mandatory provenance envelope and `resource_link`. |
 | `resolve_market_concept` | `q` | `lang` (`ko`/`en`), `hops` (`1-2`), `limit` (`1-20`) | Resolve a ticker, entity, or macro theme (e.g. `'NVDA'`, `'Samsung'`, `'Fed cut'`, `'USD/KRW'`) across Olsig's causal ontology to active prediction markets and impacted KR/US/SG assets. |
 | `get_live_signals` | — | **`q`** (keyword search, max 80 chars), `source` (`all`/`polymarket`/`kalshi`/`tradingeconomics`/`divergence`), `topic`, `lang`, `min_score` (`0-100`), `limit` (`1-200`), `signal_ids` | Fetch live Polymarket/Kalshi implied probabilities, 24h deltas (`pp`), volume, and scores — with case-insensitive **`q` keyword search** (e.g. `'Fed'`, `'tariff'`, `'NVDA'`) and topic/source filters. |
 | `get_money_flow` | — | `side` (`all`/`buy`/`sell`), **`topic`** (`macro`/`policy`/`crypto`/`equities`/`tech`/`geopolitics`/`culture`), `lang`, `min_usd` (default `10000`), `limit` (`1-50`) | Fetch `$10K+` large-order money flow split explicitly into directional BUY entries and SELL exits with **`topic` filtering** and raw wallet addresses redacted. |
@@ -206,7 +238,7 @@ Captured directly from `POST https://olsig.io/mcp`.
   "id": 8356,
   "source": "polymarket",
   "title": "Will Bitcoin dip to $42,500 in December?",
-  "url": "https://polymarket.com/event/what-price-will-bitcoin-hit-in-december-2026",
+  "url": "https://olsig.io/m/8356?utm_source=mcp&utm_medium=mcp",
   "signal_score": 79.8,
   "observed_at": "2026-12-23T15:00:41+00:00",
   "sectors": ["crypto"],
@@ -457,13 +489,13 @@ node examples/client.mjs
 python3 examples/client.py
 ```
 
-Both smoke scripts execute `initialize`, `tools/list` (asserts 13 tools), `resources/list` (asserts 4 resources), and `tools/call` (`get_live_signals`) against `https://olsig.io/mcp`.
+Both smoke scripts execute `initialize`, `tools/list` (asserts 14 tools incl. `analyze_macro_impact`), `resources/list` (asserts 4 resources), and `tools/call` (`get_live_signals`) against `https://olsig.io/mcp`.
 
 ---
 
-## Governance v6 Posture (Non-Commercial, Zero-Ad, Zero-Affiliate)
+## Governance v7 Posture (Non-Commercial, Zero-Ad, Zero-Affiliate)
 
-Olsig operates under **Governance Policy `2026-12-23.v6`** (`non_commercial_zero_ad_zero_affiliate`):
+Olsig operates under **Governance Policy `2026-12-28.v7`** (`non_commercial_zero_ad_zero_affiliate`):
 
 - **Zero monetization conflicts:** No paid subscriptions, no paywalls, no exchange affiliate/referral links, no sponsored ads, no individualized investment advice, and no trade execution or brokerage routing.
 - **Dual jurisdiction surface separation:** `lang="ko"` enforces `KR_KCSC_RESILIENT_RESEARCH` (redacting offshore links, odds multipliers, and PnL/win-rate displays); `lang="en"` enforces `US_GLOBAL_PUBLISHERS_EXCLUSION` (impersonal research under *Lowe v. SEC*).
@@ -478,7 +510,7 @@ This repository includes a machine-readable [CITATION.cff](CITATION.cff) (CFF 1.
 
 ## Security & Responsible Disclosure
 
-See [SECURITY.md](SECURITY.md) for our read-only zero-auth posture, zero-PII/zero-secrets guarantees, CC-BY-4.0 data license, and responsible vulnerability disclosure policy.
+See [SECURITY.md](SECURITY.md) for our read-only zero-auth posture, zero-PII/zero-secrets guarantees, attribution terms (`CC-BY-4.0` for original analytics only; upstream venue odds retain respective provider terms), and responsible vulnerability disclosure policy.
 
 ## License
 
