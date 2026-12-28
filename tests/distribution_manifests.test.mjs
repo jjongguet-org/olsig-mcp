@@ -331,6 +331,16 @@ print(json.dumps({"names": names, "plugin": plugin, "texts": texts}))
   }
   assert.equal(report.plugin.version, pkg.version, "ZIP plugin.json version must match package.json");
   assert.equal(report.plugin.author?.email, "hello@olsig.io", "ZIP plugin.json author.email must be hello@olsig.io");
+
+  const ssot = JSON.parse(fs.readFileSync(path.join(REPO_ROOT, "contracts/domain_ssot.json"), "utf8"));
+  const expectedTools = ssot.domain_entities?.UpstreamMcpSurface?.tools || [];
+  assert.equal(expectedTools.length, 14, "SSOT must enumerate 14 live MCP tools");
+  const skillSrc = fs.readFileSync(path.join(REPO_ROOT, "openai-plugin/skills/olsig/SKILL.md"), "utf8");
+  const skillZip = report.texts["skills/olsig/SKILL.md"] || "";
+  for (const toolName of expectedTools) {
+    assert.ok(skillSrc.includes(`\`${toolName}\``), `openai-plugin SKILL.md missing tool ${toolName}`);
+    assert.ok(skillZip.includes(`\`${toolName}\``), `ZIP skills/olsig/SKILL.md missing tool ${toolName}`);
+  }
   const forbiddenZipPatterns = [
     /CC-BY-4\.0/i,
     /X-Olsig-License/i,
