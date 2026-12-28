@@ -81,7 +81,8 @@
         "simulate_market_shock",
         "score_portfolio_exposure",
         "get_asset_repricing_gap",
-        "get_wallet_profile"
+        "get_wallet_profile",
+        "get_briefing_receipts"
       ],
       "resources_count": 4,
       "prompts": [
