@@ -416,12 +416,38 @@ test("server.json and README.md stay aligned with Strict-Flat MCP 10x and canoni
     );
   }
 
-  // SECURITY.md invariants (read-only zero-auth, zero PII/secrets, CC-BY-4.0, responsible disclosure)
+  // SECURITY.md invariants (read-only zero-auth, zero PII/secrets, CC-BY-4.0, Governance v7, 14 tools, responsible disclosure)
   assert.match(security, /read-only/i, "SECURITY.md must document read-only posture");
   assert.match(security, /zero-auth/i, "SECURITY.md must document zero-auth posture");
   assert.match(security, /pii/i, "SECURITY.md must document zero PII posture");
   assert.match(security, /CC-BY-4\.0/, "SECURITY.md must document CC-BY-4.0 data license");
+  assert.match(security, /14 MCP tools/, "SECURITY.md must document 14 MCP tools");
+  assert.match(security, /2026-12-28\.v7/, "SECURITY.md must document Governance Policy 2026-12-28.v7");
+  assert.equal(security.includes("13 MCP tools"), false, "SECURITY.md must not retain stale 13 MCP tools copy");
+  assert.equal(security.includes("2026-12-23.v6"), false, "SECURITY.md must not retain stale 2026-12-23.v6 copy");
   assert.match(security, /security\/advisories/i, "SECURITY.md must document responsible disclosure channel");
+
+  // Every CC-BY-4.0 mention across consumer docs must qualify upstream ownership.
+  for (const rel of [
+    "README.md",
+    "SECURITY.md",
+    "SKILL.md",
+    "llms-install.md",
+    "CITATION.cff",
+    ".claude-plugin/marketplace.json",
+  ]) {
+    const content = fs.readFileSync(path.join(repoRoot, rel), "utf8");
+    const lines = content.split(/\r?\n/);
+    for (let i = 0; i < lines.length; i += 1) {
+      if (lines[i].includes("CC-BY-4.0")) {
+        assert.match(
+          lines[i],
+          /upstream|provider|venue/i,
+          `${rel}:${i + 1} must qualify CC-BY-4.0 with upstream/provider/venue ownership: ${lines[i]}`,
+        );
+      }
+    }
+  }
   assert.equal(server.websiteUrl, "https://olsig.io");
   assert.deepEqual(server.repository, {
     url: "https://github.com/jjongguet-org/olsig-mcp",
