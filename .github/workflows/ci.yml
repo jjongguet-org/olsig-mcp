@@ -55,6 +55,12 @@ jobs:
           with open("package.json", "r", encoding="utf-8") as f:
               pkg = json.load(f)
 
+          with open("openai-plugin/plugin.json", "r", encoding="utf-8") as f:
+              plugin = json.load(f)
+
+          assert pkg["version"] == server["version"] == plugin["version"], (
+              f"version drift: pkg={pkg['version']} server={server['version']} plugin={plugin['version']}"
+          )
           assert pkg.get("bin", {}).get("olsig-mcp") == "./bin/olsig-mcp.mjs"
           assert pkg.get("dependencies", {}) == {}
 
