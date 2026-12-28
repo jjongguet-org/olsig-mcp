@@ -1,5 +1,7 @@
 import assert from "node:assert/strict";
+import { execFileSync } from "node:child_process";
 import fs from "node:fs";
+import os from "node:os";
 import path from "node:path";
 import test from "node:test";
 import { fileURLToPath } from "node:url";
@@ -73,6 +75,7 @@ test("openai-plugin/plugin.json satisfies portable Agent Plugins 1.0.0 and OpenA
   assert.equal(plugin.repository, "https://github.com/jjongguet-org/olsig-mcp");
   assert.equal(plugin.author?.name, "Olsig");
   assert.equal(plugin.author?.url, "https://olsig.io");
+  assert.equal(plugin.author?.email, "hello@olsig.io");
   assert.ok(Array.isArray(plugin.keywords) && plugin.keywords.length <= 25);
 
   const oa = plugin.extensions?.["com.openai"];
@@ -224,6 +227,120 @@ test("lhm.plugin.json and all distribution files satisfy Governance v7 and zero-
     const content = fs.readFileSync(path.join(REPO_ROOT, rel), "utf8");
     for (const pat of forbiddenPatterns) {
       assert.equal(pat.test(content), false, `${rel} matched forbidden pattern ${pat}`);
+    }
+  }
+});
+
+test("version parity across manifests, SECURITY.md contact email, and dist zip integrity", () => {
+  const pkg = JSON.parse(fs.readFileSync(path.join(REPO_ROOT, "package.json"), "utf8"));
+  const server = JSON.parse(fs.readFileSync(path.join(REPO_ROOT, "server.json"), "utf8"));
+  const plugin = JSON.parse(fs.readFileSync(path.join(REPO_ROOT, "openai-plugin/plugin.json"), "utf8"));
+  const lhm = JSON.parse(fs.readFileSync(path.join(REPO_ROOT, "lhm.plugin.json"), "utf8"));
+  const claudeMp = JSON.parse(fs.readFileSync(path.join(REPO_ROOT, ".claude-plugin/marketplace.json"), "utf8"));
+  const security = fs.readFileSync(path.join(REPO_ROOT, "SECURITY.md"), "utf8");
+
+  assert.equal(pkg.version, server.version, "package.json version must equal server.json version");
+  assert.equal(server.version, plugin.version, "server.json version must equal openai-plugin/plugin.json version");
+  assert.equal(pkg.version, lhm.version, "package.json version must equal lhm.plugin.json version");
+  assert.equal(pkg.version, claudeMp.version, "package.json version must equal .claude-plugin/marketplace.json version");
+  assert.equal(pkg.version, claudeMp.plugins?.[0]?.version, "marketplace plugins[0].version must match package.json");
+  assert.ok(security.includes("hello@olsig.io"), "SECURITY.md must include hello@olsig.io contact email");
+
+  const distDir = path.join(REPO_ROOT, "dist");
+  const expectedZip = `olsig-openai-plugin-${pkg.version}.zip`;
+  let zipPath = path.join(distDir, expectedZip);
+  let cleanupTmp = null;
+  if (fs.existsSync(distDir)) {
+    const zipFiles = fs.readdirSync(distDir).filter((f) => f.endsWith(".zip"));
+    if (zipFiles.length > 0) {
+      assert.deepEqual(zipFiles, [expectedZip], `dist/ must contain only ${expectedZip}, got ${zipFiles.join(", ")}`);
+    }
+  }
+  if (!fs.existsSync(zipPath)) {
+    // dist/ is gitignored in fresh CI clones; build an ephemeral zip from openai-plugin/ to verify packaging.
+    const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), "olsig-plugin-zip-"));
+    cleanupTmp = tmpDir;
+    zipPath = path.join(tmpDir, expectedZip);
+    execFileSync(
+      "python3",
+      [
+        "-c",
+        `
+import os, sys, zipfile
+src_dir, dst_zip = sys.argv[1], sys.argv[2]
+with zipfile.ZipFile(dst_zip, "w", zipfile.ZIP_DEFLATED) as zf:
+    for rel in ("plugin.json", "mcp.json", "skills", "assets"):
+        full = os.path.join(src_dir, rel)
+        if os.path.isfile(full):
+            zf.write(full, rel)
+        else:
+            for root, _dirs, files in os.walk(full):
+                for fname in sorted(files):
+                    if fname in (".DS_Store", ".app.json"):
+                        continue
+                    fp = os.path.join(root, fname)
+                    arc = os.path.relpath(fp, src_dir).replace(os.sep, "/")
+                    zf.write(fp, arc)
+`,
+        path.join(REPO_ROOT, "openai-plugin"),
+        zipPath,
+      ],
+    );
+  }
+  let rawReport;
+  try {
+    rawReport = execFileSync(
+      "python3",
+      [
+        "-c",
+        `
+import json, sys, zipfile
+p = sys.argv[1]
+with zipfile.ZipFile(p, "r") as zf:
+    names = zf.namelist()
+    plugin = json.loads(zf.read("plugin.json").decode("utf-8"))
+    texts = {}
+    for n in names:
+        if n.endswith((".json", ".md", ".txt")):
+            texts[n] = zf.read(n).decode("utf-8")
+print(json.dumps({"names": names, "plugin": plugin, "texts": texts}))
+`,
+        zipPath,
+      ],
+      { encoding: "utf8" },
+    );
+  } finally {
+    if (cleanupTmp) fs.rmSync(cleanupTmp, { recursive: true, force: true });
+  }
+  const report = JSON.parse(rawReport);
+  for (const required of [
+    "plugin.json",
+    "mcp.json",
+    "skills/olsig/SKILL.md",
+    "assets/icon.png",
+    "assets/icon-dark.png",
+    "assets/logo.png",
+    "assets/logo-dark.png",
+  ]) {
+    assert.ok(report.names.includes(required), `ZIP missing ${required}`);
+  }
+  for (const n of report.names) {
+    assert.equal(n.includes(".app.json"), false, `ZIP must not contain .app.json: ${n}`);
+    assert.equal(/(^|\/)hooks(\/|$)/.test(n), false, `ZIP must not contain hooks: ${n}`);
+    assert.equal(n.includes(".DS_Store"), false, `ZIP must not contain .DS_Store: ${n}`);
+  }
+  assert.equal(report.plugin.version, pkg.version, "ZIP plugin.json version must match package.json");
+  assert.equal(report.plugin.author?.email, "hello@olsig.io", "ZIP plugin.json author.email must be hello@olsig.io");
+  const forbiddenZipPatterns = [
+    /CC-BY-4\.0/i,
+    /X-Olsig-License/i,
+    /Bearer\s+[A-Za-z0-9._-]{8,}/i,
+    /\bsk-[A-Za-z0-9]{16,}/,
+    /OLSIG_ADMIN_TOKEN|OPENGATEWAY_API_KEY|OPENROUTER_API_KEY/,
+  ];
+  for (const [name, content] of Object.entries(report.texts)) {
+    for (const pat of forbiddenZipPatterns) {
+      assert.equal(pat.test(content), false, `ZIP entry ${name} matched forbidden pattern ${pat}`);
     }
   }
 });

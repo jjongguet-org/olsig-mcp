@@ -4,8 +4,8 @@
 
 | Version | Supported |
 | :--- | :--- |
-| `1.2.x` | Yes |
-| `< 1.2.0` | No (please upgrade to `1.2.0+`) |
+| `1.3.x` | Yes |
+| `< 1.3.0` | No (please upgrade to `1.3.0+`) |
 
 ## Security Posture
 
@@ -20,7 +20,7 @@
 
 Please **do not** disclose security vulnerabilities in public GitHub issues or pull requests.
 
-1. **Preferred channel:** Open a private report via [GitHub Security Advisories](https://github.com/jjongguet-org/olsig-mcp/security/advisories/new).
+1. **Preferred channel:** Open a private report via [GitHub Security Advisories](https://github.com/jjongguet-org/olsig-mcp/security/advisories/new) or email `hello@olsig.io`.
 2. **What to include:** Affected component (`olsig-mcp` stdio bridge, manifest/CI, or `https://olsig.io/mcp` hosted endpoint), version, minimal reproduction steps or JSON-RPC payload, and observed vs. expected behavior.
 3. **Response targets:**
    - Acknowledgement within **48 hours**.

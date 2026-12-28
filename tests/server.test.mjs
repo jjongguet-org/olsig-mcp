@@ -190,7 +190,7 @@ test(
         params: {
           protocolVersion: "2025-11-25",
           capabilities: {},
-          clientInfo: { name: "olsig-mcp-stdio-test", version: "1.2.0" },
+          clientInfo: { name: "olsig-mcp-stdio-test", version: "1.3.0" },
         },
       },
       { jsonrpc: "2.0", method: "notifications/initialized" },
