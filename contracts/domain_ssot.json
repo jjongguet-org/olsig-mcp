@@ -9,7 +9,7 @@
     {
       "id": "mcp_registry_server",
       "path": "server.json",
-      "version": "1.1.0"
+      "version": "1.2.0"
     },
     {
       "id": "glama_manifest",
@@ -18,7 +18,7 @@
     {
       "id": "package_manifest",
       "path": "package.json",
-      "version": "1.1.0"
+      "version": "1.2.0"
     },
     {
       "id": "architecture_contracts",
@@ -62,7 +62,7 @@
       "kind": "manifest",
       "source": "server.json",
       "name": "io.olsig/public-intelligence",
-      "version": "1.1.0",
+      "version": "1.2.0",
       "remote_url": "https://olsig.io/mcp",
       "governance_policy_version": "2026-12-23.v6"
     },
@@ -154,7 +154,7 @@
     }
   },
   "policies_and_budgets": {
-    "version": "1.1.0",
+    "version": "1.2.0",
     "default_endpoint": "https://olsig.io/mcp",
     "governance_policy_version": "2026-12-23.v6",
     "monetization_posture": "non_commercial_zero_ad_zero_affiliate",

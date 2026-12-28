@@ -7,7 +7,7 @@ authors:
   - name: "Olsig"
     alias: "jjongguet-org"
     website: "https://olsig.io"
-version: "1.1.0"
+version: "1.2.0"
 date-released: "2026-12-28"
 url: "https://olsig.io"
 repository-code: "https://github.com/jjongguet-org/olsig-mcp"

@@ -27,7 +27,7 @@ def rpc(req_id: int, method: str, params: dict | None = None) -> dict:
         headers={
             "Content-Type": "application/json",
             "Accept": "application/json, text/event-stream",
-            "User-Agent": "olsig-mcp-example-py/1.1.0",
+            "User-Agent": "olsig-mcp-example-py/1.2.0",
         },
         method="POST",
     )
@@ -50,7 +50,7 @@ def main() -> int:
         {
             "protocolVersion": "2025-03-26",
             "capabilities": {},
-            "clientInfo": {"name": "olsig-mcp-example-py", "version": "1.1.0"},
+            "clientInfo": {"name": "olsig-mcp-example-py", "version": "1.2.0"},
         },
     )
     server_info = init.get("serverInfo", {})
