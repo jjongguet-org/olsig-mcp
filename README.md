@@ -238,7 +238,7 @@ Captured directly from `POST https://olsig.io/mcp`.
   "id": 8356,
   "source": "polymarket",
   "title": "Will Bitcoin dip to $42,500 in December?",
-  "url": "https://polymarket.com/event/what-price-will-bitcoin-hit-in-december-2026",
+  "url": "https://olsig.io/m/8356?utm_source=mcp&utm_medium=mcp",
   "signal_score": 79.8,
   "observed_at": "2026-12-23T15:00:41+00:00",
   "sectors": ["crypto"],
@@ -510,7 +510,7 @@ This repository includes a machine-readable [CITATION.cff](CITATION.cff) (CFF 1.
 
 ## Security & Responsible Disclosure
 
-See [SECURITY.md](SECURITY.md) for our read-only zero-auth posture, zero-PII/zero-secrets guarantees, CC-BY-4.0 data license, and responsible vulnerability disclosure policy.
+See [SECURITY.md](SECURITY.md) for our read-only zero-auth posture, zero-PII/zero-secrets guarantees, attribution terms (`CC-BY-4.0` for original analytics only; upstream venue odds retain respective provider terms), and responsible vulnerability disclosure policy.
 
 ## License
 
