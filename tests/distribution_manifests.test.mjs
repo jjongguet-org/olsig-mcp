@@ -203,9 +203,56 @@ test("lhm.plugin.json and all distribution files satisfy Governance v7 and zero-
   const lhmPath = path.join(REPO_ROOT, "lhm.plugin.json");
   const lhm = JSON.parse(fs.readFileSync(lhmPath, "utf8"));
   assert.equal(lhm.cloudEndpoint, "https://olsig.io/mcp");
-  assert.ok(Array.isArray(lhm.tools) && lhm.tools.length >= 14, `expected >=14 tools, got ${lhm.tools?.length}`);
+  assert.ok(Array.isArray(lhm.tools) && lhm.tools.length === 20, `expected 20 tools, got ${lhm.tools?.length}`);
   assert.ok(Array.isArray(lhm.resources) && lhm.resources.length >= 4);
   assert.ok(Array.isArray(lhm.prompts) && lhm.prompts.length >= 4);
+
+  const lhmSsot = JSON.parse(fs.readFileSync(path.join(REPO_ROOT, "contracts/domain_ssot.json"), "utf8"));
+  const lhmToolNames = lhm.tools.map((t) => t.name);
+  assert.deepEqual(
+    [...lhmToolNames].sort(),
+    [...(lhmSsot.domain_entities?.UpstreamMcpSurface?.tools || [])].sort(),
+    "lhm.plugin.json tool list must match contracts/domain_ssot.json exactly",
+  );
+  function collectStrictFlatViolations(node, loc = "") {
+    const errs = [];
+    if (Array.isArray(node)) {
+      node.forEach((v, i) => errs.push(...collectStrictFlatViolations(v, `${loc}[${i}]`)));
+    } else if (node && typeof node === "object") {
+      if (Object.prototype.hasOwnProperty.call(node, "oneOf")) errs.push(`${loc}.oneOf`);
+      if (Array.isArray(node.type)) errs.push(`${loc}.type=${JSON.stringify(node.type)}`);
+      for (const [k, v] of Object.entries(node)) errs.push(...collectStrictFlatViolations(v, `${loc}.${k}`));
+    }
+    return errs;
+  }
+  for (const tool of lhm.tools) {
+    assert.deepEqual(collectStrictFlatViolations(tool.inputSchema, `${tool.name}.inputSchema`), []);
+    if (tool.outputSchema) {
+      assert.deepEqual(collectStrictFlatViolations(tool.outputSchema, `${tool.name}.outputSchema`), []);
+    }
+    assert.equal(tool.annotations?.readOnlyHint, true, `${tool.name} must be readOnlyHint: true`);
+    assert.equal(tool.annotations?.destructiveHint, false, `${tool.name} must be destructiveHint: false`);
+  }
+  const fwc = lhm.tools.find((t) => t.name === "get_fresh_wallet_clusters");
+  assert.ok(fwc, "lhm.plugin.json must define get_fresh_wallet_clusters");
+  assert.deepEqual(
+    Object.keys(fwc.inputSchema?.properties || {}).sort(),
+    ["hours", "lang", "limit", "min_score", "topic"],
+  );
+  assert.equal(fwc.inputSchema?.properties?.hours?.minimum, 1);
+  assert.equal(fwc.inputSchema?.properties?.hours?.maximum, 72);
+  assert.equal(fwc.inputSchema?.properties?.hours?.default, 24);
+  assert.equal(fwc.inputSchema?.properties?.limit?.minimum, 1);
+  assert.equal(fwc.inputSchema?.properties?.limit?.maximum, 50);
+  assert.equal(fwc.inputSchema?.properties?.limit?.default, 20);
+  assert.equal(fwc.inputSchema?.properties?.min_score?.minimum, 0);
+  assert.equal(fwc.inputSchema?.properties?.min_score?.maximum, 100);
+  assert.equal(fwc.inputSchema?.properties?.min_score?.default, 40);
+  assert.ok(fwc.outputSchema?.required?.includes("summary"), "outputSchema must require summary");
+  assert.ok(fwc.outputSchema?.required?.includes("clusters"), "outputSchema must require clusters");
+  assert.equal(fwc.outputSchema?.properties?.window_hours?.type, "integer");
+  assert.equal(fwc.outputSchema?.properties?.redistribution_tier?.type, "string");
+  assert.equal(fwc.outputSchema?.properties?.summary?.type, "object");
 
   const filesToScan = [
     ".mcp.json",
@@ -391,7 +438,26 @@ print(json.dumps({"names": names, "plugin": plugin, "texts": texts}))
 
   const ssot = JSON.parse(fs.readFileSync(path.join(REPO_ROOT, "contracts/domain_ssot.json"), "utf8"));
   const expectedTools = ssot.domain_entities?.UpstreamMcpSurface?.tools || [];
-  assert.equal(expectedTools.length, 14, "SSOT must enumerate 14 live MCP tools");
+  assert.equal(expectedTools.length, 20, "SSOT must enumerate 20 live MCP tools");
+  assert.ok(expectedTools.includes("get_fresh_wallet_clusters"), "SSOT must include get_fresh_wallet_clusters");
+  for (const rel of [
+    "README.md",
+    "SKILL.md",
+    "llms-install.md",
+    "GEMINI.md",
+    "SECURITY.md",
+    ".claude-plugin/marketplace.json",
+    "openai-plugin/plugin.json",
+    "architecture/contracts.json",
+    "AGENTS.md",
+  ]) {
+    const content = fs.readFileSync(path.join(REPO_ROOT, rel), "utf8");
+    assert.equal(
+      /\b14(?:\s+(?:read-only|live|hosted|MCP|tools)\b|-tool\b|개\s*도구)/i.test(content),
+      false,
+      `${rel} must not retain stale 14-tool count`,
+    );
+  }
   const skillSrc = fs.readFileSync(path.join(REPO_ROOT, "openai-plugin/skills/olsig/SKILL.md"), "utf8");
   const skillZip = report.texts["skills/olsig/SKILL.md"] || "";
   for (const toolName of expectedTools) {

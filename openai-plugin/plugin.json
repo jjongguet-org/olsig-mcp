@@ -36,7 +36,7 @@
         "capabilities": [
           "Read live Polymarket and Kalshi prediction market probabilities",
           "Compare equivalence-verified cross-venue probability spreads",
-          "Inspect anonymized $10K+ directional prediction market flows",
+          "Inspect anonymized $10K+ directional prediction market flows and fresh-wallet cluster anomalies",
           "Trace macro-to-asset causal paths and shock simulations",
           "Retrieve Olsig briefings, claim receipts, and Brier calibration ledgers"
         ],
@@ -110,7 +110,7 @@
         "commerce_description": "Olsig is a free, zero-ad, read-only public market research service. It does not sell products, accept payments, or place trades."
       },
       "publication": {
-        "release_notes": "v1.4.0 portable Agent Plugins release connecting ChatGPT and Codex to Olsig's free, zero-auth, read-only https://olsig.io/mcp server (14 tools including analyze_macro_impact) with live Polymarket and Kalshi probabilities, macro impact analysis, cross-venue spreads, $10K+ flows, briefings, Brier calibration ledgers, Governance v7 (attribution-required, https://olsig.io/terms#data-license), and contact hello@olsig.io."
+        "release_notes": "v1.4.0 portable Agent Plugins release connecting ChatGPT and Codex to Olsig's free, zero-auth, read-only https://olsig.io/mcp server (20 tools including analyze_macro_impact, get_world_state, get_macro_calendar, get_yield_curve, Deep Research search/fetch, and get_fresh_wallet_clusters) with live Polymarket and Kalshi probabilities, macro impact analysis, cross-venue spreads, Polygon on-chain $10K+ flows and fresh-wallet cluster anomalies, briefings, Brier calibration ledgers, Governance v7 (attribution-required, https://olsig.io/terms#data-license), and contact hello@olsig.io."
       }
     }
   }

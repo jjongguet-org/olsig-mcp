@@ -14,7 +14,7 @@
       "strict": false,
       "version": "1.4.0",
       "category": "finance",
-      "description": "Connect Claude Code to Olsig's 14 read-only $0-LLM prediction market MCP tools (incl. analyze_macro_impact) with EN+KO routing skill and mandatory CC-BY-4.0 provenance (original analytics; upstream odds owned by respective venues).",
+      "description": "Connect Claude Code to Olsig's 20 read-only $0-LLM prediction market MCP tools (incl. analyze_macro_impact and get_fresh_wallet_clusters) with EN+KO routing skill and mandatory CC-BY-4.0 provenance (original analytics; upstream odds owned by respective venues).",
       "skills": [
         "./SKILL.md"
       ],

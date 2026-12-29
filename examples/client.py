@@ -64,10 +64,12 @@ def main() -> int:
     tools = rpc(2, "tools/list").get("tools", [])
     tool_names = [t["name"] for t in tools]
     print(f"tools/list ({len(tool_names)}):", ", ".join(tool_names))
-    if len(tool_names) != 14:
-        raise RuntimeError(f"Expected 14 tools, got {len(tool_names)}")
+    if len(tool_names) != 20:
+        raise RuntimeError(f"Expected 20 tools, got {len(tool_names)}")
     if "analyze_macro_impact" not in tool_names:
         raise RuntimeError("Expected composite tool analyze_macro_impact")
+    if "get_fresh_wallet_clusters" not in tool_names:
+        raise RuntimeError("Expected anomaly radar tool get_fresh_wallet_clusters")
 
     resources = rpc(3, "resources/list").get("resources", [])
     resource_uris = [r["uri"] for r in resources]

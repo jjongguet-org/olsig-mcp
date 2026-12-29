@@ -8,12 +8,12 @@ Full reference: https://olsig.io/docs/mcp-tools
 
 - For multi-hop questions combining **live prediction market probabilities** and **macro impact analysis** (policy rates, inflation, tariffs, FX, equities, crypto, venue spreads, repricing gaps, and calibration), call **`analyze_macro_impact`** FIRST (`{ query, lang, horizon_days }`, compact `<=1,200` tokens).
 
-## All 14 Hosted Tools (`https://olsig.io/mcp`)
+## All 20 Hosted Tools (`https://olsig.io/mcp`)
 
 1. `analyze_macro_impact` — 1-hop composite macro impact synthesis (live odds, matched venue spreads, repricing gap, and Brier calibration).
 2. `resolve_market_concept` — Map a ticker, entity, or macro theme to causal ontology nodes, active markets, and impacted assets.
 3. `get_live_signals` — Live prediction market implied probabilities, 24h deltas (`pp`), volume, and scores (`q`, `topic`, `source`, `limit`, `lang`).
-4. `get_money_flow` — Anonymized `$10K+` directional BUY/SELL order flows (`side`, `topic`, `min_usd`, `limit`, `lang`).
+4. `get_money_flow` — Anonymized `$10K+` directional BUY/SELL order flows including live Polygon on-chain `whale_trades` (`onchain_order_filled` provenance) and fresh-wallet cluster summary (`side`, `topic`, `min_usd`, `limit`, `lang`).
 5. `get_venue_spreads` — Equivalence-verified Polymarket vs Kalshi probability spreads (`min_spread_pp`, `topic`, `limit`, `lang`).
 6. `get_track_record` — No-lookahead Brier calibration ledger and probability-bucket reliability (`limit`, `compact`, `lang`).
 7. `get_briefings` — Published research briefings by kind or exact slug (`kind`, `slug`, `limit`, `lang`).
@@ -24,6 +24,12 @@ Full reference: https://olsig.io/docs/mcp-tools
 12. `get_asset_repricing_gap` — Empirical repricing gap oracle lookup for a canonical asset slug (`slug`, `lang`).
 13. `get_wallet_profile` — Anonymized smart-money profile by 8–32 lowercase hex `opaque_id` (`lang="ko"` uses activity-only mode).
 14. `get_briefing_receipts` — SHA-256 PCN numeric claim receipts and integrity warnings for a briefing (`slug`, `lang`).
+15. `get_world_state` — 1-call global macro & regime snapshot (`<=1,200` tokens: rates, FX, CFTC, energy, odds, catalysts; `lang`).
+16. `get_macro_calendar` — Upcoming FOMC, BOK MPC, CPI/PCE, COT, and EIA release dates in KST/UTC (`days`, `region`, `lang`).
+17. `get_yield_curve` — US Treasury nominal/TIPS real yields & breakevens (`include_real`, `lang`).
+18. `search` — Deep Research unified keyword search across Olsig markets, briefings, assets, topics, calibration, and macro anchors (`query`, `lang`).
+19. `fetch` — Deep Research full record fetch by typed ID returned by `search` (`id`, `lang`).
+20. `get_fresh_wallet_clusters` — Polygon CTF on-chain fresh-wallet / burner-cluster anomaly radar (`onchain_derived_stats`, `$0`-LLM, PIPA pseudonymized `opaque_wallets`, zero raw `0x` addresses, zero `ancillaryData`, DEATH BETS Act prohibited topics excluded; `lang`, `hours` `1..72`, `limit` `1..50`, `topic`, `min_score` `0..100`; REST `/api/public/onchain/clusters`, web `/anomalies`).
 
 ## Offline `--local` Mode (Zero Network)
 
