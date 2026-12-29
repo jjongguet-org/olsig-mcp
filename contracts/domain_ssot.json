@@ -83,7 +83,13 @@
         "score_portfolio_exposure",
         "get_asset_repricing_gap",
         "get_wallet_profile",
-        "get_briefing_receipts"
+        "get_briefing_receipts",
+        "get_world_state",
+        "get_macro_calendar",
+        "get_yield_curve",
+        "search",
+        "fetch",
+        "get_fresh_wallet_clusters"
       ],
       "resources_count": 4,
       "prompts": [

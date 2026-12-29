@@ -41,11 +41,14 @@ async function main() {
   const toolsResult = await rpc(2, "tools/list");
   const toolNames = (toolsResult.tools || []).map((t) => t.name);
   console.log(`tools/list (${toolNames.length}):`, toolNames.join(", "));
-  if (toolNames.length !== 14) {
-    throw new Error(`Expected 14 tools, got ${toolNames.length}`);
+  if (toolNames.length !== 20) {
+    throw new Error(`Expected 20 tools, got ${toolNames.length}`);
   }
   if (!toolNames.includes("analyze_macro_impact")) {
     throw new Error("Expected composite tool analyze_macro_impact");
+  }
+  if (!toolNames.includes("get_fresh_wallet_clusters")) {
+    throw new Error("Expected anomaly radar tool get_fresh_wallet_clusters");
   }
 
   const resourcesResult = await rpc(3, "resources/list");

@@ -252,10 +252,10 @@ test(
     );
     assert.ok(
       liveMaj > 1 || liveMin >= 3,
-      `live serverInfo.version (${liveVer}) must meet 14-tool Strict-Flat baseline (>=1.3.0)`,
+      `live serverInfo.version (${liveVer}) must meet 20-tool Strict-Flat baseline (>=1.3.0)`,
     );
     assert.equal(toolsRes.id, 2);
-    assert.equal(toolsRes.result.tools.length, 14);
+    assert.equal(toolsRes.result.tools.length, 20);
 
     // Strict-Flat MCP 10x invariants (0 oneOf, 0 union type arrays, q/topic/flat interventions).
     function collectStrictFlatViolations(node, loc = "") {
@@ -297,6 +297,17 @@ test(
     assert.equal(toolsByName.get("score_portfolio_exposure")?.inputSchema?.properties?.holdings?.type, "string");
     assert.equal(toolsByName.get("get_wallet_profile")?.inputSchema?.properties?.opaque_id?.type, "string");
     assert.equal(toolsByName.get("get_briefing_receipts")?.inputSchema?.properties?.slug?.type, "string");
+    assert.equal(toolsByName.get("get_world_state")?.inputSchema?.properties?.lang?.type, "string");
+    assert.equal(toolsByName.get("get_macro_calendar")?.inputSchema?.properties?.days?.type, "integer");
+    assert.equal(toolsByName.get("get_yield_curve")?.inputSchema?.properties?.include_real?.type, "boolean");
+    assert.equal(toolsByName.get("search")?.inputSchema?.properties?.query?.type, "string");
+    assert.equal(toolsByName.get("fetch")?.inputSchema?.properties?.id?.type, "string");
+    const clusterProps = toolsByName.get("get_fresh_wallet_clusters")?.inputSchema?.properties;
+    assert.equal(clusterProps?.lang?.type, "string");
+    assert.equal(clusterProps?.hours?.type, "integer");
+    assert.equal(clusterProps?.limit?.type, "integer");
+    assert.equal(clusterProps?.topic?.type, "string");
+    assert.equal(clusterProps?.min_score?.type, "number");
 
     assert.equal(resourcesRes.id, 3);
     assert.equal(resourcesRes.result.resources.length, 4);
@@ -403,7 +414,7 @@ test("server.json and README.md stay aligned with Strict-Flat MCP 10x and canoni
       `contracts/domain_ssot.json external_ssot_refs[${refId}].version must match server.json`,
     );
   }
-  assert.equal(domainSsot.domain_entities?.UpstreamMcpSurface?.tools?.length, 14);
+  assert.equal(domainSsot.domain_entities?.UpstreamMcpSurface?.tools?.length, 20);
   assert.equal(domainSsot.domain_entities?.UpstreamMcpSurface?.resources_count, 4);
   assert.equal(domainSsot.domain_entities?.UpstreamMcpSurface?.prompts?.length, 4);
 
@@ -431,13 +442,14 @@ test("server.json and README.md stay aligned with Strict-Flat MCP 10x and canoni
     );
   }
 
-  // SECURITY.md invariants (read-only zero-auth, zero PII/secrets, CC-BY-4.0, Governance v7, 14 tools, responsible disclosure)
+  // SECURITY.md invariants (read-only zero-auth, zero PII/secrets, CC-BY-4.0, Governance v7, 20 tools, responsible disclosure)
   assert.match(security, /read-only/i, "SECURITY.md must document read-only posture");
   assert.match(security, /zero-auth/i, "SECURITY.md must document zero-auth posture");
   assert.match(security, /pii/i, "SECURITY.md must document zero PII posture");
   assert.match(security, /CC-BY-4\.0/, "SECURITY.md must document CC-BY-4.0 data license");
-  assert.match(security, /14 MCP tools/, "SECURITY.md must document 14 MCP tools");
+  assert.match(security, /20 MCP tools/, "SECURITY.md must document 20 MCP tools");
   assert.match(security, /2026-12-28\.v7/, "SECURITY.md must document Governance Policy 2026-12-28.v7");
+  assert.equal(security.includes("14 MCP tools"), false, "SECURITY.md must not retain stale 14 MCP tools copy");
   assert.equal(security.includes("13 MCP tools"), false, "SECURITY.md must not retain stale 13 MCP tools copy");
   assert.equal(security.includes("2026-12-23.v6"), false, "SECURITY.md must not retain stale 2026-12-23.v6 copy");
   assert.match(security, /security\/advisories/i, "SECURITY.md must document responsible disclosure channel");
@@ -509,6 +521,12 @@ test("server.json and README.md stay aligned with Strict-Flat MCP 10x and canoni
     "get_asset_repricing_gap",
     "get_wallet_profile",
     "get_briefing_receipts",
+    "get_world_state",
+    "get_macro_calendar",
+    "get_yield_curve",
+    "search",
+    "fetch",
+    "get_fresh_wallet_clusters",
   ];
   for (const tool of requiredTools) {
     assert.ok(readme.includes(`\`${tool}\``), `README.md missing tool ${tool}`);
@@ -549,6 +567,10 @@ test("server.json and README.md stay aligned with Strict-Flat MCP 10x and canoni
     "https://olsig.io/about",
     "https://olsig.io/track-record",
     "https://olsig.io/compare/polymarket-vs-kalshi",
+    "https://olsig.io/anomalies",
+    "https://olsig.io/ko/anomalies",
+    "https://olsig.io/api/public/onchain/clusters",
+    "onchain_order_filled",
     "https://olsig.io/pricing",
     "https://olsig.io/ko/pricing",
     "https://olsig.io/mcp/server-card",
@@ -615,8 +637,10 @@ test("server.json and README.md stay aligned with Strict-Flat MCP 10x and canoni
     "https://olsig.io/.well-known/ai-catalog.json",
   );
   assert.equal(server._meta?.["io.olsig/governance"]?.composite_tool, "analyze_macro_impact");
+  assert.equal(server._meta?.["io.olsig/governance"]?.anomaly_radar_tool, "get_fresh_wallet_clusters");
   assert.equal(server._meta?.["io.olsig/governance"]?.pricing, "https://olsig.io/pricing");
   assert.equal(server._meta?.["io.olsig/governance"]?.track_record, "https://olsig.io/track-record");
+  assert.equal(server._meta?.["io.olsig/governance"]?.anomalies, "https://olsig.io/anomalies");
 
   // Governance v7 forward-safety: no outbound markdown links to venue/social domains
   const forbiddenOutboundLinkRe = /\]\(https?:\/\/(?:www\.)?(?:polymarket|kalshi|x)\.com\b/i;
@@ -864,6 +888,7 @@ test("Phase 4B: SKILL.md exists with EN+KO triggers, provenance constraints, fai
   const skill = fs.readFileSync(skillPath, "utf8");
   for (const needle of [
     "analyze_macro_impact",
+    "get_fresh_wallet_clusters",
     "Polymarket",
     "Kalshi",
     "예측시장",

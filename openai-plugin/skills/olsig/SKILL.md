@@ -14,7 +14,7 @@ All tools are free, anonymous (`auth: none`), deterministic (`$0`-LLM), and stri
 1. **1-hop composite macro impact:** `analyze_macro_impact` — compact (`<=1,200` tokens) synthesis combining ontology concept resolution, verified Polymarket vs Kalshi spreads, empirical repricing gap, and settled Brier calibration (`query`, `lang`, `horizon_days`).
 2. **Live probabilities:** `get_live_signals` — filter by `q`, `topic`, `source`, `lang` (`"en"` or `"ko"`), `min_score`, `limit`, or `signal_ids`.
 3. **Cross-venue spreads:** `get_venue_spreads` — equivalence-verified Polymarket vs Kalshi probability gaps (`min_spread_pp`, `topic`, `limit`, `lang`).
-4. **Directional money flow:** `get_money_flow` — anonymized `$10K+` `BUY` and `SELL` orders (`side`, `topic`, `min_usd`, `limit`, `lang`).
+4. **Directional money flow:** `get_money_flow` — anonymized `$10K+` `BUY` and `SELL` orders including live Polygon on-chain `whale_trades` (`onchain_order_filled` provenance) and fresh-wallet cluster summary (`side`, `topic`, `min_usd`, `limit`, `lang`).
 5. **Anonymized wallet profile:** `get_wallet_profile` — single wallet lookup by 8–32 lowercase hex `opaque_id` (`lang="ko"` enforces KCSC activity-only mode).
 6. **Concept resolution & ontology search:** `resolve_market_concept` — open-ended search across the causal macro ontology (`q`, `hops`, `limit`, `lang`).
 7. **Directed causal spillover:** `explain_causal_path` — trace how a source shock propagates to a target asset (`source`, `target`, `hops`, `limit`, `lang`).
@@ -25,6 +25,12 @@ All tools are free, anonymous (`auth: none`), deterministic (`$0`-LLM), and stri
 12. **Cryptographic claim receipts:** `get_briefing_receipts` — verify SHA-256 PCN numeric claim receipts and integrity warnings for a briefing (`slug`, `lang`).
 13. **Calibration track record:** `get_track_record` — audit no-lookahead Brier scores and probability calibration buckets (`limit`, `compact`, `lang`).
 14. **Governed semantic contracts:** `run_semantic_contract` — execute one of Olsig's 6 deterministic semantic contracts (`contract`, `lang`, plus optional filters).
+15. **Global macro & regime snapshot:** `get_world_state` — 1-call macro snapshot (`<=1,200` tokens) covering rates, FX, CFTC positioning, energy, live prediction markets, and next catalysts (`lang`).
+16. **Upcoming macro calendar:** `get_macro_calendar` — upcoming FOMC, BOK MPC, CPI/PCE, COT, and EIA release dates in KST/UTC (`days`, `region`, `lang`).
+17. **US Treasury yield curve:** `get_yield_curve` — nominal Treasury yields, spreads, TIPS real yields, and breakeven inflation (`include_real`, `lang`).
+18. **Deep Research search:** `search` — unified keyword search across Olsig markets, briefings, assets, topics, calibration, and macro anchors (`query`, `lang`).
+19. **Deep Research fetch:** `fetch` — retrieve a full Olsig record by typed ID returned from `search` (`id`, `lang`).
+20. **Fresh-wallet cluster anomaly radar:** `get_fresh_wallet_clusters` — read-only Polygon CTF on-chain fresh-wallet / burner-cluster anomalies (`onchain_derived_stats`, `$0`-LLM, PIPA pseudonymized `opaque_wallets`, zero raw `0x` addresses, zero `ancillaryData`, DEATH BETS Act prohibited topics excluded; `lang`, `hours` `1..72`, `limit` `1..50`, `topic`, `min_score` `0..100`; REST `/api/public/onchain/clusters`, web `/anomalies`).
 
 ## Recommended Workflow
 

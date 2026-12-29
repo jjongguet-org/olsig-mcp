@@ -41,8 +41,10 @@
       "server_card_well_known": "https://olsig.io/.well-known/mcp/server-card.json",
       "ai_catalog": "https://olsig.io/.well-known/ai-catalog.json",
       "composite_tool": "analyze_macro_impact",
+      "anomaly_radar_tool": "get_fresh_wallet_clusters",
       "pricing": "https://olsig.io/pricing",
       "track_record": "https://olsig.io/track-record",
+      "anomalies": "https://olsig.io/anomalies",
       "llms_txt": "https://olsig.io/llms.txt",
       "license": "https://olsig.io/terms#data-license"
     }

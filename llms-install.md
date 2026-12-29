@@ -1,7 +1,7 @@
 # Install Olsig Public Intelligence MCP (`llms-install.md`)
 
 > **Zero-Auth · Zero-API-Key · Zero Environment Variables Required**
-> Olsig (`https://olsig.io/mcp`) is a free, non-commercial, read-only (`$0`-LLM) Streamable HTTP MCP server exposing **14 tools** (including 1-hop composite `analyze_macro_impact`), **4 resources**, and **4 workflow prompts**. No signup, token, or `.env` configuration is needed.
+> Olsig (`https://olsig.io/mcp`) is a free, non-commercial, read-only (`$0`-LLM) Streamable HTTP MCP server exposing **20 tools** (including 1-hop composite `analyze_macro_impact` and Polygon fresh-wallet cluster radar `get_fresh_wallet_clusters`), **4 resources**, and **4 workflow prompts**. No signup, token, or `.env` configuration is needed.
 
 - **Logo (400×400 PNG):** `assets/logo-400x400.png`
 - **Hosted Endpoint:** `https://olsig.io/mcp` (Streamable HTTP JSON-RPC 2.0)
@@ -58,7 +58,7 @@ npx skills add jjongguet-org/olsig-mcp
 ## 3b. Gemini CLI Extension & Offline `--local` Calculators
 
 ```bash
-# Hosted remote MCP (14 live tools incl. analyze_macro_impact)
+# Hosted remote MCP (20 live tools incl. analyze_macro_impact and get_fresh_wallet_clusters)
 gemini extensions install https://github.com/jjongguet-org/olsig-mcp
 
 # Zero-network offline calculators (ev_calculator, kelly_sizer, brier_score, vig_remover, bayes_updater)
@@ -94,7 +94,7 @@ npx -y olsig-mcp --local
 
 ## 5. Verification Check
 
-Confirm the server answers `initialize` and returns **14 tools** including `analyze_macro_impact`:
+Confirm the server answers `initialize` and returns **20 tools** including `analyze_macro_impact` and `get_fresh_wallet_clusters`:
 
 ```bash
 curl -s -X POST "https://olsig.io/mcp" \

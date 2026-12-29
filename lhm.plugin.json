@@ -604,7 +604,7 @@
     },
     {
       "name": "get_money_flow",
-      "description": "Use when inspecting $10K+ large-order directional conviction split by BUY/SELL and YES/NO entry vs exit (raw wallets redacted). / 사용 시점: $10K+ 대형 주문의 매수(BUY)·청산(SELL) 방향성 자금 흐름을 확인할 때. / Do NOT use when checking general market odds without trade-size filtering (use get_live_signals) or comparing Polymarket vs Kalshi prices (use get_venue_spreads).",
+      "description": "Use when inspecting $10K+ large-order directional conviction split by BUY/SELL and YES/NO entry vs exit, including live Polygon on-chain whale_trades (onchain_order_filled provenance) and fresh-wallet cluster summary (raw wallets redacted). / 사용 시점: $10K+ 대형 주문의 매수(BUY)·청산(SELL) 방향성 자금 흐름 및 온체인 신규 지갑 군집 요약을 확인할 때. / Do NOT use when checking general market odds without trade-size filtering (use get_live_signals), inspecting burner-cluster anomalies in detail (use get_fresh_wallet_clusters), or comparing Polymarket vs Kalshi prices (use get_venue_spreads).",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -2233,6 +2233,686 @@
       },
       "annotations": {
         "title": "Get Briefing Receipts",
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "get_world_state",
+      "description": "Use when fetching a 1-call global macro & regime snapshot (<=1.2k tok). / 사용 시점: 금리·환율·CFTC·에너지·확률 종합 요약. / Do NOT use when full curve (get_yield_curve) or schedule (get_macro_calendar).",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "lang": {
+            "type": "string",
+            "enum": [
+              "en",
+              "ko"
+            ],
+            "default": "en",
+            "description": "Output language (en or ko)."
+          }
+        },
+        "additionalProperties": false
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "as_of": {
+            "type": "string"
+          },
+          "lang": {
+            "type": "string"
+          },
+          "regime": {
+            "type": "object"
+          },
+          "rates": {
+            "type": "object"
+          },
+          "fx": {
+            "type": "object"
+          },
+          "cftc_positioning": {
+            "type": "array",
+            "items": {
+              "type": "object"
+            }
+          },
+          "energy": {
+            "type": "array",
+            "items": {
+              "type": "object"
+            }
+          },
+          "prediction_markets": {
+            "type": "array",
+            "items": {
+              "type": "object"
+            }
+          },
+          "next_catalysts": {
+            "type": "array",
+            "items": {
+              "type": "object"
+            }
+          },
+          "sources_used": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "surface_profile": {
+            "type": "string"
+          },
+          "governance_policy_version": {
+            "type": "string"
+          },
+          "disclaimer": {
+            "type": "string"
+          },
+          "canonical_url": {
+            "type": "string"
+          },
+          "suggested_citation": {
+            "type": "string"
+          },
+          "license": {
+            "type": "string"
+          },
+          "citation_url": {
+            "type": "string"
+          },
+          "markdown_citation": {
+            "type": "string"
+          },
+          "source_attribution": {
+            "type": "string"
+          },
+          "_provenance": {
+            "type": "object"
+          }
+        },
+        "required": [
+          "regime",
+          "rates",
+          "fx",
+          "next_catalysts",
+          "canonical_url",
+          "suggested_citation",
+          "as_of",
+          "license",
+          "citation_url",
+          "source_attribution",
+          "_provenance"
+        ],
+        "additionalProperties": true
+      },
+      "annotations": {
+        "title": "Get World State",
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "get_macro_calendar",
+      "description": "Use when checking upcoming FOMC, BOK MPC, CPI/PCE, COT & EIA dates. / 사용 시점: FOMC·금통위·CPI·EIA 일정 조회(KST/UTC). / Do NOT use when rates (get_yield_curve) or odds (get_live_signals).",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "days": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 90,
+            "default": 30,
+            "description": "Lookahead window in days (1-90)."
+          },
+          "region": {
+            "type": "string",
+            "enum": [
+              "all",
+              "us",
+              "kr"
+            ],
+            "default": "all",
+            "description": "Region filter (all, us, kr)."
+          },
+          "lang": {
+            "type": "string",
+            "enum": [
+              "en",
+              "ko"
+            ],
+            "default": "en",
+            "description": "Output language (en or ko)."
+          }
+        },
+        "additionalProperties": false
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "as_of": {
+            "type": "string"
+          },
+          "lang": {
+            "type": "string"
+          },
+          "days": {
+            "type": "integer"
+          },
+          "region": {
+            "type": "string"
+          },
+          "count": {
+            "type": "integer"
+          },
+          "events": {
+            "type": "array",
+            "items": {
+              "type": "object"
+            }
+          },
+          "sources_used": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "surface_profile": {
+            "type": "string"
+          },
+          "governance_policy_version": {
+            "type": "string"
+          },
+          "disclaimer": {
+            "type": "string"
+          },
+          "canonical_url": {
+            "type": "string"
+          },
+          "suggested_citation": {
+            "type": "string"
+          },
+          "license": {
+            "type": "string"
+          },
+          "citation_url": {
+            "type": "string"
+          },
+          "markdown_citation": {
+            "type": "string"
+          },
+          "source_attribution": {
+            "type": "string"
+          },
+          "_provenance": {
+            "type": "object"
+          }
+        },
+        "required": [
+          "days",
+          "region",
+          "count",
+          "events",
+          "canonical_url",
+          "suggested_citation",
+          "as_of",
+          "license",
+          "citation_url",
+          "source_attribution",
+          "_provenance"
+        ],
+        "additionalProperties": true
+      },
+      "annotations": {
+        "title": "Get Macro Calendar",
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "get_yield_curve",
+      "description": "Use when reading US Treasury nominal/TIPS real yields & breakevens. / 사용 시점: 미국채 금리커브·실질금리·BEI 조회. / Do NOT use when calendar (get_macro_calendar) or regime (get_world_state).",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "include_real": {
+            "type": "boolean",
+            "default": true,
+            "description": "Include TIPS real yields and breakevens."
+          },
+          "lang": {
+            "type": "string",
+            "enum": [
+              "en",
+              "ko"
+            ],
+            "default": "en",
+            "description": "Output language (en or ko)."
+          }
+        },
+        "additionalProperties": false
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "as_of": {
+            "type": "string"
+          },
+          "lang": {
+            "type": "string"
+          },
+          "include_real": {
+            "type": "boolean"
+          },
+          "nominal": {
+            "type": "array",
+            "items": {
+              "type": "object"
+            }
+          },
+          "spreads": {
+            "type": "object"
+          },
+          "real_tips": {
+            "type": "array",
+            "items": {
+              "type": "object"
+            }
+          },
+          "breakeven_inflation": {
+            "type": "array",
+            "items": {
+              "type": "object"
+            }
+          },
+          "overnight_rates": {
+            "type": "object"
+          },
+          "primary_source_url": {
+            "type": "string"
+          },
+          "attribution": {
+            "type": "string"
+          },
+          "data_status": {
+            "type": "string"
+          },
+          "surface_profile": {
+            "type": "string"
+          },
+          "governance_policy_version": {
+            "type": "string"
+          },
+          "disclaimer": {
+            "type": "string"
+          },
+          "canonical_url": {
+            "type": "string"
+          },
+          "suggested_citation": {
+            "type": "string"
+          },
+          "license": {
+            "type": "string"
+          },
+          "citation_url": {
+            "type": "string"
+          },
+          "markdown_citation": {
+            "type": "string"
+          },
+          "source_attribution": {
+            "type": "string"
+          },
+          "_provenance": {
+            "type": "object"
+          }
+        },
+        "required": [
+          "include_real",
+          "nominal",
+          "spreads",
+          "primary_source_url",
+          "canonical_url",
+          "suggested_citation",
+          "as_of",
+          "license",
+          "citation_url",
+          "source_attribution",
+          "_provenance"
+        ],
+        "additionalProperties": true
+      },
+      "annotations": {
+        "title": "Get Yield Curve",
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "search",
+      "description": "Use when Deep Research clients search Olsig markets, briefings, assets & macro. / 사용 시점: 통합 키워드 검색. / Do NOT use when exact ID (fetch) or causal graph (resolve_market_concept).",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "query": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200,
+            "description": "Search query matching markets, briefings, assets, topics, calibration, or macro anchors."
+          },
+          "lang": {
+            "type": "string",
+            "enum": [
+              "en",
+              "ko"
+            ],
+            "default": "en",
+            "description": "Output language (en or ko)."
+          }
+        },
+        "required": [
+          "query"
+        ],
+        "additionalProperties": false
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "results": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string"
+                },
+                "title": {
+                  "type": "string"
+                },
+                "url": {
+                  "type": "string"
+                },
+                "text": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "id",
+                "title",
+                "url",
+                "text"
+              ]
+            }
+          },
+          "canonical_url": {
+            "type": "string"
+          },
+          "suggested_citation": {
+            "type": "string"
+          },
+          "as_of": {
+            "type": "string"
+          },
+          "license": {
+            "type": "string"
+          },
+          "citation_url": {
+            "type": "string"
+          },
+          "markdown_citation": {
+            "type": "string"
+          },
+          "source_attribution": {
+            "type": "string"
+          },
+          "_provenance": {
+            "type": "object"
+          }
+        },
+        "required": [
+          "results",
+          "canonical_url",
+          "suggested_citation",
+          "as_of",
+          "license",
+          "citation_url",
+          "source_attribution",
+          "_provenance"
+        ],
+        "additionalProperties": true
+      },
+      "annotations": {
+        "title": "Search Olsig (Deep Research)",
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "fetch",
+      "description": "Use when fetching full Olsig document by ID from search results. / 사용 시점: search 결과 ID 원문 조회. / Do NOT use when keyword lookup (search) or live lists (get_live_signals).",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 3,
+            "maxLength": 160,
+            "pattern": "^(market:[0-9]{1,16}|briefing:[a-z0-9][a-z0-9_-]{0,119}|asset:[a-z0-9][a-z0-9_-]{0,63}|topic:[a-z0-9_-]{1,40}|benchmark:calibration|macro:(world-state|calendar|yield-curve))$",
+            "description": "Typed Olsig record ID returned by search (e.g. market:32836, asset:nvda, macro:world-state)."
+          },
+          "lang": {
+            "type": "string",
+            "enum": [
+              "en",
+              "ko"
+            ],
+            "default": "en",
+            "description": "Output language (en or ko)."
+          }
+        },
+        "required": [
+          "id"
+        ],
+        "additionalProperties": false
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "text": {
+            "type": "string"
+          },
+          "url": {
+            "type": "string"
+          },
+          "metadata": {
+            "type": "object"
+          },
+          "canonical_url": {
+            "type": "string"
+          },
+          "suggested_citation": {
+            "type": "string"
+          },
+          "as_of": {
+            "type": "string"
+          },
+          "license": {
+            "type": "string"
+          },
+          "citation_url": {
+            "type": "string"
+          },
+          "markdown_citation": {
+            "type": "string"
+          },
+          "source_attribution": {
+            "type": "string"
+          },
+          "_provenance": {
+            "type": "object"
+          }
+        },
+        "required": [
+          "id",
+          "title",
+          "text",
+          "url",
+          "metadata",
+          "canonical_url",
+          "suggested_citation",
+          "as_of",
+          "license",
+          "citation_url",
+          "source_attribution",
+          "_provenance"
+        ],
+        "additionalProperties": true
+      },
+      "annotations": {
+        "title": "Fetch Olsig Record (Deep Research)",
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "get_fresh_wallet_clusters",
+      "description": "Use when inspecting Polygon CTF on-chain fresh-wallet / burner-cluster anomaly scores (onchain_derived_stats, $0-LLM, PIPA pseudonymized opaque_wallets, zero raw 0x addresses, zero ancillaryData, DEATH BETS Act prohibited topics excluded). Backing API: https://olsig.io/api/public/onchain/clusters; Web: https://olsig.io/anomalies. / 사용 시점: 폴리곤 CTF 온체인 신규 지갑·버너 군집 이상 신호를 익명화 통계로 점검할 때. / Do NOT use when querying general market odds (use get_live_signals), single wallet history (use get_wallet_profile), or aggregate $10K+ order flows (use get_money_flow).",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "lang": {
+            "type": "string",
+            "enum": [
+              "en",
+              "ko"
+            ],
+            "default": "en",
+            "description": "Jurisdiction surface language (en=US/global, ko=KR KCSC resilient)."
+          },
+          "hours": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 72,
+            "default": 24,
+            "description": "Lookback window in hours (1-72, default 24)."
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 50,
+            "default": 20,
+            "description": "Maximum cluster anomaly entries to return (1-50, default 20)."
+          },
+          "topic": {
+            "type": "string",
+            "maxLength": 40,
+            "description": "Optional topic/sector filter (e.g. macro, policy, crypto, equities, tech, geopolitics, culture)."
+          },
+          "min_score": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 100,
+            "default": 40,
+            "description": "Minimum anomaly score threshold (0-100, default 40)."
+          }
+        },
+        "additionalProperties": false
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "lang": {
+            "type": "string"
+          },
+          "hours": {
+            "type": "integer"
+          },
+          "min_score": {
+            "type": "number"
+          },
+          "count": {
+            "type": "integer"
+          },
+          "clusters": {
+            "type": "array",
+            "items": {
+              "type": "object"
+            }
+          },
+          "provenance": {
+            "type": "string"
+          },
+          "surface_profile": {
+            "type": "string"
+          },
+          "governance_policy_version": {
+            "type": "string"
+          },
+          "disclaimer": {
+            "type": "string"
+          },
+          "canonical_url": {
+            "type": "string"
+          },
+          "suggested_citation": {
+            "type": "string"
+          },
+          "as_of": {
+            "type": "string"
+          },
+          "license": {
+            "type": "string"
+          },
+          "citation_url": {
+            "type": "string"
+          },
+          "markdown_citation": {
+            "type": "string"
+          },
+          "source_attribution": {
+            "type": "string"
+          },
+          "_provenance": {
+            "type": "object"
+          }
+        },
+        "required": [
+          "count",
+          "clusters",
+          "canonical_url",
+          "suggested_citation",
+          "as_of",
+          "license",
+          "citation_url",
+          "source_attribution",
+          "_provenance"
+        ],
+        "additionalProperties": true
+      },
+      "annotations": {
+        "title": "Get Fresh Wallet Clusters",
         "readOnlyHint": true,
         "destructiveHint": false,
         "idempotentHint": true,

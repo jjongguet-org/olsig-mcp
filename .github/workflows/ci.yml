@@ -142,6 +142,8 @@ jobs:
           init_res, tools_res = (json.loads(l) for l in lines)
           assert init_res["id"] == 1 and init_res["result"]["serverInfo"]["name"] == "olsig-public-mcp"
           tools = tools_res["result"]["tools"]
-          assert tools_res["id"] == 2 and len(tools) == 14, f"Expected 14 tools, got {len(tools)}"
+          tool_names = [t["name"] for t in tools]
+          assert tools_res["id"] == 2 and len(tools) == 20, f"Expected 20 tools, got {len(tools)}"
+          assert "get_fresh_wallet_clusters" in tool_names, "Missing get_fresh_wallet_clusters"
           print(f"Docker stdio handshake OK ({len(tools)} tools)")
           '
