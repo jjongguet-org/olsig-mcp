@@ -248,6 +248,11 @@ test("lhm.plugin.json and all distribution files satisfy Governance v7 and zero-
   assert.equal(fwc.inputSchema?.properties?.min_score?.minimum, 0);
   assert.equal(fwc.inputSchema?.properties?.min_score?.maximum, 100);
   assert.equal(fwc.inputSchema?.properties?.min_score?.default, 40);
+  assert.ok(fwc.outputSchema?.required?.includes("summary"), "outputSchema must require summary");
+  assert.ok(fwc.outputSchema?.required?.includes("clusters"), "outputSchema must require clusters");
+  assert.equal(fwc.outputSchema?.properties?.window_hours?.type, "integer");
+  assert.equal(fwc.outputSchema?.properties?.redistribution_tier?.type, "string");
+  assert.equal(fwc.outputSchema?.properties?.summary?.type, "object");
 
   const filesToScan = [
     ".mcp.json",
