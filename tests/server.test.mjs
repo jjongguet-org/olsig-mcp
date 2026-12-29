@@ -429,12 +429,12 @@ test("server.json and README.md stay aligned with Strict-Flat MCP 10x and canoni
     `server.json description must be 1..100 chars, got ${server.description?.length}`,
   );
   for (const kw of [
-    "Polymarket",
-    "Kalshi",
-    "live prediction market probabilities and macro impact analysis",
-    "spreads",
-    "macro",
+    "Zero-ToS",
+    "ForecastEx",
+    "CFTC COT",
+    "Polygon CTF",
     "Brier",
+    "$0-LLM",
   ]) {
     assert.ok(
       server.description.toLowerCase().includes(kw.toLowerCase()),
