@@ -2,7 +2,7 @@
   "$schema": "https://anthropic.com/claude-code/marketplace.schema.json",
   "name": "olsig-mcp",
   "version": "1.4.0",
-  "description": "Free, zero-auth Olsig Public Intelligence MCP plugin (https://olsig.io/mcp) and agent skill for live Polymarket and Kalshi probabilities, venue spreads, $10K+ directional flows, KR/US/SG macro spillovers, and Brier calibration.",
+  "description": "Free, zero-auth Olsig Public Intelligence MCP plugin (https://olsig.io/mcp) and agent skill for Zero-ToS macro catalysts (SEC EDGAR, 2027 FOMC/CPI/NFP/PCE/BOK/EIA), ForecastEx EOD, CFTC COT, Polygon CTF flows, non-commercial aggregate hyperliquid_perps & deribit_dvol, KR/US/SG macro spillovers, and Brier calibration.",
   "owner": {
     "name": "jjongguet-org",
     "url": "https://github.com/jjongguet-org"

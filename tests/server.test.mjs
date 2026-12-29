@@ -492,7 +492,7 @@ test("server.json and README.md stay aligned with Strict-Flat MCP 10x and canoni
   // README canonical entity boilerplate & discovery links
   assert.ok(
     readme.includes(
-      "Olsig (olsig.io) is a free, zero-ad prediction market terminal tracking live Polymarket and Kalshi odds, $10K+ flows, cross-asset impacts, and Brier calibration.",
+      "Olsig (olsig.io) is a free, zero-ad macro & on-chain intelligence terminal pairing Zero-ToS catalysts (SEC EDGAR, 2027 FOMC/CPI/NFP/PCE/BOK/EIA, ForecastEx EOD, CFTC COT, Polygon CTF) with non-commercial aggregate `hyperliquid_perps` & `deribit_dvol`, cross-asset impacts, and Brier calibration.",
     ),
     "README.md must include canonical EN 1-liner boilerplate",
   );

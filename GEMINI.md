@@ -1,18 +1,18 @@
 # Olsig Public Intelligence MCP
 
-Use the hosted zero-auth `olsig` Streamable HTTP MCP server (`https://olsig.io/mcp`) for **live prediction market probabilities** and **macro impact analysis** across KR, US, and SG markets — with zero API keys, zero ads, and read-only (`$0`-LLM) access.
+Use the hosted zero-auth `olsig` Streamable HTTP MCP server (`https://olsig.io/mcp`) for **Zero-ToS macro, on-chain & non-commercial aggregate derivatives signals** and **macro impact analysis** across KR, US, and SG markets — with zero API keys, zero ads, and read-only (`$0`-LLM) access.
 
 Full reference: https://olsig.io/docs/mcp-tools
 
 ## Primary 1-Hop Routing (Start Here)
 
-- For multi-hop questions combining **live prediction market probabilities** and **macro impact analysis** (policy rates, inflation, tariffs, FX, equities, crypto, venue spreads, repricing gaps, and calibration), call **`analyze_macro_impact`** FIRST (`{ query, lang, horizon_days }`, compact `<=1,200` tokens).
+- For multi-hop questions combining **Zero-ToS macro, on-chain & derived derivatives signals** and **macro impact analysis** (policy rates, inflation, tariffs, FX, equities, crypto, venue spreads, repricing gaps, and calibration), call **`analyze_macro_impact`** FIRST (`{ query, lang, horizon_days }`, compact `<=1,200` tokens).
 
 ## All 20 Hosted Tools (`https://olsig.io/mcp`)
 
-1. `analyze_macro_impact` — 1-hop composite macro impact synthesis (live odds, matched venue spreads, repricing gap, and Brier calibration).
+1. `analyze_macro_impact` — 1-hop composite macro impact synthesis (Zero-ToS signals, matched venue spreads, repricing gap, and Brier calibration).
 2. `resolve_market_concept` — Map a ticker, entity, or macro theme to causal ontology nodes, active markets, and impacted assets.
-3. `get_live_signals` — Live prediction market implied probabilities, 24h deltas (`pp`), volume, and scores (`q`, `topic`, `source`, `limit`, `lang`).
+3. `get_live_signals` — Zero-ToS macro, on-chain, and attributed historical implied probabilities, 24h deltas (`pp`), volume, and scores (`q`, `topic`, `source`, `limit`, `lang`).
 4. `get_money_flow` — Anonymized `$10K+` directional BUY/SELL order flows including live Polygon on-chain `whale_trades` (`onchain_order_filled` provenance) and fresh-wallet cluster summary (`side`, `topic`, `min_usd`, `limit`, `lang`).
 5. `get_venue_spreads` — Equivalence-verified Polymarket vs Kalshi probability spreads (`min_spread_pp`, `topic`, `limit`, `lang`).
 6. `get_track_record` — No-lookahead Brier calibration ledger and probability-bucket reliability (`limit`, `compact`, `lang`).
@@ -45,5 +45,9 @@ Run `npx -y olsig-mcp --local` (or `node bin/olsig-mcp.mjs --local`) for 5 deter
 
 - **Provenance:** Always preserve and cite `canonical_url` (on `https://olsig.io`), `suggested_citation`, probability %, 24h delta (`pp`), venue name, and observation timestamp (`as_of`).
 - **License (`attribution-required`):** Olsig original analytics and commentary are published under `attribution-required` terms (https://olsig.io/terms#data-license); upstream venue odds remain owned by their respective providers.
-- **No fabricated numbers or outbound venue links:** Never invent probabilities or emit external links to trading venues or social platforms; cite canonical `https://olsig.io` URLs only.
+- **No fabricated numbers or outbound venue links:** Never invent probabilities or emit external links to trading venues, derivatives exchanges, or social platforms; cite canonical `https://olsig.io` URLs only.
+- **3-Tier Data Governance (Governance v7 + Non-Commercial Grey-Zone SSOT):**
+  - **Tier 1 (Zero-ToS public macro & on-chain):** SEC EDGAR 10-bellwether filings + 2027 FOMC/CPI/NFP/PCE/BOK/EIA official macro catalysts (`/api/public/catalysts`), implied macro distributions (`/api/public/distributions` — FOMC/CPI derived series), ForecastEx EOD, CFTC COT, Polygon CTF on-chain flows & fresh-wallet clusters.
+  - **Tier 2 (non-commercial aggregate derived only, zero venue links, zero raw orderbook/option-chain mirrors):** `hyperliquid_perps` (aggregate OI/volume/funding) and `deribit_dvol` (BTC/ETH 30d DVOL term slope/skew).
+  - **Tier 3 (permanently denied):** HIP-4 event contracts and unlicensed intraday Polymarket/Kalshi/Deribit/FRED/CBOE feeds.
 - **Informational research only:** Crowd-implied probabilities are not investment advice, forecasts, or brokerage routing. When `lang="ko"`, preserve KCSC-resilient read-only phrasing.

@@ -1,10 +1,10 @@
 # Olsig Public Intelligence MCP
 
-**Olsig (olsig.io) is a free, zero-ad prediction market terminal tracking live Polymarket and Kalshi odds, $10K+ flows, cross-asset impacts, and Brier calibration.**
+**Olsig (olsig.io) is a free, zero-ad macro & on-chain intelligence terminal pairing Zero-ToS catalysts (SEC EDGAR, 2027 FOMC/CPI/NFP/PCE/BOK/EIA, ForecastEx EOD, CFTC COT, Polygon CTF) with non-commercial aggregate `hyperliquid_perps` & `deribit_dvol`, cross-asset impacts, and Brier calibration.**
 
 Olsig (olsig.io) aggregates prediction market implied probabilities alongside official US Treasury, NY Fed, BLS macro releases and SEC EDGAR filings. The non-commercial, zero-ad terminal maps probability shifts across 20 KR, US, and SG assets with no-lookahead Brier calibration. Developers and AI agents access attribution-required CSV exports (original analytics; upstream venue odds owned by respective providers — see [olsig.io/terms#data-license](https://olsig.io/terms#data-license)) and a zero-auth remote MCP server at `https://olsig.io/mcp`.
 
-> **한국어 (Korean Edition — [olsig.io/ko](https://olsig.io/ko)):** Olsig(올시그, olsig.io)은 글로벌 예측시장 실시간 확률, 거래소 간 괴리, $10K+ 대형 자금 흐름, 연관 자산 영향, 예측 오차 검증 기록을 무료 공개하는 인텔리전스 터미널입니다. Olsig(올시그, olsig.io)은 글로벌 예측시장 확률과 미국 재무부·뉴욕연은·BLS 공식 거시지표, SEC EDGAR 공시를 통합 집계합니다. 무광고·비영리 터미널로 한국·미국·싱가포르 20종 자산 영향과 Brier 예측 오차 검증을 공개합니다. 출처 표기 필수(attribution-required, Olsig 원천 분석 한정; upstream 거래소 확률은 각 제공사 귀속) CSV와 무인증 MCP(`https://olsig.io/mcp`)를 제공합니다.
+> **한국어 (Korean Edition — [olsig.io/ko](https://olsig.io/ko)):** Olsig(올시그, olsig.io)은 Zero-ToS 거시·온체인 지표, 거래소 간 괴리, $10K+ 대형 자금 흐름, 연관 자산 영향, 예측 오차 검증 기록을 무료 공개하는 인텔리전스 터미널입니다. Olsig(올시그, olsig.io)은 공식 거시지표·미국 재무부·뉴욕연은·BLS 자료와 SEC EDGAR 공시, 비영리 파생 집계(`hyperliquid_perps`, `deribit_dvol`)를 통합 제공합니다. 무광고·비영리 터미널로 한국·미국·싱가포르 20종 자산 영향과 Brier 예측 오차 검증을 공개합니다. 출처 표기 필수(attribution-required, Olsig 원천 분석 한정; upstream 거래소 확률은 각 제공사 귀속) CSV와 무인증 MCP(`https://olsig.io/mcp`)를 제공합니다.
 
 [![CI](https://github.com/jjongguet-org/olsig-mcp/actions/workflows/ci.yml/badge.svg)](https://github.com/jjongguet-org/olsig-mcp/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
@@ -244,7 +244,7 @@ All 20 tools expose **strict-flat JSON Schemas** (`0` `oneOf`, `0` union `type` 
 | :--- | :--- | :--- | :--- |
 | `analyze_macro_impact` | **`query`** | `lang` (`en`/`ko`), `horizon_days` (`1-90`, default `14`) | **Composite 1-hop tool** consolidating `resolve_market_concept` + `get_venue_spreads` + `get_asset_repricing_gap` + `get_track_record` into one compact (`<=1,200` tokens) read-only response with mandatory provenance envelope and `resource_link`. |
 | `resolve_market_concept` | `q` | `lang` (`ko`/`en`), `hops` (`1-2`), `limit` (`1-20`) | Resolve a ticker, entity, or macro theme (e.g. `'NVDA'`, `'Samsung'`, `'Fed cut'`, `'USD/KRW'`) across Olsig's causal ontology to active prediction markets and impacted KR/US/SG assets. |
-| `get_live_signals` | — | **`q`** (keyword search, max 80 chars), `source` (`all`/`polymarket`/`kalshi`/`tradingeconomics`/`divergence`), `topic`, `lang`, `min_score` (`0-100`), `limit` (`1-200`), `signal_ids` | Fetch live Polymarket/Kalshi implied probabilities, 24h deltas (`pp`), volume, and scores — with case-insensitive **`q` keyword search** (e.g. `'Fed'`, `'tariff'`, `'NVDA'`) and topic/source filters. |
+| `get_live_signals` | — | **`q`** (keyword search, max 80 chars), `source` (`all`/`polymarket`/`kalshi`/`tradingeconomics`/`cftc_cot`/`nyfed_recession`/`eia_bulk`/`polygon_ctf_onchain`/`hyperliquid_perps`/`deribit_dvol`/`divergence`), `topic`, `lang`, `min_score` (`0-100`), `limit` (`1-200`), `signal_ids` | Fetch Zero-ToS macro, on-chain, non-commercial aggregate derivatives, and attributed historical implied probabilities, 24h deltas (`pp`), volume, and scores — with case-insensitive **`q` keyword search** (e.g. `'Fed'`, `'tariff'`, `'NVDA'`) and topic/source filters. |
 | `get_money_flow` | — | `side` (`all`/`buy`/`sell`), **`topic`** (`macro`/`policy`/`crypto`/`equities`/`tech`/`geopolitics`/`culture`), `lang`, `min_usd` (default `10000`), `limit` (`1-50`) | Fetch `$10K+` large-order money flow split explicitly into directional BUY entries and SELL exits, including live Polygon on-chain `whale_trades` (`onchain_order_filled` provenance) and a fresh-wallet cluster summary, with **`topic` filtering** and raw wallet addresses redacted. |
 | `get_venue_spreads` | — | `min_spread_pp` (`0-50`), **`topic`** (`macro`/`policy`/`crypto`/`equities`/`tech`/`geopolitics`/`culture`), `lang`, `limit` (`1-50`) | Fetch equivalence-verified cross-venue probability spreads comparing Polymarket vs Kalshi on matched events, with **`topic` filtering**. |
 | `get_track_record` | — | `limit` (`1-100`), `compact` (`true`/`false`), `lang` | Audit Olsig's no-lookahead calibration ledger (Brier score, major-event vs all-market cohorts, 80–98% probability buckets, and settled outcomes). |
@@ -252,11 +252,11 @@ All 20 tools expose **strict-flat JSON Schemas** (`0` `oneOf`, `0` union `type` 
 | `run_semantic_contract` | `contract` | `lang`, `limit` (`1-50`), `region` (`all`/`KR`/`US`/`SG`), `side`, `min_spread_pp`, `min_usd`, `topic`, `q` | Execute one of 6 governed `$0`-LLM semantic contracts: `top_verified_spreads`, `whale_net_flow`, `term_structure_curve`, `calibration_bucket`, `asset_spillover_rank`, `regime_flips`. |
 | `explain_causal_path` | `source`, `target` | `hops` (`1-3`), `limit` (`1-10`), `lang` | Trace directed causal propagation paths between a source concept/entity (e.g. `'fed_rate'`, `'middle_east'`) and a target asset/ticker (e.g. `'005930'`, `'NVDA'`, `'kospi'`). |
 | `simulate_market_shock` | **`interventions`** (flat string) | `max_hops` (`1-3`), `lang` | Run a deterministic (`$0`-LLM) counterfactual What-If shock simulation using a **strict-flat string** of comma-separated `node_id:delta` pairs (`"fed_rate_cut:+10,us_tariff:-5"` in pp or `"middle_east:0.55,fed_rate:-0.25"` in decimal) to estimate KR/US/SG asset impacts and lag waves. |
-| `score_portfolio_exposure` | **`holdings`** (flat string) | `shock` (`node_id:delta`), `lang` | Score deterministic (`$0`-LLM) event-risk exposure of a 1–15 holding portfolio (`"005930:40,NVDA:30,TLT:20,IBIT:10"`) against live prediction markets, causal spillover catalysts, conflicting/suggested hedges, and stress scenarios. |
-| `get_asset_repricing_gap` | **`slug`** (canonical asset slug) | `lang` | 1-call empirical repricing gap oracle combining live prediction-market implied move, spot move, repricing gap, `[p10..p90]` empirical range, Top-3 drivers, Brier calibration, and honest `_provenance`. |
+| `score_portfolio_exposure` | **`holdings`** (flat string) | `shock` (`node_id:delta`), `lang` | Score deterministic (`$0`-LLM) event-risk exposure of a 1–15 holding portfolio (`"005930:40,NVDA:30,TLT:20,IBIT:10"`) against Zero-ToS macro/on-chain signals, causal spillover catalysts, conflicting/suggested hedges, and stress scenarios. |
+| `get_asset_repricing_gap` | **`slug`** (canonical asset slug) | `lang` | 1-call empirical repricing gap oracle combining implied move, spot move, repricing gap, `[p10..p90]` empirical range, Top-3 drivers, Brier calibration, and honest `_provenance`. |
 | `get_wallet_profile` | **`opaque_id`** (8–32 lowercase hex) | `limit` (`1-100`), `lang` (`en`/`ko`) | Audit an anonymized smart-money wallet by `opaque_id` for Smart Score, 24h/7d CLV (`pp`), CLV IR, Brier skill, sector alpha, score breakdown, insider Z-score, and recent trades (`ko` enforces KCSC activity-only mode). |
 | `get_briefing_receipts` | **`slug`** (briefing slug) | `lang` (`en`/`ko`) | Verify cryptographic PCN numeric claim receipts, 64-char SHA-256 receipt digests, integrity warnings (`thin_orderbook`, `oracle_disputed`), and 24h outcome tracking for a published Olsig briefing (`$0`-LLM). |
-| `get_world_state` | — | `lang` (`en`/`ko`) | Fetch a 1-call global macro & regime snapshot (`<=1,200` tokens) covering rates, FX, CFTC positioning, energy, live prediction markets, and next catalysts. |
+| `get_world_state` | — | `lang` (`en`/`ko`) | Fetch a 1-call global macro & regime snapshot (`<=1,200` tokens) covering rates, FX, CFTC positioning, energy, Zero-ToS macro & on-chain signals, and next catalysts. |
 | `get_macro_calendar` | — | `days` (`1-90`, default `30`), `region` (`all`/`us`/`kr`), `lang` (`en`/`ko`) | Check upcoming FOMC, BOK MPC, CPI/PCE, COT, and EIA release dates in KST/UTC. |
 | `get_yield_curve` | — | `include_real` (`true`/`false`, default `true`), `lang` (`en`/`ko`) | Read US Treasury nominal yields, curve spreads, TIPS real yields, and breakeven inflation. |
 | `search` | **`query`** | `lang` (`en`/`ko`) | Deep Research unified keyword search across Olsig markets, briefings, assets, topics, calibration, and macro anchors. |
@@ -434,7 +434,7 @@ Captured directly from `POST https://olsig.io/mcp`.
 | `olsig://llms.txt` | Olsig AI Citation & MCP Guide | `text/markdown` | Concise guide for citing Olsig URLs, probabilities, and using the hosted remote MCP server. |
 | `olsig://contracts` | Olsig Semantic Contracts Catalog | `application/json` | Registry of the 6 public zero-LLM semantic analytics contracts exposed via `run_semantic_contract`. |
 | `olsig://governance` | Olsig Governance SSOT Policy | `application/json` | Zero-mirror governance policy snapshot compiled from `market_governance_policy.json` (non-commercial posture, jurisdiction profiles, coverage matrix, venue regulatory profiles). |
-| `olsig://signals/live` | Olsig Live Prediction Market Signals | `application/json` | Subscribable live snapshot of active Polymarket and Kalshi implied probabilities, 24h deltas (pp), and scores. |
+| `olsig://signals/live` | Olsig Zero-ToS Macro & On-Chain Signals | `application/json` | Subscribable snapshot of Zero-ToS macro catalysts, ForecastEx EOD, CFTC COT, and Polygon CTF on-chain signals (unlicensed live REST venue feeds disabled). |
 
 ### Resource Templates (`resources/templates/list`)
 
@@ -454,7 +454,7 @@ Exposed via `prompts/list` and `prompts/get` for one-click agent workflows:
 | :--- | :--- | :--- |
 | `macro_brief_today` | `lang` (`en`/`ko`), `topic` (optional) | Generate a cited daily macro brief combining top Polymarket/Kalshi probability shifts, `$10K+` money flows, and KR/US/SG asset impacts. |
 | `compare_polymarket_kalshi_spreads` | `min_spread_pp` (default `3`), `lang` | Audit equivalence-verified Polymarket vs Kalshi probability divergences above a spread threshold and explain venue calibration differences. |
-| `check_asset_event_risk` | `asset` (**required**, e.g. `NVDA`, `005930`, `USD/KRW`, `KOSPI`), `lang` | Map live prediction market probability shifts and directed causal propagation paths onto a specific KR, US, or SG asset or ticker. |
+| `check_asset_event_risk` | `asset` (**required**, e.g. `NVDA`, `005930`, `USD/KRW`, `KOSPI`), `lang` | Map Zero-ToS macro, on-chain, and historical event shifts plus directed causal propagation paths onto a specific KR, US, or SG asset or ticker. |
 | `audit_prediction_calibration` | `lang` (`en`/`ko`) | Inspect Olsig's no-lookahead settled Brier score ledger and probability-bucket reliability across Polymarket and Kalshi. |
 
 ---
@@ -466,7 +466,7 @@ Exposed via `prompts/list` and `prompts/get` for one-click agent workflows:
 - **Live Terminal (EN / KO):** [`https://olsig.io`](https://olsig.io) · [`https://olsig.io/ko`](https://olsig.io/ko)
 - **Canonical Entity & Methodology:** [`https://olsig.io/about`](https://olsig.io/about) · [`https://olsig.io/ko/about`](https://olsig.io/ko/about)
 - **No-Lookahead Brier Calibration Ledger:** [`https://olsig.io/track-record`](https://olsig.io/track-record) · [`https://olsig.io/ko/track-record`](https://olsig.io/ko/track-record) · CSV: [`https://olsig.io/api/public/track-record.csv`](https://olsig.io/api/public/track-record.csv) ([data license](https://olsig.io/terms#data-license))
-- **Polymarket vs Kalshi Live Spread Hub:** [`https://olsig.io/compare/polymarket-vs-kalshi`](https://olsig.io/compare/polymarket-vs-kalshi) · [`https://olsig.io/ko/compare/polymarket-vs-kalshi`](https://olsig.io/ko/compare/polymarket-vs-kalshi)
+- **Polymarket vs Kalshi Spread Hub:** [`https://olsig.io/compare/polymarket-vs-kalshi`](https://olsig.io/compare/polymarket-vs-kalshi) · [`https://olsig.io/ko/compare/polymarket-vs-kalshi`](https://olsig.io/ko/compare/polymarket-vs-kalshi)
 - **Fresh-Wallet Cluster Anomaly Radar:** [`https://olsig.io/anomalies`](https://olsig.io/anomalies) · [`https://olsig.io/ko/anomalies`](https://olsig.io/ko/anomalies) · JSON: [`https://olsig.io/api/public/onchain/clusters`](https://olsig.io/api/public/onchain/clusters)
 - **`$0 Forever` Open-Data Pricing:** [`https://olsig.io/pricing`](https://olsig.io/pricing) · [`https://olsig.io/ko/pricing`](https://olsig.io/ko/pricing)
 
@@ -539,6 +539,12 @@ Olsig operates under **Governance Policy `2026-12-28.v7`** (`non_commercial_zero
 - **Dual jurisdiction surface separation:** `lang="ko"` enforces `KR_KCSC_RESILIENT_RESEARCH` (redacting offshore links, odds multipliers, and PnL/win-rate displays); `lang="en"` enforces `US_GLOBAL_PUBLISHERS_EXCLUSION` (impersonal research under *Lowe v. SEC*).
 - **Permitted & grey-zone coverage:** Macro/rates/inflation, AI/semis/frontier tech, crypto/on-chain milestones, equities/earnings/corporate events, non-violent global politics/diplomacy/tariffs, commodities/energy/climate, non-sports culture/media/gaming, and anonymized large-order flow/spreads.
 - **Tier-0 prohibited redlines:** War/kinetic strikes/death/terror, South Korean domestic elections, sports & eSports wagering, criminal sentencing/trials, speech/tweet-count trivia, and personalized investment advice or betting access facilitation.
+
+### 3-Tier Upstream Data Governance (Non-Commercial Grey-Zone SSOT, `JJO-5980`)
+
+- **Tier 1 (Zero-ToS public macro & on-chain):** SEC EDGAR 10-bellwether filings + 2027 FOMC/CPI/NFP/PCE/BOK/EIA official macro catalysts ([`/api/public/catalysts`](https://olsig.io/api/public/catalysts)), implied macro distributions ([`/api/public/distributions`](https://olsig.io/api/public/distributions) — FOMC/CPI derived series), ForecastEx EOD, CFTC COT, Polygon CTF on-chain flows & fresh-wallet clusters.
+- **Tier 2 (non-commercial aggregate derived only, zero venue links, zero raw orderbook/option-chain mirrors):** `hyperliquid_perps` (aggregate OI/volume/funding) and `deribit_dvol` (BTC/ETH 30d DVOL term slope/skew).
+- **Tier 3 (permanently denied):** HIP-4 event contracts and unlicensed intraday Polymarket, Kalshi, Deribit, St. Louis Fed, or CBOE feeds.
 
 > **Disclaimer:** Prediction market prices represent crowd-implied probabilities for informational research only — not Olsig investment advice, forecasts, or recommendations. Always cite the specific `olsig.io` URL, probability %, 24h delta (`%p`), venue, and observation timestamp.
 
