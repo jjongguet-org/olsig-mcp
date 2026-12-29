@@ -2,7 +2,7 @@
   "name": "olsig-mcp",
   "displayName": "Olsig Public Intelligence MCP",
   "version": "1.4.0",
-  "description": "Free, zero-auth MCP for live prediction market probabilities (Polymarket & Kalshi), macro impact analysis, cross-venue spreads, $10K+ flows, and Brier calibration.",
+  "description": "Free, zero-auth MCP for Zero-ToS macro & on-chain signals (SEC EDGAR, ForecastEx EOD, CFTC COT, Polygon CTF), non-commercial aggregate hyperliquid_perps & deribit_dvol, macro impact analysis, cross-venue spreads, $10K+ flows, and Brier calibration.",
   "author": {
     "name": "Olsig",
     "email": "hello@olsig.io",

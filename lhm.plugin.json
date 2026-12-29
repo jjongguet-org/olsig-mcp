@@ -2,7 +2,7 @@
   "author": "jjongguet-org",
   "authorUrl": "https://github.com/jjongguet-org",
   "cloudEndpoint": "https://olsig.io/mcp",
-  "description": "Zero-auth MCP stdio-to-Streamable-HTTP bridge for the hosted Olsig Public Intelligence MCP server (https://olsig.io/mcp).",
+  "description": "Zero-auth MCP stdio-to-Streamable-HTTP bridge for the hosted Olsig Public Intelligence MCP server (https://olsig.io/mcp). 3-tier Governance v7 + Non-Commercial Grey-Zone SSOT: Tier 1 Zero-ToS SEC EDGAR 10-bellwether filings, 2027 FOMC/CPI/NFP/PCE/BOK/EIA macro catalysts (/api/public/catalysts, /api/public/distributions), ForecastEx EOD, CFTC COT, Polygon CTF on-chain flows & fresh-wallet clusters; Tier 2 non-commercial aggregate derived hyperliquid_perps (OI/volume/funding) and deribit_dvol (BTC/ETH 30d DVOL term slope/skew) with zero venue links or raw orderbook/option-chain mirrors; Tier 3 HIP-4 and unlicensed intraday Polymarket/Kalshi/Deribit/FRED/CBOE feeds permanently denied.",
   "homepage": "https://olsig.io",
   "icon": "https://olsig.io/icons/icon-512.png",
   "identifier": "jjongguet-org-olsig-mcp",

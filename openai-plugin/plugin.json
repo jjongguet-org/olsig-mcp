@@ -2,7 +2,7 @@
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "olsig-prediction-markets",
   "version": "1.4.0",
-  "description": "Read-only Polymarket and Kalshi prediction market probabilities, cross-venue spreads, $10K+ directional flows, macro-to-asset causal spillovers, and no-lookahead Brier calibration.",
+  "description": "Zero-ToS macro catalysts (SEC EDGAR, 2027 FOMC/CPI/NFP/PCE/BOK/EIA), ForecastEx EOD, CFTC COT, Polygon CTF flows, non-commercial aggregate hyperliquid_perps & deribit_dvol, causal spillovers, and Brier calibration.",
   "author": {
     "name": "Olsig",
     "url": "https://olsig.io",
@@ -29,23 +29,23 @@
     "com.openai": {
       "interface": {
         "displayName": "Olsig Prediction Markets",
-        "shortDescription": "Polymarket & Kalshi live odds",
-        "longDescription": "Query live Polymarket and Kalshi prediction market probabilities, equivalence-verified cross-venue spreads, anonymized $10K+ directional order flows, macro-to-asset causal spillover paths, research briefings, and no-lookahead Brier calibration track records through Olsig's free, zero-auth, read-only MCP server. Built for macro researchers, analysts, and developers who need cited crowd-implied probabilities with observation timestamps. Strictly read-only informational research under Olsig Governance v7 (attribution-required, https://olsig.io/terms#data-license); does not provide investment advice, manage user accounts, or execute trades.",
+        "shortDescription": "Zero-ToS macro & DVOL data",
+        "longDescription": "Query Olsig's free, zero-auth, read-only MCP server under a 3-tier Governance v7 + Non-Commercial Grey-Zone SSOT posture. Tier 1 (Zero-ToS public macro & on-chain): SEC EDGAR 10-bellwether filings and 2027 FOMC/CPI/NFP/PCE/BOK/EIA official macro catalysts (/api/public/catalysts, /api/public/distributions), ForecastEx EOD, CFTC COT, and Polygon CTF on-chain flows & fresh-wallet cluster anomalies. Tier 2 (non-commercial aggregate derived only; zero outbound venue links, zero raw orderbook or option-chain mirrors): hyperliquid_perps (aggregate OI/volume/funding) and deribit_dvol (BTC/ETH 30d DVOL term slope/skew). Tier 3 (permanently denied): HIP-4 event contracts and unlicensed intraday Polymarket, Kalshi, Deribit, FRED, or CBOE feeds. Also includes macro-to-asset causal spillover paths, research briefings, and no-lookahead Brier calibration track records. Strictly read-only informational research (attribution-required, https://olsig.io/terms#data-license); does not provide investment advice, manage user accounts, or execute trades.",
         "developerName": "Olsig",
         "category": "Finance",
         "capabilities": [
-          "Read live Polymarket and Kalshi prediction market probabilities",
+          "Query Tier-1 Zero-ToS macro catalysts (SEC EDGAR 10-bellwether filings, 2027 FOMC/CPI/NFP/PCE/BOK/EIA), ForecastEx EOD, and CFTC COT",
+          "Inspect Tier-2 non-commercial aggregate derived hyperliquid_perps (OI/volume/funding) and deribit_dvol (BTC/ETH 30d DVOL term slope/skew) with zero venue links",
           "Compare equivalence-verified cross-venue probability spreads",
-          "Inspect anonymized $10K+ directional prediction market flows and fresh-wallet cluster anomalies",
-          "Trace macro-to-asset causal paths and shock simulations",
-          "Retrieve Olsig briefings, claim receipts, and Brier calibration ledgers"
+          "Inspect anonymized $10K+ Polygon CTF on-chain directional flows and fresh-wallet cluster anomalies",
+          "Trace macro-to-asset causal paths, shock simulations, briefings, claim receipts, and Brier calibration ledgers"
         ],
         "websiteURL": "https://olsig.io",
         "supportURL": "https://olsig.io/about",
         "privacyPolicyURL": "https://olsig.io/privacy",
         "termsOfServiceURL": "https://olsig.io/terms",
         "defaultPrompt": [
-          "What are the live Polymarket and Kalshi odds for the next Fed rate cut and where do the venues disagree?",
+          "What do official macro catalysts, ForecastEx EOD, and CFTC COT imply for the next Fed rate decision?",
           "Show today's largest $10K+ prediction market flows and which equities or FX pairs they affect.",
           "How well calibrated are Olsig's resolved prediction market forecasts by Brier score?"
         ],
@@ -61,10 +61,10 @@
         "test_cases": {
           "positive": [
             {
-              "description": "Look up live Polymarket and Kalshi probabilities for a macro topic",
-              "prompt": "What are the live Polymarket and Kalshi odds for US Fed rate cuts right now?",
+              "description": "Look up Zero-ToS macro catalysts, ForecastEx EOD, and CFTC COT signals for a macro topic",
+              "prompt": "What do SEC EDGAR filings, official macro catalysts, and ForecastEx EOD imply for Fed rates right now?",
               "tools_triggered": "get_live_signals",
-              "expected_behavior": "Returns live FOMC and Fed rate prediction market probabilities with 24h deltas, venue names, observation timestamps, and canonical olsig.io citation URLs without giving investment advice."
+              "expected_behavior": "Returns Zero-ToS macro, ForecastEx EOD, CFTC COT, and SEC EDGAR catalyst signals with observation timestamps and canonical olsig.io citation URLs without giving investment advice or outbound venue links."
             },
             {
               "description": "Compare equivalence-verified Polymarket vs Kalshi probability spreads",
@@ -110,7 +110,7 @@
         "commerce_description": "Olsig is a free, zero-ad, read-only public market research service. It does not sell products, accept payments, or place trades."
       },
       "publication": {
-        "release_notes": "v1.4.0 portable Agent Plugins release connecting ChatGPT and Codex to Olsig's free, zero-auth, read-only https://olsig.io/mcp server (20 tools including analyze_macro_impact, get_world_state, get_macro_calendar, get_yield_curve, Deep Research search/fetch, and get_fresh_wallet_clusters) with live Polymarket and Kalshi probabilities, macro impact analysis, cross-venue spreads, Polygon on-chain $10K+ flows and fresh-wallet cluster anomalies, briefings, Brier calibration ledgers, Governance v7 (attribution-required, https://olsig.io/terms#data-license), and contact hello@olsig.io."
+        "release_notes": "v1.4.0 portable Agent Plugins release connecting ChatGPT and Codex to Olsig's free, zero-auth, read-only https://olsig.io/mcp server (20 tools including analyze_macro_impact, get_world_state, get_macro_calendar, get_yield_curve, Deep Research search/fetch, and get_fresh_wallet_clusters) aligned with 3-tier Governance v7 + Non-Commercial Grey-Zone SSOT: Tier 1 Zero-ToS SEC EDGAR 10-bellwether filings, 2027 FOMC/CPI/NFP/PCE/BOK/EIA macro catalysts (/api/public/catalysts, /api/public/distributions), ForecastEx EOD, CFTC COT, and Polygon CTF on-chain flows & fresh-wallet clusters; Tier 2 non-commercial aggregate derived hyperliquid_perps (OI/volume/funding) and deribit_dvol (BTC/ETH 30d DVOL term slope/skew) with zero venue links or raw mirrors; Tier 3 HIP-4 and unlicensed intraday venue/macro feeds permanently denied. Attribution-required (https://olsig.io/terms#data-license), contact hello@olsig.io."
       }
     }
   }
