@@ -47,7 +47,7 @@ Run `npx -y olsig-mcp --local` (or `node bin/olsig-mcp.mjs --local`) for 5 deter
 - **License (`attribution-required`):** Olsig original analytics and commentary are published under `attribution-required` terms (https://olsig.io/terms#data-license); upstream venue odds remain owned by their respective providers.
 - **No fabricated numbers or outbound venue links:** Never invent probabilities or emit external links to trading venues, derivatives exchanges, or social platforms; cite canonical `https://olsig.io` URLs only.
 - **3-Tier Data Governance (Governance v7 + Non-Commercial Grey-Zone SSOT):**
-  - **Tier 1 (Zero-ToS public macro & on-chain):** SEC EDGAR 10-bellwether filings + 2027 FOMC/CPI/NFP/PCE/BOK/EIA official macro catalysts (`/api/public/catalysts`, `/api/public/distributions`), ForecastEx EOD, CFTC COT, Polygon CTF on-chain flows & fresh-wallet clusters.
+  - **Tier 1 (Zero-ToS public macro & on-chain):** SEC EDGAR 10-bellwether filings + 2027 FOMC/CPI/NFP/PCE/BOK/EIA official macro catalysts (`/api/public/catalysts`), implied macro distributions (`/api/public/distributions` — FOMC/CPI derived series), ForecastEx EOD, CFTC COT, Polygon CTF on-chain flows & fresh-wallet clusters.
   - **Tier 2 (non-commercial aggregate derived only, zero venue links, zero raw orderbook/option-chain mirrors):** `hyperliquid_perps` (aggregate OI/volume/funding) and `deribit_dvol` (BTC/ETH 30d DVOL term slope/skew).
   - **Tier 3 (permanently denied):** HIP-4 event contracts and unlicensed intraday Polymarket/Kalshi/Deribit/FRED/CBOE feeds.
 - **Informational research only:** Crowd-implied probabilities are not investment advice, forecasts, or brokerage routing. When `lang="ko"`, preserve KCSC-resilient read-only phrasing.

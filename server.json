@@ -47,15 +47,27 @@
         "deribit_dvol"
       ],
       "tier1_sources": [
+        "us_treasury_fiscal_data",
+        "ny_fed_effr",
+        "bls_public_api",
+        "bea_nipa_api",
+        "eia_open_data",
+        "fed_h10",
         "sec_edgar",
-        "official_macro_catalysts_2027",
+        "ecb_frankfurter_attributed",
+        "bok_ecos_731y001_attributed"
+      ],
+      "tier1_onchain_and_eod": [
         "forecastex_eod",
         "cftc_cot",
+        "nyfed_recession",
         "polygon_ctf_onchain"
       ],
+      "tier2_constraints": "zero venue links, zero raw orderbook/option-chain mirrors",
       "tier3_denied_summary": "HIP-4 and unlicensed intraday Polymarket/Kalshi/Deribit/FRED/CBOE feeds permanently denied",
       "catalysts_api": "https://olsig.io/api/public/catalysts",
       "distributions_api": "https://olsig.io/api/public/distributions",
+      "distributions_scope": "implied macro distributions (FOMC/CPI derived series; not SEC EDGAR/NFP/PCE/BOK/EIA)",
       "discovery_card": "https://olsig.io/.well-known/mcp.json",
       "server_card": "https://olsig.io/mcp/server-card",
       "server_card_well_known": "https://olsig.io/.well-known/mcp/server-card.json",

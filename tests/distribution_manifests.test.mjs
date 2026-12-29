@@ -494,22 +494,46 @@ test("JJO-6028: Zero-ToS 3-tier Governance v7 & non-commercial derivatives parit
     ...coreFiles,
     ".claude-plugin/marketplace.json",
     ".cursor-plugin/plugin.json",
+    ".agents/plugins/marketplace.json",
+    ".mcp.json",
     "gemini-extension.json",
     "CITATION.cff",
     "package.json",
+    "AGENTS.md",
+    "SECURITY.md",
+    "llms-install.md",
+    "contracts/domain_ssot.json",
+    "glama.json",
+    "architecture/contracts.json",
+    "openai-plugin/mcp.json",
+    "src/server.mjs",
+    "src/local-calculators.mjs",
+    "bin/olsig-mcp.mjs",
+    "examples/client.mjs",
+    "examples/client.py",
+    ".github/workflows/ci.yml",
   ];
 
-  // Construct banned legacy claims without embedding literal banned phrases in this test file.
+  // Construct banned legacy claims and always-blocked hosts without embedding literal banned phrases.
   const bannedPatterns = [
     new RegExp(["live", "polymarket"].join("\\s+"), "i"),
     new RegExp(["live", "kalshi"].join("\\s+"), "i"),
-    new RegExp(["live", "prediction", "market"].join("\\s+"), "i"),
+    new RegExp(["live", "(?:odds|probabilit\\w*|spread\\w*|prediction[- ]market\\w*)"].join("\\s+"), "i"),
+    new RegExp(["real[- ]time", "(?:polymarket|kalshi|odds)"].join("\\s+"), "i"),
+    new RegExp("\\uC2E4\\uC2DC\\uAC04"),
     new RegExp(["hyperliquid", "hip4"].join("_"), "i"),
     new RegExp(["polymarket", "com"].join("\\."), "i"),
     new RegExp(["kalshi", "com"].join("\\."), "i"),
     new RegExp(["deribit", "com"].join("\\."), "i"),
     new RegExp(["hyperliquid", "xyz"].join("\\."), "i"),
     new RegExp(["app", "hyperliquid", "xyz"].join("\\."), "i"),
+    new RegExp(["fred", "stlouisfed", "org"].join("\\."), "i"),
+    new RegExp(["stlouisfed", "org"].join("\\."), "i"),
+    new RegExp(`(?<![A-Za-z0-9_.-])${["x", "com"].join("\\.")}(?![A-Za-z0-9_.-])`, "i"),
+    new RegExp(["twitter", "com"].join("\\."), "i"),
+    new RegExp(`(?<![A-Za-z0-9_.-])${["t", "co"].join("\\.")}(?![A-Za-z0-9_.-])`, "i"),
+    new RegExp(["yahoo", "com"].join("\\."), "i"),
+    new RegExp(["nasdaq", "com"].join("\\."), "i"),
     new RegExp(["half", "kelly", "pct"].join("_"), "i"),
     new RegExp(["payoff", "multiplier"].join("_"), "i"),
     new RegExp(["net", "roi", "pct"].join("_"), "i"),
@@ -541,5 +565,58 @@ test("JJO-6028: Zero-ToS 3-tier Governance v7 & non-commercial derivatives parit
       lower.includes("non-commercial aggregate") || lower.includes("non_commercial_aggregate_derived"),
       `${rel} must declare non-commercial aggregate derived tier`,
     );
+    assert.ok(
+      lower.includes("hip-4") && /permanently denied/.test(lower),
+      `${rel} must explicitly document HIP-4 permanent denial`,
+    );
+    assert.ok(
+      (lower.includes("zero venue link") || lower.includes("zero outbound venue link")) &&
+        lower.includes("zero raw"),
+      `${rel} must explicitly state zero venue links and zero raw mirror constraints`,
+    );
   }
+
+  // Exact live parity for server.json governance metadata and lhm.plugin.json get_live_signals source enum.
+  const server = JSON.parse(fs.readFileSync(path.join(REPO_ROOT, "server.json"), "utf8"));
+  const gov = server._meta?.["io.olsig/governance"];
+  assert.deepEqual(
+    gov?.non_commercial_aggregate_derived_only,
+    ["hyperliquid_perps", "deribit_dvol"],
+    "server.json non_commercial_aggregate_derived_only must match market_governance_policy.json",
+  );
+  assert.deepEqual(
+    gov?.tier1_sources,
+    [
+      "us_treasury_fiscal_data",
+      "ny_fed_effr",
+      "bls_public_api",
+      "bea_nipa_api",
+      "eia_open_data",
+      "fed_h10",
+      "sec_edgar",
+      "ecb_frankfurter_attributed",
+      "bok_ecos_731y001_attributed",
+    ],
+    "server.json tier1_sources must match market_governance_policy.json official_public_domain",
+  );
+
+  const lhm = JSON.parse(fs.readFileSync(path.join(REPO_ROOT, "lhm.plugin.json"), "utf8"));
+  const gls = lhm.tools.find((t) => t.name === "get_live_signals");
+  assert.deepEqual(
+    gls?.inputSchema?.properties?.source?.enum,
+    [
+      "all",
+      "polymarket",
+      "kalshi",
+      "tradingeconomics",
+      "cftc_cot",
+      "nyfed_recession",
+      "eia_bulk",
+      "polygon_ctf_onchain",
+      "hyperliquid_perps",
+      "deribit_dvol",
+      "divergence",
+    ],
+    "lhm.plugin.json get_live_signals.source.enum must match live olsig.io/mcp (11 values)",
+  );
 });

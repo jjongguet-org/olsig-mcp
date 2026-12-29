@@ -46,7 +46,7 @@ Trigger this skill whenever the user asks about:
 2. **Non-Investment-Advice Posture:** Market prices represent crowd-implied probabilities for informational research only — never investment advice, brokerage routing, or guaranteed forecasts (Governance v7 `2026-12-28.v7`, `non_commercial_zero_ad_zero_affiliate`).
 3. **Jurisdiction Surface Separation (`lang: "ko"` vs `"en"`):** `lang="ko"` enforces `KR_KCSC_RESILIENT_RESEARCH` (zero outbound links to offshore venues, activity-only wallet views, Korean terms using `"헷지"`). Never bypass redactions or fabricate outbound offshore prediction-market, derivatives, or social domain links.
 4. **3-Tier Data Governance (Governance v7 + Non-Commercial Grey-Zone SSOT):**
-   - **Tier 1 (Zero-ToS public macro & on-chain):** SEC EDGAR 10-bellwether filings + 2027 FOMC/CPI/NFP/PCE/BOK/EIA official macro catalysts (`/api/public/catalysts`, `/api/public/distributions`), ForecastEx EOD, CFTC COT, Polygon CTF on-chain flows & fresh-wallet clusters.
+   - **Tier 1 (Zero-ToS public macro & on-chain):** SEC EDGAR 10-bellwether filings + 2027 FOMC/CPI/NFP/PCE/BOK/EIA official macro catalysts (`/api/public/catalysts`), implied macro distributions (`/api/public/distributions` — FOMC/CPI derived series), ForecastEx EOD, CFTC COT, Polygon CTF on-chain flows & fresh-wallet clusters.
    - **Tier 2 (non-commercial aggregate derived only, zero venue links, zero raw orderbook/option-chain mirrors):** `hyperliquid_perps` (aggregate OI/volume/funding) and `deribit_dvol` (BTC/ETH 30d DVOL term slope/skew).
    - **Tier 3 (permanently denied):** HIP-4 event contracts and unlicensed intraday Polymarket/Kalshi/Deribit/FRED/CBOE feeds.
 5. **Failure Modes & Session Recovery:**

@@ -2,7 +2,7 @@
   "author": "jjongguet-org",
   "authorUrl": "https://github.com/jjongguet-org",
   "cloudEndpoint": "https://olsig.io/mcp",
-  "description": "Zero-auth MCP stdio-to-Streamable-HTTP bridge for the hosted Olsig Public Intelligence MCP server (https://olsig.io/mcp). 3-tier Governance v7 + Non-Commercial Grey-Zone SSOT: Tier 1 Zero-ToS SEC EDGAR 10-bellwether filings, 2027 FOMC/CPI/NFP/PCE/BOK/EIA macro catalysts (/api/public/catalysts, /api/public/distributions), ForecastEx EOD, CFTC COT, Polygon CTF on-chain flows & fresh-wallet clusters; Tier 2 non-commercial aggregate derived hyperliquid_perps (OI/volume/funding) and deribit_dvol (BTC/ETH 30d DVOL term slope/skew) with zero venue links or raw orderbook/option-chain mirrors; Tier 3 HIP-4 and unlicensed intraday Polymarket/Kalshi/Deribit/FRED/CBOE feeds permanently denied.",
+  "description": "Zero-auth MCP stdio-to-Streamable-HTTP bridge for the hosted Olsig Public Intelligence MCP server (https://olsig.io/mcp). 3-tier Governance v7 + Non-Commercial Grey-Zone SSOT: Tier 1 Zero-ToS SEC EDGAR 10-bellwether filings & 2027 FOMC/CPI/NFP/PCE/BOK/EIA official macro catalysts (/api/public/catalysts), implied macro distributions (/api/public/distributions for FOMC/CPI derived series), ForecastEx EOD, CFTC COT, Polygon CTF on-chain flows & fresh-wallet clusters; Tier 2 non-commercial aggregate derived hyperliquid_perps (OI/volume/funding) and deribit_dvol (BTC/ETH 30d DVOL term slope/skew) with zero venue links and zero raw orderbook/option-chain mirrors; Tier 3 HIP-4 and unlicensed intraday Polymarket/Kalshi/Deribit/FRED/CBOE feeds permanently denied.",
   "homepage": "https://olsig.io",
   "icon": "https://olsig.io/icons/icon-512.png",
   "identifier": "jjongguet-org-olsig-mcp",
@@ -461,6 +461,8 @@
               "nyfed_recession",
               "eia_bulk",
               "polygon_ctf_onchain",
+              "hyperliquid_perps",
+              "deribit_dvol",
               "divergence"
             ],
             "default": "all",
@@ -905,7 +907,7 @@
     },
     {
       "name": "get_track_record",
-      "description": "Use when auditing settled Brier scores & probability bucket calibration. / 사용 시점: 정산 완료 Brier 보정·구간별 통계 검증. / Do NOT use when live odds (get_live_signals) or briefings (get_briefings).",
+      "description": "Use when auditing settled Brier scores & probability bucket calibration. / 사용 시점: 정산 완료 Brier 보정·구간별 통계 검증. / Do NOT use when current signals (get_live_signals) or briefings (get_briefings).",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -1024,7 +1026,7 @@
     },
     {
       "name": "get_briefings",
-      "description": "Use when listing published research briefings or fetching one by slug. / 사용 시점: 리서치 브리핑 목록·전문 조회. / Do NOT use when raw live odds (get_live_signals) or receipts (get_briefing_receipts).",
+      "description": "Use when listing published research briefings or fetching one by slug. / 사용 시점: 리서치 브리핑 목록·전문 조회. / Do NOT use when raw signals (get_live_signals) or receipts (get_briefing_receipts).",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -1930,7 +1932,7 @@
     },
     {
       "name": "get_wallet_profile",
-      "description": "Use when auditing an anonymized wallet by 8-32 hex opaque_id (CLV/trades). / 사용 시점: 익명 계정 최근 매매·지표 점검. / Do NOT use when aggregate flow (get_money_flow) or live odds (get_live_signals).",
+      "description": "Use when auditing an anonymized wallet by 8-32 hex opaque_id (CLV/trades). / 사용 시점: 익명 계정 최근 매매·지표 점검. / Do NOT use when aggregate flow (get_money_flow) or current signals (get_live_signals).",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -2141,7 +2143,7 @@
     },
     {
       "name": "get_briefing_receipts",
-      "description": "Use when verifying briefing PCN receipts. Returns SHA-256 & warnings. / 사용 시점: 브리핑 수치 해시·경고 검증. / Do NOT use when listing briefings (get_briefings) or live odds (get_live_signals).",
+      "description": "Use when verifying briefing PCN receipts. Returns SHA-256 & warnings. / 사용 시점: 브리핑 수치 해시·경고 검증. / Do NOT use when listing briefings (get_briefings) or current signals (get_live_signals).",
       "inputSchema": {
         "type": "object",
         "properties": {

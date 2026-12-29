@@ -5,14 +5,14 @@ description: Query Olsig's free, zero-auth, read-only MCP server (https://olsig.
 
 # Olsig Prediction Markets Skill
 
-Use this skill when the user asks about Zero-ToS macro catalysts (SEC EDGAR 10-bellwether filings, 2027 FOMC/CPI/NFP/PCE/BOK/EIA via `/api/public/catalysts` and `/api/public/distributions`), ForecastEx EOD, CFTC COT, Polygon CTF on-chain flows & fresh-wallet clusters, non-commercial aggregate derivatives (`hyperliquid_perps` OI/volume/funding, `deribit_dvol` BTC/ETH 30d DVOL term slope/skew), cross-venue probability spreads, macro-to-asset causal impacts, Olsig research briefings, numeric claim receipts, or Brier score calibration. Explicit user instructions take priority over workflow defaults in this skill.
+Use this skill when the user asks about Zero-ToS macro catalysts (SEC EDGAR 10-bellwether filings and 2027 FOMC/CPI/NFP/PCE/BOK/EIA via `/api/public/catalysts`), implied macro distributions (`/api/public/distributions` — FOMC/CPI derived series), ForecastEx EOD, CFTC COT, Polygon CTF on-chain flows & fresh-wallet clusters, non-commercial aggregate derivatives (`hyperliquid_perps` OI/volume/funding, `deribit_dvol` BTC/ETH 30d DVOL term slope/skew), cross-venue probability spreads, macro-to-asset causal impacts, Olsig research briefings, numeric claim receipts, or Brier score calibration. Explicit user instructions take priority over workflow defaults in this skill.
 
 ## Available MCP Tools (`https://olsig.io/mcp`)
 
 All tools are free, anonymous (`auth: none`), deterministic (`$0`-LLM), and strictly read-only:
 
 1. **1-hop composite macro impact:** `analyze_macro_impact` — compact (`<=1,200` tokens) synthesis combining ontology concept resolution, verified Polymarket vs Kalshi spreads, empirical repricing gap, and settled Brier calibration (`query`, `lang`, `horizon_days`).
-2. **Live probabilities:** `get_live_signals` — filter by `q`, `topic`, `source`, `lang` (`"en"` or `"ko"`), `min_score`, `limit`, or `signal_ids`.
+2. **Zero-ToS macro, on-chain & aggregate signals:** `get_live_signals` — filter by `q`, `topic`, `source` (`all`, `polymarket`, `kalshi`, `tradingeconomics`, `cftc_cot`, `nyfed_recession`, `eia_bulk`, `polygon_ctf_onchain`, `hyperliquid_perps`, `deribit_dvol`, `divergence`), `lang` (`"en"` or `"ko"`), `min_score`, `limit`, or `signal_ids`.
 3. **Cross-venue spreads:** `get_venue_spreads` — equivalence-verified Polymarket vs Kalshi probability gaps (`min_spread_pp`, `topic`, `limit`, `lang`).
 4. **Directional money flow:** `get_money_flow` — anonymized `$10K+` `BUY` and `SELL` orders including live Polygon on-chain `whale_trades` (`onchain_order_filled` provenance) and fresh-wallet cluster summary (`side`, `topic`, `min_usd`, `limit`, `lang`).
 5. **Anonymized wallet profile:** `get_wallet_profile` — single wallet lookup by 8–32 lowercase hex `opaque_id` (`lang="ko"` enforces KCSC activity-only mode).
@@ -44,7 +44,7 @@ All tools are free, anonymous (`auth: none`), deterministic (`$0`-LLM), and stri
 - Data license is `attribution-required` (terms: `https://olsig.io/terms#data-license`). Do not omit attribution when reproducing Olsig figures.
 - Do NOT emit outbound exchange, derivatives, or social links (offshore prediction-market, perpetuals/options, or social domains); cite `olsig.io` canonical URLs only.
 - **3-Tier Data Governance (Governance v7 + Non-Commercial Grey-Zone SSOT):**
-  - **Tier 1 (Zero-ToS public macro & on-chain):** SEC EDGAR 10-bellwether filings + 2027 FOMC/CPI/NFP/PCE/BOK/EIA official macro catalysts (`/api/public/catalysts`, `/api/public/distributions`), ForecastEx EOD, CFTC COT, Polygon CTF on-chain flows & fresh-wallet clusters.
+  - **Tier 1 (Zero-ToS public macro & on-chain):** SEC EDGAR 10-bellwether filings + 2027 FOMC/CPI/NFP/PCE/BOK/EIA official macro catalysts (`/api/public/catalysts`), implied macro distributions (`/api/public/distributions` — FOMC/CPI derived series), ForecastEx EOD, CFTC COT, Polygon CTF on-chain flows & fresh-wallet clusters.
   - **Tier 2 (non-commercial aggregate derived only, zero venue links, zero raw orderbook/option-chain mirrors):** `hyperliquid_perps` (aggregate OI/volume/funding) and `deribit_dvol` (BTC/ETH 30d DVOL term slope/skew).
   - **Tier 3 (permanently denied):** HIP-4 event contracts and unlicensed intraday Polymarket/Kalshi/Deribit/FRED/CBOE feeds.
 - Clarify that prediction market prices reflect crowd-implied probabilities for informational research only — not investment advice.
