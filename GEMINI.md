@@ -29,7 +29,7 @@ Full reference: https://olsig.io/docs/mcp-tools
 17. `get_yield_curve` — US Treasury nominal/TIPS real yields & breakevens (`include_real`, `lang`).
 18. `search` — Deep Research unified keyword search across Olsig markets, briefings, assets, topics, calibration, and macro anchors (`query`, `lang`).
 19. `fetch` — Deep Research full record fetch by typed ID returned by `search` (`id`, `lang`).
-20. `get_fresh_wallet_clusters` — Polygon CTF on-chain fresh-wallet / burner-cluster anomaly radar (`onchain_derived_stats`, `$0`-LLM, PIPA pseudonymized `opaque_wallets`, zero raw `0x` addresses, zero `ancillaryData`, DEATH BETS Act prohibited topics excluded; `lang`, `hours` `1..72`, `limit` `1..50`, `topic`, `min_score` `0..100`; REST `/api/public/onchain/clusters`, web `/anomalies`).
+20. `get_fresh_wallet_clusters` — Polygon CTF on-chain fresh-wallet / burner-cluster anomaly radar using **Dual On-Chain Freshness Proof**: Safe/Proxy `<72h` contract deployment via historical `eth_getCode` + EOA low-nonce (`nonce <= 5`), purging old contract wallets (`>72h`) (`onchain_derived_stats`, `$0`-LLM, PIPA pseudonymized `opaque_wallets`, zero raw `0x` addresses, zero `ancillaryData`, DEATH BETS Act prohibited topics excluded; `lang`, `hours` `1..72`, `limit` `1..50`, `topic`, `min_score` `0..100`; REST `/api/public/onchain/clusters`, web `/anomalies`).
 
 ## Offline `--local` Mode (Zero Network)
 
