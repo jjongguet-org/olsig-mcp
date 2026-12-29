@@ -39,6 +39,14 @@
     }
   ],
   "_meta": {
+    "io.modelcontextprotocol.registry/publisher-provided": {
+      "categories": [
+        "finance",
+        "prediction-markets",
+        "macroeconomics",
+        "research"
+      ]
+    },
     "io.olsig/governance": {
       "policy_version": "2026-12-28.v7",
       "monetization_posture": "non_commercial_zero_ad_zero_affiliate",

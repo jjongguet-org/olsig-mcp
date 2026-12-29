@@ -30,7 +30,7 @@ All tools are free, anonymous (`auth: none`), deterministic (`$0`-LLM), and stri
 17. **US Treasury yield curve:** `get_yield_curve` — nominal Treasury yields, spreads, TIPS real yields, and breakeven inflation (`include_real`, `lang`).
 18. **Deep Research search:** `search` — unified keyword search across Olsig markets, briefings, assets, topics, calibration, and macro anchors (`query`, `lang`).
 19. **Deep Research fetch:** `fetch` — retrieve a full Olsig record by typed ID returned from `search` (`id`, `lang`).
-20. **Fresh-wallet cluster anomaly radar:** `get_fresh_wallet_clusters` — read-only Polygon CTF on-chain fresh-wallet / burner-cluster anomalies (`onchain_derived_stats`, `$0`-LLM, PIPA pseudonymized `opaque_wallets`, zero raw `0x` addresses, zero `ancillaryData`, DEATH BETS Act prohibited topics excluded; `lang`, `hours` `1..72`, `limit` `1..50`, `topic`, `min_score` `0..100`; REST `/api/public/onchain/clusters`, web `/anomalies`).
+20. **Fresh-wallet cluster anomaly radar:** `get_fresh_wallet_clusters` — read-only Polygon CTF on-chain fresh-wallet / burner-cluster anomalies using **Dual On-Chain Freshness Proof**: Safe/Proxy `<72h` contract deployment via historical `eth_getCode` + EOA low-nonce (`nonce <= 5`), purging old contract wallets (`>72h`) (`onchain_derived_stats`, `$0`-LLM, PIPA pseudonymized `opaque_wallets`, zero raw `0x` addresses, zero `ancillaryData`, DEATH BETS Act prohibited topics excluded; `lang`, `hours` `1..72`, `limit` `1..50`, `topic`, `min_score` `0..100`; REST `/api/public/onchain/clusters`, web `/anomalies`).
 
 ## Recommended Workflow
 

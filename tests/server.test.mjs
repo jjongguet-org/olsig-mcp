@@ -488,6 +488,14 @@ test("server.json and README.md stay aligned with Strict-Flat MCP 10x and canoni
     server._meta?.["io.olsig/governance"]?.monetization_posture,
     "non_commercial_zero_ad_zero_affiliate",
   );
+  // Registry 2025-12-11 schema & live /v0/validate reject top-level categories; keep under publisher-provided _meta.
+  assert.equal(Object.prototype.hasOwnProperty.call(server, "categories"), false);
+  assert.deepEqual(server._meta?.["io.modelcontextprotocol.registry/publisher-provided"]?.categories, [
+    "finance",
+    "prediction-markets",
+    "macroeconomics",
+    "research",
+  ]);
 
   // README canonical entity boilerplate & discovery links
   assert.ok(

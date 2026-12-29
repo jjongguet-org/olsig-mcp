@@ -2828,7 +2828,7 @@
     },
     {
       "name": "get_fresh_wallet_clusters",
-      "description": "Use when scanning Polygon CTF fresh-wallet clusters with nonce proof. / 사용 시점: 온체인 신규 지갑 군집 이상 탐지. / Do NOT use when single orders (get_money_flow) or odds (get_live_signals).",
+      "description": "Use when scanning Polygon CTF fresh wallets (Safe/Proxy <72h eth_getCode + EOA nonce<=5; >72h purged). / 사용 시점: 이중 증명 신규 지갑 군집 탐지. / Do NOT use for orders (get_money_flow) or odds (get_live_signals).",
       "inputSchema": {
         "type": "object",
         "properties": {

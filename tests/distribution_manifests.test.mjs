@@ -235,6 +235,16 @@ test("lhm.plugin.json and all distribution files satisfy Governance v7 and zero-
   }
   const fwc = lhm.tools.find((t) => t.name === "get_fresh_wallet_clusters");
   assert.ok(fwc, "lhm.plugin.json must define get_fresh_wallet_clusters");
+  assert.ok(fwc.description.length <= 200, `get_fresh_wallet_clusters description ${fwc.description.length} > 200`);
+  for (const needle of ["<72h", "eth_getCode", "nonce<=5", ">72h purged"]) {
+    assert.ok(fwc.description.includes(needle), `lhm.plugin.json get_fresh_wallet_clusters missing '${needle}'`);
+  }
+  for (const rel of ["README.md", "SKILL.md", "GEMINI.md", "openai-plugin/skills/olsig/SKILL.md"]) {
+    const doc = fs.readFileSync(path.join(REPO_ROOT, rel), "utf8");
+    for (const needle of ["Dual On-Chain Freshness Proof", "eth_getCode", "<72h", "nonce <= 5", ">72h"]) {
+      assert.ok(doc.includes(needle), `${rel} missing Dual On-Chain Freshness Proof term '${needle}'`);
+    }
+  }
   assert.deepEqual(
     Object.keys(fwc.inputSchema?.properties || {}).sort(),
     ["hours", "lang", "limit", "min_score", "topic"],
