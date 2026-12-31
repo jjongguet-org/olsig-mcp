@@ -1,6 +1,6 @@
 {
   "name": "olsig-mcp",
-  "version": "1.4.0",
+  "version": "1.5.0",
   "description": "Zero-auth MCP stdio bridge & offline --local calculators for Olsig Zero-ToS macro, on-chain & non-commercial aggregate derivatives data (hyperliquid_perps, deribit_dvol) and macro impact analysis (https://olsig.io/mcp).",
   "type": "module",
   "license": "MIT",

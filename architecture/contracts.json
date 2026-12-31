@@ -79,7 +79,7 @@
       "tests": [
         "tests/server.test.mjs"
       ],
-      "note": "Consumes hosted zero-auth Streamable HTTP MCP endpoint https://olsig.io/mcp (20 read-only $0-LLM tools incl. analyze_macro_impact and get_fresh_wallet_clusters, 4 resources, 4 prompts, Governance v7) produced by jjongguet-org/olsig."
+      "note": "Consumes hosted zero-auth Streamable HTTP MCP endpoint https://olsig.io/mcp (22 read-only $0-LLM tools incl. analyze_macro_impact, get_fresh_wallet_clusters, get_prediction_arena, and get_live_shocks, 4 resources, 4 prompts, Governance v7) produced by jjongguet-org/olsig."
     }
   ]
 }

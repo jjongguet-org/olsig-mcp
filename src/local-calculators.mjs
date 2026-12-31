@@ -926,7 +926,7 @@ function isNotification(message) {
  * Pure JSON-RPC 2.0 request handler for the offline --local MCP server.
  * Returns null for notifications so stdout stays completely silent.
  */
-export function handleLocalRpcRequest(message, { version = "1.4.0" } = {}) {
+export function handleLocalRpcRequest(message, { version = "1.5.0" } = {}) {
   if (!isPlainObject(message)) {
     return formatJsonRpcError(null, -32600, "Invalid Request: expected JSON object.");
   }
@@ -1014,7 +1014,7 @@ export function createLocalStdioServer({
   input = process.stdin,
   output = process.stdout,
   errOutput = process.stderr,
-  version = "1.4.0",
+  version = "1.5.0",
 } = {}) {
   let stopped = false;
 

@@ -203,7 +203,7 @@ test("lhm.plugin.json and all distribution files satisfy Governance v7 and zero-
   const lhmPath = path.join(REPO_ROOT, "lhm.plugin.json");
   const lhm = JSON.parse(fs.readFileSync(lhmPath, "utf8"));
   assert.equal(lhm.cloudEndpoint, "https://olsig.io/mcp");
-  assert.ok(Array.isArray(lhm.tools) && lhm.tools.length === 20, `expected 20 tools, got ${lhm.tools?.length}`);
+  assert.ok(Array.isArray(lhm.tools) && lhm.tools.length === 22, `expected 22 tools, got ${lhm.tools?.length}`);
   assert.ok(Array.isArray(lhm.resources) && lhm.resources.length >= 4);
   assert.ok(Array.isArray(lhm.prompts) && lhm.prompts.length >= 4);
 
@@ -450,7 +450,7 @@ print(json.dumps({"names": names, "plugin": plugin, "texts": texts}))
 
   const ssot = JSON.parse(fs.readFileSync(path.join(REPO_ROOT, "contracts/domain_ssot.json"), "utf8"));
   const expectedTools = ssot.domain_entities?.UpstreamMcpSurface?.tools || [];
-  assert.equal(expectedTools.length, 20, "SSOT must enumerate 20 live MCP tools");
+  assert.equal(expectedTools.length, 22, "SSOT must enumerate 22 live MCP tools");
   assert.ok(expectedTools.includes("get_fresh_wallet_clusters"), "SSOT must include get_fresh_wallet_clusters");
   for (const rel of [
     "README.md",

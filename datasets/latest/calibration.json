@@ -1,0 +1,507 @@
+{
+  "schema_version": "olsig.calibration-benchmark/v1",
+  "brand": "Olsig",
+  "license": "CC-BY-4.0",
+  "license_url": "https://creativecommons.org/licenses/by/4.0/",
+  "license_note": "Original Olsig charts, editorial copy, and computed calibration metrics are licensed under CC-BY-4.0; upstream exchange quotes are excluded and governed by their respective providers.",
+  "terms_url": "https://olsig.io/terms#data-license",
+  "canonical_url": "https://olsig.io/benchmarks/calibration",
+  "generated_at": "2026-12-31T13:30:50.000Z",
+  "as_of": "2026-12-31T13:30:55.000Z",
+  "week_label": "2026-W53",
+  "overall": {
+    "scope": "full_spectrum",
+    "n_settled": 1333,
+    "unique_events": 4340,
+    "pending": null,
+    "brier_score": 0.1162,
+    "brier_skill_vs_coin": 0.5353,
+    "ece": 0.036,
+    "log_loss": 0.3772,
+    "hit_rate": 0.8438,
+    "mean_confidence": null,
+    "calibration_gap": null
+  },
+  "weighting_comparison": {
+    "volume_weighted": {
+      "label_en": "Volume-Weighted",
+      "label_ko": "거래량 가중",
+      "scope": "volume_coverage",
+      "n_settled": 741,
+      "brier_score": 0.2761,
+      "brier_skill_vs_coin": -0.1044,
+      "ece": 0.2673,
+      "log_loss": null
+    },
+    "count_weighted": {
+      "label_en": "Count-Weighted",
+      "label_ko": "건수 동일 가중",
+      "scope": "volume_coverage",
+      "n_settled": 741,
+      "brier_score": 0.1302,
+      "brier_skill_vs_coin": 0.4792,
+      "ece": 0.0612,
+      "log_loss": null
+    }
+  },
+  "murphy_decomposition": {
+    "scope": "full_spectrum",
+    "brier_score": 0.1162,
+    "reliability": 0.0055,
+    "resolution": 0.1294,
+    "uncertainty": 0.2401,
+    "identity_delta": 0,
+    "n_settled": 1333
+  },
+  "venue_comparison": [
+    {
+      "venue": "polymarket",
+      "label_en": "Polymarket",
+      "label_ko": "폴리마켓",
+      "n_settled": 878,
+      "unique_events": 3701,
+      "brier_score": 0.1183,
+      "brier_skill_vs_coin": 0.5268,
+      "ece": 0.0412,
+      "log_loss": 0.3836,
+      "hit_rate": 0.8394
+    },
+    {
+      "venue": "kalshi",
+      "label_en": "Kalshi",
+      "label_ko": "칼시",
+      "n_settled": 455,
+      "unique_events": 639,
+      "brier_score": 0.0977,
+      "brier_skill_vs_coin": 0.609,
+      "ece": 0.0556,
+      "log_loss": 0.3219,
+      "hit_rate": 0.8812
+    }
+  ],
+  "by_horizon": [
+    {
+      "label": "full_spectrum",
+      "n_settled": 1333,
+      "unique_events": 4340,
+      "brier_score": 0.1162,
+      "brier_skill_vs_coin": 0.5353,
+      "ece": 0.036,
+      "log_loss": 0.3772,
+      "hit_rate": 0.8438
+    },
+    {
+      "label": "t24h",
+      "n_settled": 697,
+      "unique_events": 447,
+      "brier_score": 0.1322,
+      "brier_skill_vs_coin": 0.4713,
+      "ece": 0.0624,
+      "log_loss": 0.4164,
+      "hit_rate": 0.8119
+    },
+    {
+      "label": "t30d",
+      "n_settled": 36,
+      "unique_events": 2198,
+      "brier_score": 0.1515,
+      "brier_skill_vs_coin": 0.3939,
+      "ece": 0.0985,
+      "log_loss": 0.4393,
+      "hit_rate": 0.759
+    },
+    {
+      "label": "t7d",
+      "n_settled": 534,
+      "unique_events": 241,
+      "brier_score": 0.1514,
+      "brier_skill_vs_coin": 0.3943,
+      "ece": 0.0696,
+      "log_loss": 0.4718,
+      "hit_rate": 0.7894
+    }
+  ],
+  "calibration_buckets": [
+    {
+      "label": "0-10%",
+      "n_settled": 479,
+      "mean_confidence": 0.0383,
+      "actual_hit_rate": 0.0601,
+      "wilson_ci_low": 0.0401,
+      "wilson_ci_high": 0.0892,
+      "calibration_gap": 0.0218,
+      "brier_score": 0.056,
+      "brier_skill_vs_coin": 0.776,
+      "log_loss": 0.2223,
+      "ece": 0.0218
+    },
+    {
+      "label": "10-20%",
+      "n_settled": 166,
+      "mean_confidence": 0.1478,
+      "actual_hit_rate": 0.1975,
+      "wilson_ci_low": 0.1408,
+      "wilson_ci_high": 0.2698,
+      "calibration_gap": 0.0496,
+      "brier_score": 0.1614,
+      "brier_skill_vs_coin": 0.3544,
+      "log_loss": 0.5088,
+      "ece": 0.0496
+    },
+    {
+      "label": "20-30%",
+      "n_settled": 81,
+      "mean_confidence": 0.2417,
+      "actual_hit_rate": 0.3643,
+      "wilson_ci_low": 0.2557,
+      "wilson_ci_high": 0.4888,
+      "calibration_gap": 0.1226,
+      "brier_score": 0.241,
+      "brier_skill_vs_coin": 0.036,
+      "log_loss": 0.6785,
+      "ece": 0.1226
+    },
+    {
+      "label": "30-40%",
+      "n_settled": 40,
+      "mean_confidence": 0.3498,
+      "actual_hit_rate": 0.3498,
+      "wilson_ci_low": 0.2055,
+      "wilson_ci_high": 0.5281,
+      "calibration_gap": 0,
+      "brier_score": 0.2269,
+      "brier_skill_vs_coin": 0.0924,
+      "log_loss": 0.6462,
+      "ece": 0
+    },
+    {
+      "label": "40-50%",
+      "n_settled": 31,
+      "mean_confidence": 0.4509,
+      "actual_hit_rate": 0.5671,
+      "wilson_ci_low": 0.3612,
+      "wilson_ci_high": 0.7522,
+      "calibration_gap": 0.1162,
+      "brier_score": 0.2625,
+      "brier_skill_vs_coin": -0.05,
+      "log_loss": 0.7184,
+      "ece": 0.1162
+    },
+    {
+      "label": "50-60%",
+      "n_settled": 48,
+      "mean_confidence": 0.5586,
+      "actual_hit_rate": 0.5538,
+      "wilson_ci_low": 0.3787,
+      "wilson_ci_high": 0.7165,
+      "calibration_gap": -0.0048,
+      "brier_score": 0.2449,
+      "brier_skill_vs_coin": 0.0204,
+      "log_loss": 0.6829,
+      "ece": 0.0048
+    },
+    {
+      "label": "60-70%",
+      "n_settled": 53,
+      "mean_confidence": 0.6493,
+      "actual_hit_rate": 0.6681,
+      "wilson_ci_low": 0.5067,
+      "wilson_ci_high": 0.7978,
+      "calibration_gap": 0.0188,
+      "brier_score": 0.2151,
+      "brier_skill_vs_coin": 0.1396,
+      "log_loss": 0.6211,
+      "ece": 0.0188
+    },
+    {
+      "label": "70-80%",
+      "n_settled": 59,
+      "mean_confidence": 0.754,
+      "actual_hit_rate": 0.8776,
+      "wilson_ci_low": 0.7433,
+      "wilson_ci_high": 0.9466,
+      "calibration_gap": 0.1236,
+      "brier_score": 0.1227,
+      "brier_skill_vs_coin": 0.5092,
+      "log_loss": 0.4192,
+      "ece": 0.1236
+    },
+    {
+      "label": "80-90%",
+      "n_settled": 132,
+      "mean_confidence": 0.8407,
+      "actual_hit_rate": 0.8182,
+      "wilson_ci_low": 0.7302,
+      "wilson_ci_high": 0.8821,
+      "calibration_gap": -0.0225,
+      "brier_score": 0.1457,
+      "brier_skill_vs_coin": 0.4172,
+      "log_loss": 0.4624,
+      "ece": 0.0225
+    },
+    {
+      "label": "90-100%",
+      "n_settled": 244,
+      "mean_confidence": 0.9539,
+      "actual_hit_rate": 0.9407,
+      "wilson_ci_low": 0.8906,
+      "wilson_ci_high": 0.9686,
+      "calibration_gap": -0.0133,
+      "brier_score": 0.0553,
+      "brier_skill_vs_coin": 0.7788,
+      "log_loss": 0.2172,
+      "ece": 0.0133
+    }
+  ],
+  "monthly_series": [
+    {
+      "period": "2026-01",
+      "n_settled": 37,
+      "brier_score": 0.1459,
+      "brier_skill_vs_coin": 0.4164,
+      "ece": 0.1695,
+      "hit_rate": 0.8182
+    },
+    {
+      "period": "2026-02",
+      "n_settled": 43,
+      "brier_score": 0.2216,
+      "brier_skill_vs_coin": 0.1137,
+      "ece": 0.2586,
+      "hit_rate": 0.7289
+    },
+    {
+      "period": "2026-03",
+      "n_settled": 46,
+      "brier_score": 0.1607,
+      "brier_skill_vs_coin": 0.357,
+      "ece": 0.1853,
+      "hit_rate": 0.7849
+    },
+    {
+      "period": "2026-04",
+      "n_settled": 37,
+      "brier_score": 0.043,
+      "brier_skill_vs_coin": 0.8279,
+      "ece": 0.112,
+      "hit_rate": 0.9818
+    },
+    {
+      "period": "2026-05",
+      "n_settled": 42,
+      "brier_score": 0.2955,
+      "brier_skill_vs_coin": -0.1818,
+      "ece": 0.3488,
+      "hit_rate": 0.5482
+    },
+    {
+      "period": "2026-06",
+      "n_settled": 36,
+      "brier_score": 0.2126,
+      "brier_skill_vs_coin": 0.1495,
+      "ece": 0.295,
+      "hit_rate": 0.6444
+    },
+    {
+      "period": "2026-07",
+      "n_settled": 44,
+      "brier_score": 0.1573,
+      "brier_skill_vs_coin": 0.3706,
+      "ece": 0.1652,
+      "hit_rate": 0.7783
+    },
+    {
+      "period": "2026-08",
+      "n_settled": 33,
+      "brier_score": 0.1688,
+      "brier_skill_vs_coin": 0.3247,
+      "ece": 0.2588,
+      "hit_rate": 0.7071
+    },
+    {
+      "period": "2026-09",
+      "n_settled": 35,
+      "brier_score": 0.0548,
+      "brier_skill_vs_coin": 0.7807,
+      "ece": 0.1165,
+      "hit_rate": 0.9545
+    },
+    {
+      "period": "2026-10",
+      "n_settled": 38,
+      "brier_score": 0.2439,
+      "brier_skill_vs_coin": 0.0244,
+      "ece": 0.309,
+      "hit_rate": 0.6143
+    },
+    {
+      "period": "2026-11",
+      "n_settled": 87,
+      "brier_score": 0.0799,
+      "brier_skill_vs_coin": 0.6805,
+      "ece": 0.0705,
+      "hit_rate": 0.9199
+    },
+    {
+      "period": "2026-12",
+      "n_settled": 854,
+      "brier_score": 0.1094,
+      "brier_skill_vs_coin": 0.5623,
+      "ece": 0.0325,
+      "hit_rate": 0.8523
+    }
+  ],
+  "by_topic": [
+    {
+      "topic": "macro",
+      "label_en": "Macro & Rates",
+      "label_ko": "거시·금리",
+      "n_settled": 418,
+      "brier_score": 0.1279,
+      "brier_skill_vs_coin": 0.4884,
+      "ece": 0.0752,
+      "hit_rate": 0.8461
+    },
+    {
+      "topic": "politics",
+      "label_en": "Politics",
+      "label_ko": "정치·외교",
+      "n_settled": 64,
+      "brier_score": 0.1285,
+      "brier_skill_vs_coin": 0.486,
+      "ece": 0.0896,
+      "hit_rate": 0.8254
+    },
+    {
+      "topic": "geopolitics",
+      "label_en": "Geopolitics",
+      "label_ko": "지정학·외교",
+      "n_settled": 62,
+      "brier_score": 0.1919,
+      "brier_skill_vs_coin": 0.2322,
+      "ece": 0.2342,
+      "hit_rate": 0.7333
+    },
+    {
+      "topic": "crypto",
+      "label_en": "Crypto",
+      "label_ko": "크립토",
+      "n_settled": 50,
+      "brier_score": 0.2239,
+      "brier_skill_vs_coin": 0.1043,
+      "ece": 0.3353,
+      "hit_rate": 0.6667
+    },
+    {
+      "topic": "tech",
+      "label_en": "AI & Tech",
+      "label_ko": "AI·테크",
+      "n_settled": 44,
+      "brier_score": 0.1971,
+      "brier_skill_vs_coin": 0.2116,
+      "ece": 0.2246,
+      "hit_rate": 0.75
+    },
+    {
+      "topic": "equities",
+      "label_en": "Equities",
+      "label_ko": "주식·기업",
+      "n_settled": 30,
+      "brier_score": 0.1364,
+      "brier_skill_vs_coin": 0.4545,
+      "ece": 0.1902,
+      "hit_rate": 0.8381
+    },
+    {
+      "topic": "culture",
+      "label_en": "Culture",
+      "label_ko": "문화",
+      "n_settled": 25,
+      "brier_score": 0.0619,
+      "brier_skill_vs_coin": 0.7525,
+      "ece": 0.1103,
+      "hit_rate": 0.96
+    },
+    {
+      "topic": "commodities",
+      "label_en": "Commodities",
+      "label_ko": "원자재",
+      "n_settled": 3,
+      "brier_score": 0.3032,
+      "brier_skill_vs_coin": -0.213,
+      "ece": 0.3642,
+      "hit_rate": 0.6667
+    }
+  ],
+  "backfill_audit": {
+    "kalshi": {
+      "accepted": 360,
+      "excluded_intraday": 783,
+      "excluded_low_volume": 141,
+      "excluded_no_history": 22,
+      "excluded_tier0": 0,
+      "monthly_counts": {
+        "2026-01": 32,
+        "2026-02": 33,
+        "2026-03": 33,
+        "2026-04": 33,
+        "2026-05": 31,
+        "2026-06": 32,
+        "2026-07": 32,
+        "2026-08": 27,
+        "2026-09": 29,
+        "2026-10": 30,
+        "2026-11": 21,
+        "2026-12": 27
+      },
+      "scanned": 1797
+    },
+    "lookahead_violations": 0,
+    "polymarket": {
+      "accepted": 360,
+      "excluded_intraday": 25,
+      "excluded_low_volume": 0,
+      "excluded_no_history": 266,
+      "excluded_tier0": 224,
+      "monthly_counts": {
+        "2025-12": 1,
+        "2026-01": 17,
+        "2026-02": 29,
+        "2026-03": 20,
+        "2026-04": 13,
+        "2026-05": 30,
+        "2026-06": 26,
+        "2026-07": 33,
+        "2026-08": 40,
+        "2026-09": 31,
+        "2026-10": 28,
+        "2026-11": 45,
+        "2026-12": 47
+      },
+      "scanned": 2080
+    },
+    "ran_at": "2026-12-30T17:20:46+00:00",
+    "schema_version": 1,
+    "snapshot_horizon": "t24h",
+    "total_accepted": 720,
+    "total_excluded_intraday": 808,
+    "total_excluded_low_volume": 141,
+    "total_excluded_no_history": 288,
+    "total_excluded_tier0": 224,
+    "window_days": 365,
+    "window_end": "2026-12-30T17:20:46+00:00",
+    "window_start": "2025-12-30T17:20:46+00:00"
+  },
+  "vintage": {
+    "id": "2026-12-31",
+    "anchor": "vintage-2026-12-31",
+    "hash": "sha256:014add3844eb",
+    "url": "https://olsig.io/benchmarks/calibration#vintage-2026-12-31"
+  },
+  "citation": {
+    "oneLiner": "Olsig Weekly Calibration Benchmark (2026-12-31, sha256:014add3844eb, CC-BY-4.0 original analytics; upstream exchange quotes excluded): n=1,333 settled Polymarket & Kalshi claims, Brier=0.1162. https://olsig.io/benchmarks/calibration#vintage-2026-12-31",
+    "bibtex": "@misc{olsig_calibration_benchmark_2026,\n  author = {{Olsig Research Desk}},\n  title = {{Olsig Weekly Calibration Benchmark: Polymarket and Kalshi Brier Ledger (2026-12-31)}},\n  year = {2026},\n  howpublished = {\\url{https://olsig.io/benchmarks/calibration#vintage-2026-12-31}},\n  note = {Retrieved 2026-12-31T13:30:55.000Z; vintage sha256:014add3844eb; CC-BY-4.0 (https://creativecommons.org/licenses/by/4.0/) for original Olsig analytics/charts/metrics; upstream exchange quotes excluded (https://olsig.io/terms#data-license)}\n}",
+    "wikipedia": "{{cite web |url=https://olsig.io/benchmarks/calibration |title=Olsig Weekly Calibration Benchmark (2026-12-31) |website=Olsig |date=2026-12-31 |access-date=2026-12-31}}",
+    "canonicalUrl": "https://olsig.io/benchmarks/calibration"
+  }
+}

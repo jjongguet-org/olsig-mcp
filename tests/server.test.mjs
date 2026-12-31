@@ -190,7 +190,7 @@ test(
         params: {
           protocolVersion: "2025-11-25",
           capabilities: {},
-          clientInfo: { name: "olsig-mcp-stdio-test", version: "1.4.0" },
+          clientInfo: { name: "olsig-mcp-stdio-test", version: "1.5.0" },
         },
       },
       { jsonrpc: "2.0", method: "notifications/initialized" },
@@ -255,7 +255,7 @@ test(
       `live serverInfo.version (${liveVer}) must meet 20-tool Strict-Flat baseline (>=1.3.0)`,
     );
     assert.equal(toolsRes.id, 2);
-    assert.equal(toolsRes.result.tools.length, 20);
+    assert.equal(toolsRes.result.tools.length, 22);
 
     // Strict-Flat MCP 10x invariants (0 oneOf, 0 union type arrays, q/topic/flat interventions).
     function collectStrictFlatViolations(node, loc = "") {
@@ -414,7 +414,7 @@ test("server.json and README.md stay aligned with Strict-Flat MCP 10x and canoni
       `contracts/domain_ssot.json external_ssot_refs[${refId}].version must match server.json`,
     );
   }
-  assert.equal(domainSsot.domain_entities?.UpstreamMcpSurface?.tools?.length, 20);
+  assert.equal(domainSsot.domain_entities?.UpstreamMcpSurface?.tools?.length, 22);
   assert.equal(domainSsot.domain_entities?.UpstreamMcpSurface?.resources_count, 4);
   assert.equal(domainSsot.domain_entities?.UpstreamMcpSurface?.prompts?.length, 4);
 
@@ -447,7 +447,7 @@ test("server.json and README.md stay aligned with Strict-Flat MCP 10x and canoni
   assert.match(security, /zero-auth/i, "SECURITY.md must document zero-auth posture");
   assert.match(security, /pii/i, "SECURITY.md must document zero PII posture");
   assert.match(security, /CC-BY-4\.0/, "SECURITY.md must document CC-BY-4.0 data license");
-  assert.match(security, /20 MCP tools/, "SECURITY.md must document 20 MCP tools");
+  assert.match(security, /22 MCP tools/, "SECURITY.md must document 22 MCP tools");
   assert.match(security, /2026-12-28\.v7/, "SECURITY.md must document Governance Policy 2026-12-28.v7");
   assert.equal(security.includes("14 MCP tools"), false, "SECURITY.md must not retain stale 14 MCP tools copy");
   assert.equal(security.includes("13 MCP tools"), false, "SECURITY.md must not retain stale 13 MCP tools copy");
@@ -535,6 +535,8 @@ test("server.json and README.md stay aligned with Strict-Flat MCP 10x and canoni
     "search",
     "fetch",
     "get_fresh_wallet_clusters",
+    "get_prediction_arena",
+    "get_live_shocks",
   ];
   for (const tool of requiredTools) {
     assert.ok(readme.includes(`\`${tool}\``), `README.md missing tool ${tool}`);

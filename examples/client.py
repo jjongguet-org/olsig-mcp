@@ -27,7 +27,7 @@ def rpc(req_id: int, method: str, params: dict | None = None) -> dict:
         headers={
             "Content-Type": "application/json",
             "Accept": "application/json, text/event-stream",
-            "User-Agent": "olsig-mcp-example-py/1.4.0",
+            "User-Agent": "olsig-mcp-example-py/1.5.0",
         },
         method="POST",
     )
@@ -50,7 +50,7 @@ def main() -> int:
         {
             "protocolVersion": "2025-03-26",
             "capabilities": {},
-            "clientInfo": {"name": "olsig-mcp-example-py", "version": "1.4.0"},
+            "clientInfo": {"name": "olsig-mcp-example-py", "version": "1.5.0"},
         },
     )
     server_info = init.get("serverInfo", {})
@@ -64,8 +64,8 @@ def main() -> int:
     tools = rpc(2, "tools/list").get("tools", [])
     tool_names = [t["name"] for t in tools]
     print(f"tools/list ({len(tool_names)}):", ", ".join(tool_names))
-    if len(tool_names) != 20:
-        raise RuntimeError(f"Expected 20 tools, got {len(tool_names)}")
+    if len(tool_names) != 22:
+        raise RuntimeError(f"Expected 22 tools, got {len(tool_names)}")
     if "analyze_macro_impact" not in tool_names:
         raise RuntimeError("Expected composite tool analyze_macro_impact")
     if "get_fresh_wallet_clusters" not in tool_names:

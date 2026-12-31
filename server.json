@@ -3,7 +3,7 @@
   "name": "io.olsig/public-intelligence",
   "title": "Olsig Public Intelligence MCP",
   "description": "Free Zero-ToS macro, ForecastEx EOD, CFTC COT, Polygon CTF flow & Brier ledger ($0-LLM)",
-  "version": "1.4.0",
+  "version": "1.5.0",
   "websiteUrl": "https://olsig.io",
   "icons": [
     {
@@ -83,6 +83,9 @@
       "composite_tool": "analyze_macro_impact",
       "anomaly_radar_tool": "get_fresh_wallet_clusters",
       "pricing": "https://olsig.io/pricing",
+      "arena_url": "https://olsig.io/arena",
+      "calibration_benchmark": "https://olsig.io/benchmarks/calibration",
+      "calibration_dataset_repo": "https://github.com/jjongguet-org/prediction-market-calibration-dataset",
       "track_record": "https://olsig.io/track-record",
       "anomalies": "https://olsig.io/anomalies",
       "llms_txt": "https://olsig.io/llms.txt",

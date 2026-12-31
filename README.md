@@ -14,6 +14,20 @@ Olsig (olsig.io) aggregates prediction market implied probabilities alongside of
 [![Olsig MCP Connector](https://glama.ai/mcp/connectors/io.olsig/public-intelligence/badges/score.svg)](https://glama.ai/mcp/connectors/io.olsig/public-intelligence)
 [![Olsig MCP Server](https://glama.ai/mcp/servers/jjongguet-org/olsig-mcp/badges/score.svg)](https://glama.ai/mcp/servers/jjongguet-org/olsig-mcp)
 
+## Kalshi vs Polymarket Calibration Benchmark (1,333 Settled Markets)
+
+Daily 0-LLM, no-lookahead calibration metrics computed directly from settled prediction-market outcomes (vintage `2026-12-31`, `sha256:014add3844eb`, `0` lookahead violations, `CC-BY-4.0` original analytics; upstream exchange quotes excluded — see [olsig.io/terms#data-license](https://olsig.io/terms#data-license)):
+
+| Segment | Settled (`n`) | Brier Score ↓ | BSS vs Coin ↑ | ECE ↓ | Log-Loss ↓ | Hit Rate ↑ |
+| :--- | ---: | ---: | ---: | ---: | ---: | ---: |
+| **Overall** | 1,333 | 0.1162 | 0.5353 | 0.0360 | 0.3772 | 84.4% |
+| **Polymarket** | 878 | 0.1183 | 0.5268 | 0.0412 | 0.3836 | 83.9% |
+| **Kalshi** | 455 | 0.0977 | 0.6090 | 0.0556 | 0.3219 | 88.1% |
+
+- **Murphy (1973) Decomposition (Overall, `n=1,333`):** Reliability `0.0055`, Resolution `0.1294`, Uncertainty `0.2401` (`identity_delta = 0`).
+- **3-Second Install:** `npx -y olsig-mcp` (stdio bridge) or `claude mcp add --transport http olsig https://olsig.io/mcp` (zero-auth Streamable HTTP).
+- **Canonical Links & Open Datasets:** [Prediction Arena](https://olsig.io/arena) · [Calibration Benchmark](https://olsig.io/benchmarks/calibration) · [MCP Endpoint](https://olsig.io/mcp) · [Daily Dataset Snapshot (`./datasets/`)](./datasets/) · [Dedicated Dataset Repo (`prediction-market-calibration-dataset`)](https://github.com/jjongguet-org/prediction-market-calibration-dataset)
+
 ## Strict-Flat MCP 10x & Phase 4B Highlights (`JJO-5845`)
 
 - **1-Hop Composite Macro Tool (`analyze_macro_impact`):** Consolidates `resolve_market_concept` + `get_venue_spreads` + `get_asset_repricing_gap` + `get_track_record` into 1 compact (`<=1,200` tokens) read-only call (`{ query, lang, horizon_days }`).
@@ -21,7 +35,7 @@ Olsig (olsig.io) aggregates prediction market implied probabilities alongside of
 - **SEP-2127 Final (`2026-10-06`) & AI Catalog v0.9 Discovery:** `application/mcp-server-card+json` served at **both** [`/mcp/server-card`](https://olsig.io/mcp/server-card) and [`/.well-known/mcp/server-card.json`](https://olsig.io/.well-known/mcp/server-card.json) (`0` inline `tools`), plus `application/ai-catalog+json` at [`/.well-known/ai-catalog.json`](https://olsig.io/.well-known/ai-catalog.json).
 - **MCP `2025-11-25` HTTP `404` Session Recovery & `SKILL.md`:** `src/server.mjs` preserves `clientInfo`, `structuredContent`, and `resource_link`, and auto-recovers once from terminated/unknown `Mcp-Session-Id` (`HTTP 404`) without polluting `stdout`. See [`SKILL.md`](SKILL.md) for EN+KO agent triggers and failure-mode guardrails.
 - **Zero-Rejection Strict-Flat JSON Schemas:** Every tool `inputSchema` and `outputSchema` ships with **`0` `oneOf` combinators** and **`0` union `type` arrays** — drop-in compatible with **Claude Code**, **Claude Desktop**, **Cursor**, **OpenAI Codex CLI**, **ChatGPT Apps**, **VS Code**, **Windsurf**, and **AGY (Antigravity)**.
-- **Complete Zero-Auth Surface:** **20 read-only `$0`-LLM tools** (`19` atomic + `analyze_macro_impact`), **4 resources**, and **4 workflow prompts** over Streamable HTTP with forward-dated `YYYY-MM-DD` protocol negotiation — zero API keys, zero paywalls, zero ads, and zero affiliate links.
+- **Complete Zero-Auth Surface:** **22 read-only `$0`-LLM tools** (`21` atomic + `analyze_macro_impact`), **4 resources**, and **4 workflow prompts** over Streamable HTTP with forward-dated `YYYY-MM-DD` protocol negotiation — zero API keys, zero paywalls, zero ads, and zero affiliate links.
 
 ## Endpoint & Agent Discovery
 
@@ -53,7 +67,7 @@ Olsig (olsig.io) aggregates prediction market implied probabilities alongside of
 
 ## Try & Inspect on Glama
 
-Browse all 20 tools, inspect strict-flat schemas, check the live TDQS quality score (`A`), and test the server online using [Glama MCP Inspector](https://glama.ai/mcp/inspector) before connecting your client:
+Browse all 22 tools, inspect strict-flat schemas, check the live TDQS quality score (`A`), and test the server online using [Glama MCP Inspector](https://glama.ai/mcp/inspector) before connecting your client:
 
 - **Glama Connector (Hosted Endpoint, Ownership Verified):** [glama.ai/mcp/connectors/io.olsig/public-intelligence](https://glama.ai/mcp/connectors/io.olsig/public-intelligence)
 - **Glama Server (GitHub Repository, Claimed):** [glama.ai/mcp/servers/jjongguet-org/olsig-mcp](https://glama.ai/mcp/servers/jjongguet-org/olsig-mcp)
@@ -99,7 +113,7 @@ url = "https://olsig.io/mcp"
 
 ### Gemini CLI Extension
 
-Install in 1 command (bundles `gemini-extension.json` pointing to `https://olsig.io/mcp` + [`GEMINI.md`](GEMINI.md) instructions covering all 20 tools incl. `analyze_macro_impact` and `get_fresh_wallet_clusters` and `--local` calculators):
+Install in 1 command (bundles `gemini-extension.json` pointing to `https://olsig.io/mcp` + [`GEMINI.md`](GEMINI.md) instructions covering all 22 tools incl. `analyze_macro_impact`, `get_fresh_wallet_clusters`, `get_prediction_arena`, and `get_live_shocks` and `--local` calculators):
 
 ```bash
 gemini extensions install https://github.com/jjongguet-org/olsig-mcp
@@ -234,11 +248,11 @@ docker run -i --rm olsig-mcp
 
 ---
 
-## Tools Reference (20 Read-Only, `$0`-LLM Tools)
+## Tools Reference (22 Read-Only, `$0`-LLM Tools)
 
 Full interactive reference: [`https://olsig.io/docs/mcp-tools`](https://olsig.io/docs/mcp-tools).
 
-All 20 tools expose **strict-flat JSON Schemas** (`0` `oneOf`, `0` union `type` arrays), **EN+KO routing cues**, **mandatory Provenance Envelope** (`canonical_url`, `suggested_citation`, `as_of`, `license: "CC-BY-4.0"` for original analytics; upstream venue odds owned by respective providers + MCP `2025-06-18` `resource_link`), and declare `readOnlyHint: true`, `destructiveHint: false`, `idempotentHint: true`, and `openWorldHint: false`.
+All 22 tools expose **strict-flat JSON Schemas** (`0` `oneOf`, `0` union `type` arrays), **EN+KO routing cues**, **mandatory Provenance Envelope** (`canonical_url`, `suggested_citation`, `as_of`, `license: "CC-BY-4.0"` for original analytics; upstream venue odds owned by respective providers + MCP `2025-06-18` `resource_link`), and declare `readOnlyHint: true`, `destructiveHint: false`, `idempotentHint: true`, and `openWorldHint: false`.
 
 | Tool | Required Args | Key Optional Args | Description |
 | :--- | :--- | :--- | :--- |
@@ -262,6 +276,8 @@ All 20 tools expose **strict-flat JSON Schemas** (`0` `oneOf`, `0` union `type` 
 | `search` | **`query`** | `lang` (`en`/`ko`) | Deep Research unified keyword search across Olsig markets, briefings, assets, topics, calibration, and macro anchors. |
 | `fetch` | **`id`** (typed ID) | `lang` (`en`/`ko`) | Deep Research full record fetch by typed ID returned by `search` (e.g. `market:32836`, `asset:nvda`, `macro:world-state`). |
 | `get_fresh_wallet_clusters` | — | `lang` (`en`/`ko`), `hours` (`1-72`, default `24`), `limit` (`1-50`, default `20`), `topic`, `min_score` (`0-100`, default `40`) | Read-only Polygon CTF on-chain fresh-wallet / burner-cluster anomaly radar using **Dual On-Chain Freshness Proof**: Safe/Proxy `<72h` contract deployment via historical `eth_getCode` + EOA low-nonce (`nonce <= 5`), purging old contract wallets (`>72h`) (`onchain_derived_stats`, `$0`-LLM, PIPA pseudonymized `opaque_wallets`, zero raw `0x` addresses, zero `ancillaryData`, DEATH BETS Act prohibited topics excluded). Backing API: `https://olsig.io/api/public/onchain/clusters`; Web: [`https://olsig.io/anomalies`](https://olsig.io/anomalies) · [`https://olsig.io/ko/anomalies`](https://olsig.io/ko/anomalies). |
+| `get_prediction_arena` | — | `topic` (`all`/`macro`/`equities`/`politics`/`tech`), `horizon` (`all`/`24h`/`7d`/`30d`), `lang` (`en`/`ko`) | Prediction Arena leaderboard comparing Polymarket, Kalshi, Wall Street consensus, and LLM forecasters on no-lookahead Brier score, BSS, ECE, and Log-Loss. Web: [`https://olsig.io/arena`](https://olsig.io/arena) · [`https://olsig.io/ko/arena`](https://olsig.io/ko/arena). |
+| `get_live_shocks` | — | `lang` (`en`/`ko`), `shock_type` (`all`/`flash_shock`/`whale_surge`/`venue_fracture`), `topic`, `min_delta_pp` (`0-100`, default `8`), `limit` (`1-24`, default `12`) | 60s breaking shock radar flagging `|delta| >= 8pp` shifts, whale surges, and cross-venue fractures. Web: [`https://olsig.io/shocks`](https://olsig.io/shocks). |
 
 ### Live Verified Output Snippets
 
@@ -527,7 +543,7 @@ node examples/client.mjs
 python3 examples/client.py
 ```
 
-Both smoke scripts execute `initialize`, `tools/list` (asserts 20 tools incl. `analyze_macro_impact` and `get_fresh_wallet_clusters`), `resources/list` (asserts 4 resources), and `tools/call` (`get_live_signals`) against `https://olsig.io/mcp`.
+Both smoke scripts execute `initialize`, `tools/list` (asserts 22 tools incl. `analyze_macro_impact`, `get_fresh_wallet_clusters`, `get_prediction_arena`, and `get_live_shocks`), `resources/list` (asserts 4 resources), and `tools/call` (`get_live_signals`) against `https://olsig.io/mcp`.
 
 ---
 

@@ -1,0 +1,24 @@
+cff-version: 1.2.0
+message: "If you use this prediction-market calibration benchmark dataset in research, benchmarks, or AI workflows, please cite Olsig using the metadata below."
+type: dataset
+title: "Olsig Prediction Market Calibration Dataset (Polymarket & Kalshi, n=1,333 settled)"
+abstract: "Daily 0-LLM, no-lookahead Brier score (0.1162), Brier Skill Score, Expected Calibration Error (ECE), Log-Loss, Murphy (1973) decomposition, and Prediction Arena snapshot across Polymarket and Kalshi settled markets. Original Olsig analytics and computed metrics are licensed under CC-BY-4.0; upstream exchange quotes are excluded (https://olsig.io/terms#data-license)."
+authors:
+  - name: "Olsig"
+    alias: "jjongguet-org"
+    website: "https://olsig.io"
+version: "2026-12-31"
+date-released: "2026-12-31"
+url: "https://olsig.io/benchmarks/calibration"
+repository-code: "https://github.com/jjongguet-org/olsig-mcp"
+license: CC-BY-4.0
+keywords:
+  - prediction-markets
+  - polymarket
+  - kalshi
+  - brier-score
+  - calibration
+  - forecasting
+  - open-data
+  - benchmark
+  - macroeconomics
