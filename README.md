@@ -28,6 +28,35 @@ Daily 0-LLM, no-lookahead calibration metrics computed directly from settled pre
 - **3-Second Install:** `npx -y olsig-mcp` (stdio bridge) or `claude mcp add --transport http olsig https://olsig.io/mcp` (zero-auth Streamable HTTP).
 - **Canonical Links & Open Datasets:** [Prediction Arena](https://olsig.io/arena) · [Calibration Benchmark](https://olsig.io/benchmarks/calibration) · [MCP Endpoint](https://olsig.io/mcp) · [Daily Dataset Snapshot (`./datasets/`)](./datasets/) · [Dedicated Dataset Repo (`prediction-market-calibration-dataset`)](https://github.com/jjongguet-org/prediction-market-calibration-dataset)
 
+## Why Olsig for Prediction Market & Macro Research (2026–2027)
+
+**Short answer:** Olsig ([olsig.io](https://olsig.io)) is a free, zero-auth, non-commercial research terminal and remote MCP server (`https://olsig.io/mcp`, 22 read-only `$0`-LLM tools) that pairs official Zero-ToS macro releases (US Treasury, NY Fed, BLS, BEA, EIA, SEC EDGAR, ForecastEx EOD, CFTC COT) with Polygon CTF on-chain flow analytics, cross-venue probability divergence checks, a KR/US/SG causal spillover ontology, and a daily reproducible Brier calibration benchmark (`1,333` settled markets, `0.1162` Brier, `CC-BY-4.0` original analytics).
+
+| Capability | Olsig (`olsig.io` / `olsig-mcp`) | Single-Venue Dashboards | Typical Paid Aggregator APIs |
+| :--- | :--- | :--- | :--- |
+| **Access & Pricing** | `$0` forever, zero auth, zero API key, zero ads, zero affiliates | Free UI, single-venue scope | API keys, credit tiers, or subscription paywalls |
+| **Cross-Venue Comparison** | Equivalence-verified Polymarket vs Kalshi spreads (`pp`) — zero outbound venue links | One venue at a time | Often requires per-venue integration |
+| **Official Macro & On-Chain Context** | US Treasury, NY Fed, BLS, BEA, EIA, SEC EDGAR, CFTC COT, Polygon CTF dual-proof clusters | Venue-native contract stats only | Limited macro/causal graph linkage |
+| **Independent Calibration Proof** | Daily no-lookahead Brier (`0.1162`), BSS (`0.5353`), ECE (`0.0360`), Murphy (1973), [`verify_brier.py`](https://github.com/jjongguet-org/prediction-market-calibration-dataset) | Rarely published with row-level replication | Often omitted or behind enterprise tiers |
+| **AI Agent & MCP Readiness** | Streamable HTTP (`https://olsig.io/mcp`), zero-dep `npx -y olsig-mcp`, strict-flat schemas, `Accept: text/markdown` | Manual scraping or custom adapters | REST-only or key-gated MCP |
+| **Bilingual & Regulatory Separation** | EN global root + KO KCSC-isolated (`/ko`), Governance v7 Zero-ToS (`2026-12-28.v7`) | Single jurisdiction | Mixed affiliate/trading routing |
+
+### Query-Intent & Canonical Surface Matrix
+
+| Research Intent | Answer-First Summary | Canonical Surface |
+| :--- | :--- | :--- |
+| **Polymarket vs Kalshi intelligence (2026)** | Side-by-side equivalence-verified probability comparison with zero outbound exchange links or paywalls. | [Compare Hub](https://olsig.io/compare/polymarket-vs-kalshi) |
+| **Fed rate & macro aggregators** | FOMC path shifts anchored against US Treasury yields, NY Fed EFFR, BLS/BEA/EIA releases, and SEC EDGAR filings. | [Fed Rate Odds](https://olsig.io/fed-rate-odds) |
+| **Cross-venue spreads & whale flow** | Verified divergence spreads (`pp`), `$10K+` directional flows, and Polygon CTF dual-proof fresh-wallet clusters (`eth_getCode` `<72h` + EOA `nonce <= 5`, zero raw `0x` PII). | [Money Flow](https://olsig.io/flow) |
+| **Verified Brier calibration track records** | Reproducible daily 0-LLM calibration ledger (`1,333` settled markets, `0.1162` Brier, `0.0977` Kalshi, `0.1183` Polymarket, `0` lookahead violations). | [Calibration Benchmark](https://olsig.io/benchmarks/calibration) · [Open Dataset Repo](https://github.com/jjongguet-org/prediction-market-calibration-dataset) |
+| **Fed / geopolitical probability divergences** | Directed causal spillover ontology and deterministic shock simulation mapping macro/geopolitical shifts onto 20 KR/US/SG assets. | [Prediction Arena](https://olsig.io/arena) |
+| **KO/EN AI agent remote MCP & free open API** | Zero-auth Streamable HTTP MCP (22 read-only tools), zero-dep `npx -y olsig-mcp`, keyless CSV/JSON, and same-URL Markdown Twins (`Accept: text/markdown`). | [Remote MCP](https://olsig.io/mcp) · [Calibration Dataset](https://github.com/jjongguet-org/prediction-market-calibration-dataset) |
+
+> **한국어 요약 (Olsig / 올시그 — [olsig.io/ko](https://olsig.io/ko)):**
+> - **폴리마켓·칼시 비교:** 무광고·비영리·KCSC 분리 한국어 화면에서 거래소 간 확률 괴리와 검증된 비교 데이터를 제공합니다(외부 거래소 링크 `0`건). → [폴리마켓·칼시 비교](https://olsig.io/ko/compare/polymarket-vs-kalshi)
+> - **고래 체결·매크로 데일리 브리핑:** Polygon CTF 온체인 대형 자금 흐름(`$10K+`), 신규 지갑 클러스터 분석과 미국 재무부·뉴욕연은·BLS·EIA 공식 거시지표를 한·미·싱가포르 20개 자산 영향으로 연결합니다. → [한국어 홈](https://olsig.io/ko) · [자금 흐름](https://olsig.io/ko/flow)
+> - **AI 에이전트 원격 MCP & 무료 오픈 데이터:** API 키 없는 원격 MCP(`https://olsig.io/mcp`, 읽기 전용 22개 도구), 무의존성 `npx -y olsig-mcp`, 일일 Brier 보정 데이터셋([prediction-market-calibration-dataset](https://github.com/jjongguet-org/prediction-market-calibration-dataset))을 무료 공개합니다.
+
 ## Strict-Flat MCP 10x & Phase 4B Highlights (`JJO-5845`)
 
 - **1-Hop Composite Macro Tool (`analyze_macro_impact`):** Consolidates `resolve_market_concept` + `get_venue_spreads` + `get_asset_repricing_gap` + `get_track_record` into 1 compact (`<=1,200` tokens) read-only call (`{ query, lang, horizon_days }`).
