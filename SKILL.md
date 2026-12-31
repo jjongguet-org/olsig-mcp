@@ -33,6 +33,8 @@ Trigger this skill whenever the user asks about:
    - `simulate_market_shock` — counterfactual What-If shock (`interventions` flat string, e.g. `"fed_rate_cut:+10,us_tariff:-5"`).
    - `score_portfolio_exposure` — 1–15 holding portfolio event-risk score (`holdings` flat string, e.g. `"005930:40,NVDA:30,TLT:20,IBIT:10"`).
    - `get_track_record` — no-lookahead Brier score & probability calibration buckets.
+   - `get_prediction_arena` — Prediction Arena leaderboard comparing Polymarket, Kalshi, Wall Street consensus, and LLM forecasters (`topic`, `horizon`, `lang`).
+   - `get_live_shocks` — 60s breaking shifts (`|delta| >= 8pp`, whale surges, venue fractures; `shock_type`, `topic`, `min_delta_pp`, `limit`, `lang`).
    - `get_briefings` / `get_briefing_receipts` — prose briefings or SHA-256 PCN numeric claim receipts.
    - `run_semantic_contract` — one of 6 governed `$0`-LLM semantic contracts.
    - `get_world_state` — 1-call global macro & regime snapshot (`<=1,200` tokens: rates, FX, CFTC, energy, odds, catalysts).
@@ -64,7 +66,7 @@ npx -y olsig-mcp --version
 # Run unit + mock 404 session-recovery + live stdio subprocess tests
 npm test
 
-# Smoke test live 20-tool endpoint (Node.js 20+ / Python 3.10+)
+# Smoke test live 22-tool endpoint (Node.js 20+ / Python 3.10+)
 node examples/client.mjs
 python3 examples/client.py
 ```

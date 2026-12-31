@@ -34,15 +34,15 @@ async function main() {
   const init = await rpc(1, "initialize", {
     protocolVersion: "2025-03-26",
     capabilities: {},
-    clientInfo: { name: "olsig-mcp-example-mjs", version: "1.4.0" },
+    clientInfo: { name: "olsig-mcp-example-mjs", version: "1.5.0" },
   });
   console.log("initialize:", init.serverInfo?.name, init.serverInfo?.version, init.protocolVersion);
 
   const toolsResult = await rpc(2, "tools/list");
   const toolNames = (toolsResult.tools || []).map((t) => t.name);
   console.log(`tools/list (${toolNames.length}):`, toolNames.join(", "));
-  if (toolNames.length !== 20) {
-    throw new Error(`Expected 20 tools, got ${toolNames.length}`);
+  if (toolNames.length !== 22) {
+    throw new Error(`Expected 22 tools, got ${toolNames.length}`);
   }
   if (!toolNames.includes("analyze_macro_impact")) {
     throw new Error("Expected composite tool analyze_macro_impact");

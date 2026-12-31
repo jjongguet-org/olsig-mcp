@@ -1,0 +1,76 @@
+{
+  "schema_version": "olsig.calibration-dataset-manifest/v1",
+  "license": "CC-BY-4.0",
+  "license_url": "https://creativecommons.org/licenses/by/4.0/",
+  "terms_url": "https://olsig.io/terms#data-license",
+  "governance_policy_version": "2026-12-28.v7",
+  "as_of": "2026-12-31T13:30:55.000Z",
+  "week_label": "2026-W53",
+  "calibration_vintage": {
+    "id": "2026-12-31",
+    "anchor": "vintage-2026-12-31",
+    "hash": "sha256:014add3844eb",
+    "url": "https://olsig.io/benchmarks/calibration#vintage-2026-12-31"
+  },
+  "arena_vintage": {
+    "id": "2026-12-31",
+    "anchor": "arena-vintage-2026-12-31",
+    "hash": "sha256:c2c13b98e89b",
+    "url": "https://olsig.io/arena#arena-vintage-2026-12-31"
+  },
+  "summary": {
+    "n_settled": 1333,
+    "unique_events": 4340,
+    "brier_score": 0.1162,
+    "brier_skill_vs_coin": 0.5353,
+    "ece": 0.036,
+    "log_loss": 0.3772,
+    "hit_rate": 0.8438,
+    "lookahead_violations": 0
+  },
+  "verify_brier": {
+    "n_settled": 100,
+    "brier_score": 0.066587,
+    "ece": 0.091435,
+    "row_mismatch_count": 0,
+    "verified": true
+  },
+  "governance_checks": {
+    "zero_venue_urls": true,
+    "zero_prohibited_fields": true,
+    "zero_raw_eth_wallets": true,
+    "checked_files": 7
+  },
+  "source_urls": {
+    "calibration_json": "https://olsig.io/api/public/benchmarks/calibration.json?lang=en",
+    "calibration_csv": "https://olsig.io/api/public/benchmarks/calibration.csv?lang=en",
+    "track_record_csv": "https://olsig.io/api/public/track-record.csv?lang=en",
+    "arena_json": "https://olsig.io/api/public/arena?lang=en",
+    "arena_csv": "https://olsig.io/api/public/arena.csv?lang=en"
+  },
+  "files": {
+    "latest/arena.csv": {
+      "sha256": "ef4b911175ae28e5359df55c2d92053a146b0ec1c482039c6e7d4b06950cf847",
+      "bytes": 1110,
+      "rows": 6
+    },
+    "latest/arena.json": {
+      "sha256": "a84f592a4a9ec25dba5d3bb72af14697cd357cfd09dbfa8c9d1378b5572288eb",
+      "bytes": 4425
+    },
+    "latest/calibration.csv": {
+      "sha256": "42687777cf4fcddd4214e3de8c216d3971e869a846cd5d01899a85356bcf65be",
+      "bytes": 5956,
+      "rows": 41
+    },
+    "latest/calibration.json": {
+      "sha256": "c1f4ad5e37a6ee0a1013cd2362064b6948dbdd5f810c0623a048ff412eb34c1f",
+      "bytes": 13444
+    },
+    "latest/track_record.csv": {
+      "sha256": "40e9b92f587f2dfdcca7edf788945172709eeddce6dceb1b75fc1a90f51657f0",
+      "bytes": 24402,
+      "rows": 100
+    }
+  }
+}

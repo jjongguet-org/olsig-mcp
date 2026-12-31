@@ -373,7 +373,7 @@ test("createLocalStdioServer runs full MCP protocol with globalThis.fetch poison
   }
 });
 
-test("CLI subprocess: --local works offline, rejects --local --endpoint, --version and --help match v1.4.0", async () => {
+test("CLI subprocess: --local works offline, rejects --local --endpoint, --version and --help match v1.5.0", async () => {
   const pkg = JSON.parse(fs.readFileSync(path.join(REPO_ROOT, "package.json"), "utf8"));
 
   async function runCli(args, stdinLines = [], envExtra = {}) {

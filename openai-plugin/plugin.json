@@ -1,7 +1,7 @@
 {
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "olsig-prediction-markets",
-  "version": "1.4.0",
+  "version": "1.5.0",
   "description": "Zero-ToS macro catalysts (SEC EDGAR, 2027 FOMC/CPI/NFP/PCE/BOK/EIA), ForecastEx EOD, CFTC COT, Polygon CTF flows, non-commercial aggregate hyperliquid_perps & deribit_dvol, causal spillovers, and Brier calibration.",
   "author": {
     "name": "Olsig",
@@ -110,7 +110,7 @@
         "commerce_description": "Olsig is a free, zero-ad, read-only public market research service. It does not sell products, accept payments, or place trades."
       },
       "publication": {
-        "release_notes": "v1.4.0 portable Agent Plugins release connecting ChatGPT and Codex to Olsig's free, zero-auth, read-only https://olsig.io/mcp server (20 tools including analyze_macro_impact, get_world_state, get_macro_calendar, get_yield_curve, Deep Research search/fetch, and get_fresh_wallet_clusters) aligned with 3-tier Governance v7 + Non-Commercial Grey-Zone SSOT: Tier 1 Zero-ToS SEC EDGAR 10-bellwether filings & 2027 FOMC/CPI/NFP/PCE/BOK/EIA macro catalysts (/api/public/catalysts), implied macro distributions (/api/public/distributions for FOMC/CPI derived series), ForecastEx EOD, CFTC COT, and Polygon CTF on-chain flows & fresh-wallet clusters; Tier 2 non-commercial aggregate derived hyperliquid_perps (OI/volume/funding) and deribit_dvol (BTC/ETH 30d DVOL term slope/skew) with zero venue links or raw mirrors; Tier 3 HIP-4 and unlicensed intraday venue/macro feeds permanently denied. Attribution-required (https://olsig.io/terms#data-license), contact hello@olsig.io."
+        "release_notes": "v1.5.0 portable Agent Plugins release connecting ChatGPT and Codex to Olsig's free, zero-auth, read-only https://olsig.io/mcp server (22 tools including analyze_macro_impact, get_world_state, get_macro_calendar, get_yield_curve, Deep Research search/fetch, get_fresh_wallet_clusters, get_prediction_arena, and get_live_shocks) plus daily 0-LLM attribution-required calibration dataset snapshots (datasets/ and prediction-market-calibration-dataset), aligned with 3-tier Governance v7 + Non-Commercial Grey-Zone SSOT: Tier 1 Zero-ToS SEC EDGAR 10-bellwether filings & 2027 FOMC/CPI/NFP/PCE/BOK/EIA macro catalysts (/api/public/catalysts), implied macro distributions (/api/public/distributions for FOMC/CPI derived series), ForecastEx EOD, CFTC COT, and Polygon CTF on-chain flows & fresh-wallet clusters; Tier 2 non-commercial aggregate derived hyperliquid_perps (OI/volume/funding) and deribit_dvol (BTC/ETH 30d DVOL term slope/skew) with zero venue links or raw mirrors; Tier 3 HIP-4 and unlicensed intraday venue/macro feeds permanently denied. Attribution-required (https://olsig.io/terms#data-license), contact hello@olsig.io."
       }
     }
   }

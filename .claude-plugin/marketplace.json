@@ -1,7 +1,7 @@
 {
   "$schema": "https://anthropic.com/claude-code/marketplace.schema.json",
   "name": "olsig-mcp",
-  "version": "1.4.0",
+  "version": "1.5.0",
   "description": "Free, zero-auth Olsig Public Intelligence MCP plugin (https://olsig.io/mcp) and agent skill for Zero-ToS macro catalysts (SEC EDGAR, 2027 FOMC/CPI/NFP/PCE/BOK/EIA), ForecastEx EOD, CFTC COT, Polygon CTF flows, non-commercial aggregate hyperliquid_perps & deribit_dvol, KR/US/SG macro spillovers, and Brier calibration.",
   "owner": {
     "name": "jjongguet-org",
@@ -12,9 +12,9 @@
       "name": "olsig",
       "source": "./",
       "strict": false,
-      "version": "1.4.0",
+      "version": "1.5.0",
       "category": "finance",
-      "description": "Connect Claude Code to Olsig's 20 read-only $0-LLM prediction market MCP tools (incl. analyze_macro_impact and get_fresh_wallet_clusters) with EN+KO routing skill and mandatory CC-BY-4.0 provenance (original analytics; upstream odds owned by respective venues).",
+      "description": "Connect Claude Code to Olsig's 22 read-only $0-LLM prediction market MCP tools (incl. analyze_macro_impact, get_fresh_wallet_clusters, get_prediction_arena, and get_live_shocks) with EN+KO routing skill and mandatory CC-BY-4.0 provenance (original analytics; upstream odds owned by respective venues).",
       "skills": [
         "./SKILL.md"
       ],

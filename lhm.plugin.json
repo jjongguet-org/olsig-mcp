@@ -2954,7 +2954,296 @@
         "idempotentHint": true,
         "openWorldHint": false
       }
+    },
+    {
+      "name": "get_prediction_arena",
+      "description": "Use when comparing Polymarket, Kalshi, Wall Street & LLM Brier/Elo leaderboard. / 사용 시점: 예측시장·월가·LLM 아레나 비교. / Do NOT use when raw claims (get_track_record).",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "topic": {
+            "type": "string",
+            "enum": [
+              "all",
+              "macro",
+              "equities",
+              "politics",
+              "tech"
+            ],
+            "default": "all",
+            "description": "Optional arena topic slice (all, macro, equities, politics, tech)."
+          },
+          "horizon": {
+            "type": "string",
+            "enum": [
+              "all",
+              "24h",
+              "7d",
+              "30d"
+            ],
+            "default": "all",
+            "description": "Optional forecast horizon slice (all, 24h, 7d, 30d)."
+          },
+          "lang": {
+            "type": "string",
+            "enum": [
+              "en",
+              "ko"
+            ],
+            "default": "en",
+            "description": "Jurisdiction surface language (en=US/global, ko=KR KCSC resilient)."
+          }
+        },
+        "additionalProperties": false
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "schema_version": {
+            "type": "string"
+          },
+          "topic": {
+            "type": "string"
+          },
+          "horizon": {
+            "type": "string"
+          },
+          "lang": {
+            "type": "string"
+          },
+          "surface_profile": {
+            "type": "string"
+          },
+          "governance_policy_version": {
+            "type": "string"
+          },
+          "competitors": {
+            "type": "array",
+            "items": {
+              "type": "object"
+            }
+          },
+          "leaderboard": {
+            "type": "array",
+            "items": {
+              "type": "object"
+            }
+          },
+          "summary": {
+            "type": "object"
+          },
+          "open_forecasts": {
+            "type": "array",
+            "items": {
+              "type": "object"
+            }
+          },
+          "vintage": {
+            "type": "object"
+          },
+          "disclaimer": {
+            "type": "string"
+          },
+          "canonical_url": {
+            "type": "string"
+          },
+          "deep_link_url": {
+            "type": "string"
+          },
+          "og_chart_url": {
+            "type": "string"
+          },
+          "suggested_citation": {
+            "type": "string"
+          },
+          "as_of": {
+            "type": "string"
+          },
+          "license": {
+            "type": "string"
+          },
+          "badge_url": {
+            "type": "string"
+          },
+          "citation_url": {
+            "type": "string"
+          },
+          "markdown_citation": {
+            "type": "string"
+          },
+          "source_attribution": {
+            "type": "string"
+          },
+          "_provenance": {
+            "type": "object"
+          }
+        },
+        "required": [
+          "competitors",
+          "canonical_url",
+          "deep_link_url",
+          "og_chart_url",
+          "suggested_citation",
+          "as_of",
+          "license",
+          "citation_url",
+          "source_attribution",
+          "_provenance"
+        ],
+        "additionalProperties": true
+      },
+      "annotations": {
+        "title": "Get Prediction Arena Leaderboard",
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "get_live_shocks",
+      "description": "Use when tracking 60s breaking shocks (|delta|>=8pp, whale surges, fractures). / 사용 시점: 60초 급변·큰손 충격 조회. / Do NOT use when full lists (get_live_signals).",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "lang": {
+            "type": "string",
+            "enum": [
+              "en",
+              "ko"
+            ],
+            "default": "en",
+            "description": "Jurisdiction surface language (en=US/global, ko=KR KCSC resilient)."
+          },
+          "shock_type": {
+            "type": "string",
+            "enum": [
+              "all",
+              "flash_shock",
+              "whale_surge",
+              "venue_fracture"
+            ],
+            "default": "all",
+            "description": "Optional shock classification filter (all, flash_shock, whale_surge, venue_fracture)."
+          },
+          "topic": {
+            "type": "string",
+            "maxLength": 40,
+            "description": "Optional topic/sector filter (e.g. macro, policy, crypto, geopolitics)."
+          },
+          "min_delta_pp": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 100,
+            "default": 8,
+            "description": "Minimum absolute probability shift in percentage points (0-100, default 8)."
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 24,
+            "default": 12,
+            "description": "Maximum breaking shocks to return (1-24, default 12)."
+          }
+        },
+        "additionalProperties": false
+      },
+      "outputSchema": {
+        "type": "object",
+        "properties": {
+          "brand": {
+            "type": "string"
+          },
+          "governance_policy_version": {
+            "type": "string"
+          },
+          "lang": {
+            "type": "string"
+          },
+          "surface_profile": {
+            "type": "string"
+          },
+          "window_sec": {
+            "type": "integer"
+          },
+          "derived_from_signals": {
+            "type": "boolean"
+          },
+          "generated_at": {
+            "type": "string"
+          },
+          "count": {
+            "type": "integer"
+          },
+          "summary": {
+            "type": "object"
+          },
+          "shocks": {
+            "type": "array",
+            "items": {
+              "type": "object"
+            }
+          },
+          "disclaimer": {
+            "type": "string"
+          },
+          "canonical_url": {
+            "type": "string"
+          },
+          "deep_link_url": {
+            "type": "string"
+          },
+          "og_chart_url": {
+            "type": "string"
+          },
+          "suggested_citation": {
+            "type": "string"
+          },
+          "as_of": {
+            "type": "string"
+          },
+          "license": {
+            "type": "string"
+          },
+          "badge_url": {
+            "type": "string"
+          },
+          "citation_url": {
+            "type": "string"
+          },
+          "markdown_citation": {
+            "type": "string"
+          },
+          "source_attribution": {
+            "type": "string"
+          },
+          "_provenance": {
+            "type": "object"
+          }
+        },
+        "required": [
+          "count",
+          "shocks",
+          "canonical_url",
+          "deep_link_url",
+          "og_chart_url",
+          "suggested_citation",
+          "as_of",
+          "license",
+          "citation_url",
+          "source_attribution",
+          "_provenance"
+        ],
+        "additionalProperties": true
+      },
+      "annotations": {
+        "title": "Get Live Breaking Shocks",
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": false
+      }
     }
   ],
-  "version": "1.4.0"
+  "version": "1.5.0"
 }

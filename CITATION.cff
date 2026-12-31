@@ -7,8 +7,8 @@ authors:
   - name: "Olsig"
     alias: "jjongguet-org"
     website: "https://olsig.io"
-version: "1.4.0"
-date-released: "2026-12-29"
+version: "1.5.0"
+date-released: "2026-12-31"
 url: "https://olsig.io"
 repository-code: "https://github.com/jjongguet-org/olsig-mcp"
 license: MIT
@@ -19,4 +19,6 @@ keywords:
   - model-context-protocol
   - mcp
   - brier-calibration
+  - calibration-dataset
+  - prediction-arena
   - macro-intelligence

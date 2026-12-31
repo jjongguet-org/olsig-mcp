@@ -11,7 +11,7 @@
 import { createLocalStdioServer } from "../src/local-calculators.mjs";
 import { DEFAULT_ENDPOINT, createStdioBridge } from "../src/server.mjs";
 
-const VERSION = "1.4.0";
+const VERSION = "1.5.0";
 
 function printHelp() {
   process.stderr.write(

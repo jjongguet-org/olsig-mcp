@@ -8,7 +8,7 @@ Full reference: https://olsig.io/docs/mcp-tools
 
 - For multi-hop questions combining **Zero-ToS macro, on-chain & derived derivatives signals** and **macro impact analysis** (policy rates, inflation, tariffs, FX, equities, crypto, venue spreads, repricing gaps, and calibration), call **`analyze_macro_impact`** FIRST (`{ query, lang, horizon_days }`, compact `<=1,200` tokens).
 
-## All 20 Hosted Tools (`https://olsig.io/mcp`)
+## All 22 Hosted Tools (`https://olsig.io/mcp`)
 
 1. `analyze_macro_impact` — 1-hop composite macro impact synthesis (Zero-ToS signals, matched venue spreads, repricing gap, and Brier calibration).
 2. `resolve_market_concept` — Map a ticker, entity, or macro theme to causal ontology nodes, active markets, and impacted assets.
@@ -30,6 +30,8 @@ Full reference: https://olsig.io/docs/mcp-tools
 18. `search` — Deep Research unified keyword search across Olsig markets, briefings, assets, topics, calibration, and macro anchors (`query`, `lang`).
 19. `fetch` — Deep Research full record fetch by typed ID returned by `search` (`id`, `lang`).
 20. `get_fresh_wallet_clusters` — Polygon CTF on-chain fresh-wallet / burner-cluster anomaly radar using **Dual On-Chain Freshness Proof**: Safe/Proxy `<72h` contract deployment via historical `eth_getCode` + EOA low-nonce (`nonce <= 5`), purging old contract wallets (`>72h`) (`onchain_derived_stats`, `$0`-LLM, PIPA pseudonymized `opaque_wallets`, zero raw `0x` addresses, zero `ancillaryData`, DEATH BETS Act prohibited topics excluded; `lang`, `hours` `1..72`, `limit` `1..50`, `topic`, `min_score` `0..100`; REST `/api/public/onchain/clusters`, web `/anomalies`).
+21. `get_prediction_arena` — Compare Polymarket, Kalshi, Wall Street consensus, and LLM forecasters on no-lookahead Brier score, BSS, ECE, and Log-Loss (`topic`, `horizon`, `lang`; web `/arena`).
+22. `get_live_shocks` — Track 60s breaking shifts (`|delta| >= 8pp`, whale surges, venue fractures; `shock_type`, `topic`, `min_delta_pp`, `limit`, `lang`; web `/shocks`).
 
 ## Offline `--local` Mode (Zero Network)
 
