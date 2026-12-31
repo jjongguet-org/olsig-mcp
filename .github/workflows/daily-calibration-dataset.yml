@@ -7,6 +7,7 @@ on:
 
 permissions:
   contents: write
+  pull-requests: write
 
 concurrency:
   group: daily-calibration-dataset
@@ -42,7 +43,9 @@ jobs:
           print("verify_brier OK:", data["n_settled"], "settled rows")
           '
 
-      - name: Commit & push updated datasets snapshot if changed
+      - name: Push updated datasets snapshot to sync branch (respects main branch protection)
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
           git config user.name "github-actions[bot]"
@@ -53,5 +56,13 @@ jobs:
             exit 0
           fi
           AS_OF="$(python3 -c 'import json; m=json.load(open("datasets/latest/manifest.json", encoding="utf-8")); print(m.get("calibration_vintage",{}).get("id") or str(m.get("as_of",""))[:10])')"
+          SYNC_BRANCH="chore/daily-calibration-dataset"
+          git checkout -B "$SYNC_BRANCH"
           git commit -m "chore(datasets): sync daily 0-LLM calibration snapshot (${AS_OF})"
-          git push
+          git push --force origin "HEAD:refs/heads/${SYNC_BRANCH}"
+          if gh pr list --head "$SYNC_BRANCH" --state open --json number --jq 'length' | grep -qx '0'; then
+            gh pr create --base main --head "$SYNC_BRANCH" \
+              --title "chore(datasets): daily 0-LLM calibration snapshot (${AS_OF})" \
+              --body "Automated 0-LLM calibration & Arena dataset refresh (${AS_OF}). Passes verify_brier.py and Zero-ToS/Zero-PII checks." \
+              || echo "::notice::PR auto-creation disabled by repo policy; snapshot pushed to branch ${SYNC_BRANCH}."
+          fi
