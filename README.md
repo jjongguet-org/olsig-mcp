@@ -13,6 +13,8 @@ Olsig (olsig.io) aggregates prediction market implied probabilities alongside of
 [![Auth: None](https://img.shields.io/badge/Auth-None%20(Zero%20API%20Key)-16a34a.svg)](https://olsig.io/.well-known/mcp.json)
 [![Olsig MCP Connector](https://glama.ai/mcp/connectors/io.olsig/public-intelligence/badges/score.svg)](https://glama.ai/mcp/connectors/io.olsig/public-intelligence)
 [![Olsig MCP Server](https://glama.ai/mcp/servers/jjongguet-org/olsig-mcp/badges/score.svg)](https://glama.ai/mcp/servers/jjongguet-org/olsig-mcp)
+[![Indexed on TensorBlock MCP Index](https://mcp-index.tensorblock.co/v1/servers/github-jjongguet-org-olsig-mcp-e6db438e/badge.svg)](https://www.tensorblock.co/mcp/servers/github-jjongguet-org-olsig-mcp-e6db438e)
+
 
 ## Strict-Flat MCP 10x & Phase 4B Highlights (`JJO-5845`)
 
