@@ -1,7 +1,8 @@
-section,rank,forecaster_id,forecaster,type,topic,horizon,as_of,arena_elo,brier_score,brier_skill_vs_coin,ece,log_loss,n_settled,open_locked_n,status,commitment_sha256,vintage_hash,license,canonical_url
-leaderboard,1,kalshi,Kalshi,prediction_market,all,all,2026-12-31,,0.0977,0.609,0.0556,0.3219,455,0,settled,,sha256:c2c13b98e89b,CC-BY-4.0,https://olsig.io/arena
-leaderboard,2,polymarket,Polymarket,prediction_market,all,all,2026-12-31,,0.1182,0.5271,0.0418,0.3834,877,0,settled,,sha256:c2c13b98e89b,CC-BY-4.0,https://olsig.io/arena
-leaderboard,,wall_street,Wall Street (CME/Macro Consensus),institutional_consensus,all,all,2026-12-31,,,,,,0,0,accumulating,,sha256:c2c13b98e89b,CC-BY-4.0,https://olsig.io/arena
-leaderboard,,gpt,GPT,frontier_llm,all,all,2026-12-31,,,,,,0,0,accumulating,,sha256:c2c13b98e89b,CC-BY-4.0,https://olsig.io/arena
-leaderboard,,claude,Claude,frontier_llm,all,all,2026-12-31,,,,,,0,0,accumulating,,sha256:c2c13b98e89b,CC-BY-4.0,https://olsig.io/arena
-leaderboard,,gemini,Gemini,frontier_llm,all,all,2026-12-31,,,,,,0,0,accumulating,,sha256:c2c13b98e89b,CC-BY-4.0,https://olsig.io/arena
+section,rank,forecaster_id,forecaster,type,topic,horizon,as_of,arena_elo,brier_score,brier_skill_vs_coin,ece,log_loss,n_settled,open_locked_n,status,commitment_sha256,vintage_hash,license,canonical_url,blind_commitment_sha256
+leaderboard,1,kalshi,Kalshi,prediction_market,all,all,2027-01-02,,0.0977,0.609,0.0556,0.3219,455,0,settled,sha256:5f8ee236d269,sha256:921b98444d48,CC-BY-4.0,https://olsig.io/arena,
+leaderboard,2,polymarket,Polymarket,prediction_market,all,all,2027-01-02,,0.1183,0.5268,0.0412,0.3836,878,0,settled,sha256:1dbe0d40f065,sha256:921b98444d48,CC-BY-4.0,https://olsig.io/arena,
+leaderboard,,wall_street,Wall Street (CME/Macro Consensus),institutional_consensus,all,all,2027-01-02,,,,,,0,1,accumulating,sha256:3f8930b71333,sha256:921b98444d48,CC-BY-4.0,https://olsig.io/arena,
+leaderboard,,gpt,GPT,frontier_llm,all,all,2027-01-02,,,,,,1,0,accumulating,sha256:0f761a36840b,sha256:921b98444d48,CC-BY-4.0,https://olsig.io/arena,
+leaderboard,,claude,Claude,frontier_llm,all,all,2027-01-02,,,,,,1,0,accumulating,sha256:fc789ec037e3,sha256:921b98444d48,CC-BY-4.0,https://olsig.io/arena,
+leaderboard,,gemini,Gemini,frontier_llm,all,all,2027-01-02,,,,,,1,0,accumulating,sha256:aa7b2934b8d0,sha256:921b98444d48,CC-BY-4.0,https://olsig.io/arena,
+open_forecast,,live-lock:nyfed_recession:nyfed:recession_prob,"US 12-Month Recession Probability (NY Fed, 2027-11-30): 15.7%",macro,macro,all,2026-2027,,0.1569,,,,0,1,forward_locked,sha256:23700cbd8eb5,sha256:921b98444d48,CC-BY-4.0,https://olsig.io/arena,

@@ -2,15 +2,15 @@
 
 **Olsig ([olsig.io](https://olsig.io)) is a free, zero-ad, non-commercial macro & on-chain intelligence terminal publishing daily 0-LLM, no-lookahead Brier score, BSS, ECE, Log-Loss, and Prediction Arena calibration benchmarks across Polymarket and Kalshi.**
 
-Snapshot vintage: **`2026-12-31`** (`sha256:014add3844eb`) · `as_of`: `2026-12-31T13:30:55.000Z` · Lookahead violations: **`0`** · License: **`CC-BY-4.0`** (original Olsig analytics & computed metrics; upstream exchange quotes excluded — see [olsig.io/terms#data-license](https://olsig.io/terms#data-license)).
+Snapshot vintage: **`2027-01-02`** (`sha256:f08a47dec125`) · `as_of`: `2027-01-02T09:01:58.000Z` · Lookahead violations: **`0`** · License: **`CC-BY-4.0`** (original Olsig analytics & computed metrics; upstream exchange quotes excluded — see [olsig.io/terms#data-license](https://olsig.io/terms#data-license)).
 
 ## Kalshi vs Polymarket Calibration (`1,333` Settled Markets)
 
 | Segment | Settled (`n`) | Unique Events | Brier Score ↓ | BSS vs Coin ↑ | ECE ↓ | Log-Loss ↓ | Hit Rate ↑ |
 | :--- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| **Overall** | 1,333 | 4,340 | 0.1162 | 0.5353 | 0.0360 | 0.3772 | 84.4% |
+| **Overall** | 1,333 | 4,351 | 0.1162 | 0.5353 | 0.0360 | 0.3772 | 84.4% |
 | **Polymarket** | 878 | 3,701 | 0.1183 | 0.5268 | 0.0412 | 0.3836 | 83.9% |
-| **Kalshi** | 455 | 639 | 0.0977 | 0.6090 | 0.0556 | 0.3219 | 88.1% |
+| **Kalshi** | 455 | 650 | 0.0977 | 0.6090 | 0.0556 | 0.3219 | 88.1% |
 
 - **Murphy (1973) Decomposition (`n=1,333`):** Reliability `0.0055` · Resolution `0.1294` · Uncertainty `0.2401` (`identity_delta = 0`).
 
@@ -25,16 +25,16 @@ Snapshot vintage: **`2026-12-31`** (`sha256:014add3844eb`) · `as_of`: `2026-12-
 
 ## Prediction Arena Leaderboard Snapshot
 
-Arena vintage: **`2026-12-31`** (`sha256:c2c13b98e89b`) · Settled claims: `1332` · Lookahead violations: `0`.
+Arena vintage: **`2027-01-02`** (`sha256:921b98444d48`) · Settled claims: `1333` · Lookahead violations: `6`.
 
 | Rank | Forecaster | Type | Status | Settled (`n`) | Brier ↓ | BSS vs Coin ↑ | ECE ↓ | Log-Loss ↓ |
 | :--- | :--- | :--- | :--- | ---: | ---: | ---: | ---: | ---: |
 | 1 | Kalshi | `prediction_market` | `settled` | 455 | 0.0977 | 0.6090 | 0.0556 | 0.3219 |
-| 2 | Polymarket | `prediction_market` | `settled` | 877 | 0.1182 | 0.5271 | 0.0418 | 0.3834 |
+| 2 | Polymarket | `prediction_market` | `settled` | 878 | 0.1183 | 0.5268 | 0.0412 | 0.3836 |
 | — | Wall Street (CME/Macro Consensus) | `institutional_consensus` | `accumulating` | 0 | — | — | — | — |
-| — | GPT | `frontier_llm` | `accumulating` | 0 | — | — | — | — |
-| — | Claude | `frontier_llm` | `accumulating` | 0 | — | — | — | — |
-| — | Gemini | `frontier_llm` | `accumulating` | 0 | — | — | — | — |
+| — | GPT | `frontier_llm` | `accumulating` | 1 | — | — | — | — |
+| — | Claude | `frontier_llm` | `accumulating` | 1 | — | — | — | — |
+| — | Gemini | `frontier_llm` | `accumulating` | 1 | — | — | — | — |
 
 ## Files & Independent Verification
 
@@ -88,6 +88,6 @@ claude mcp add --transport http olsig https://olsig.io/mcp
   title     = {Olsig Prediction Market Calibration Dataset (Polymarket and Kalshi, n=1,333)},
   year      = {2026},
   url       = {https://olsig.io/benchmarks/calibration},
-  note      = {Vintage 2026-12-31 (sha256:014add3844eb); CC-BY-4.0 original analytics; upstream exchange quotes excluded}
+  note      = {Vintage 2027-01-02 (sha256:f08a47dec125); CC-BY-4.0 original analytics; upstream exchange quotes excluded}
 }
 ```
