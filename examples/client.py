@@ -70,6 +70,10 @@ def main() -> int:
         raise RuntimeError("Expected composite tool analyze_macro_impact")
     if "get_fresh_wallet_clusters" not in tool_names:
         raise RuntimeError("Expected anomaly radar tool get_fresh_wallet_clusters")
+    if "get_prediction_arena" not in tool_names:
+        raise RuntimeError("Expected arena tool get_prediction_arena")
+    if "get_live_shocks" not in tool_names:
+        raise RuntimeError("Expected shock radar tool get_live_shocks")
 
     resources = rpc(3, "resources/list").get("resources", [])
     resource_uris = [r["uri"] for r in resources]

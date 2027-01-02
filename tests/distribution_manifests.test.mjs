@@ -469,6 +469,11 @@ print(json.dumps({"names": names, "plugin": plugin, "texts": texts}))
       false,
       `${rel} must not retain stale 14-tool count`,
     );
+    assert.equal(
+      /\b20(?:\s+(?:read-only|live|hosted|MCP|tools)\b|-tool\b|개\s*도구)|도구\s*수\s*\(\s*20개\s*\)/i.test(content),
+      false,
+      `${rel} must not retain stale 20-tool count`,
+    );
   }
   const skillSrc = fs.readFileSync(path.join(REPO_ROOT, "openai-plugin/skills/olsig/SKILL.md"), "utf8");
   const skillZip = report.texts["skills/olsig/SKILL.md"] || "";
@@ -629,4 +634,44 @@ test("JJO-6028: Zero-ToS 3-tier Governance v7 & non-commercial derivatives parit
     ],
     "lhm.plugin.json get_live_signals.source.enum must match live olsig.io/mcp (11 values)",
   );
+});
+
+test("npm pack --dry-run produces clean zero-dependency distribution tarball", () => {
+  const pkg = JSON.parse(fs.readFileSync(path.join(REPO_ROOT, "package.json"), "utf8"));
+  const stdout = execFileSync("npm", ["pack", "--dry-run", "--json"], {
+    cwd: REPO_ROOT,
+    encoding: "utf8",
+    stdio: ["ignore", "pipe", "pipe"],
+  });
+  const parsed = JSON.parse(stdout);
+  const entry = Array.isArray(parsed) ? parsed[0] : Object.values(parsed)[0];
+  assert.ok(entry && typeof entry === "object", "npm pack --dry-run --json must return package metadata");
+  assert.equal(entry.name, "olsig-mcp");
+  assert.equal(entry.version, pkg.version);
+  assert.equal(entry.filename, `olsig-mcp-${pkg.version}.tgz`);
+  const packagedPaths = entry.files.map((f) => f.path).sort();
+  const expectedPaths = [
+    ".claude-plugin/marketplace.json",
+    ".cursor-plugin/plugin.json",
+    "CITATION.cff",
+    "GEMINI.md",
+    "LICENSE",
+    "README.md",
+    "SECURITY.md",
+    "SKILL.md",
+    "assets/logo-400x400.png",
+    "bin/olsig-mcp.mjs",
+    "gemini-extension.json",
+    "glama.json",
+    "llms-install.md",
+    "package.json",
+    "server.json",
+    "src/local-calculators.mjs",
+    "src/server.mjs",
+  ];
+  assert.deepEqual(packagedPaths, expectedPaths);
+  for (const rel of packagedPaths) {
+    assert.equal(/^(?:tests|dist|datasets|\.github)\//.test(rel), false, `tarball must exclude ${rel}`);
+    assert.equal(/\.env|(?:\.(?:key|pem|hex))$/i.test(rel), false, `tarball must not include secret file ${rel}`);
+  }
 });
