@@ -251,8 +251,8 @@ test(
       `live serverInfo.version major (${liveVer}) must match package.json major (${pkg.version})`,
     );
     assert.ok(
-      liveMaj > 1 || liveMin >= 3,
-      `live serverInfo.version (${liveVer}) must meet 20-tool Strict-Flat baseline (>=1.3.0)`,
+      liveMaj > 1 || liveMin >= 5,
+      `live serverInfo.version (${liveVer}) must meet 22-tool Strict-Flat baseline (>=1.5.0)`,
     );
     assert.equal(toolsRes.id, 2);
     assert.equal(toolsRes.result.tools.length, 22);
@@ -442,7 +442,7 @@ test("server.json and README.md stay aligned with Strict-Flat MCP 10x and canoni
     );
   }
 
-  // SECURITY.md invariants (read-only zero-auth, zero PII/secrets, CC-BY-4.0, Governance v7, 20 tools, responsible disclosure)
+  // SECURITY.md invariants (read-only zero-auth, zero PII/secrets, CC-BY-4.0, Governance v7, 22 tools, responsible disclosure)
   assert.match(security, /read-only/i, "SECURITY.md must document read-only posture");
   assert.match(security, /zero-auth/i, "SECURITY.md must document zero-auth posture");
   assert.match(security, /pii/i, "SECURITY.md must document zero PII posture");

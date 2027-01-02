@@ -50,6 +50,12 @@ async function main() {
   if (!toolNames.includes("get_fresh_wallet_clusters")) {
     throw new Error("Expected anomaly radar tool get_fresh_wallet_clusters");
   }
+  if (!toolNames.includes("get_prediction_arena")) {
+    throw new Error("Expected arena tool get_prediction_arena");
+  }
+  if (!toolNames.includes("get_live_shocks")) {
+    throw new Error("Expected shock radar tool get_live_shocks");
+  }
 
   const resourcesResult = await rpc(3, "resources/list");
   const resourceUris = (resourcesResult.resources || []).map((r) => r.uri);

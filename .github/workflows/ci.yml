@@ -100,6 +100,42 @@ jobs:
       - name: Run stdio bridge unit and live tests
         run: npm test
 
+      - name: Verify npm pack --dry-run packaging readiness
+        run: |
+          python3 - <<'PY'
+          import json, subprocess
+
+          stdout = subprocess.check_output(["npm", "pack", "--dry-run", "--json"], text=True)
+          raw = json.loads(stdout)
+          entry = raw[0] if isinstance(raw, list) else next(iter(raw.values()))
+          with open("package.json", "r", encoding="utf-8") as f:
+              pkg = json.load(f)
+          assert entry["name"] == "olsig-mcp", f"unexpected name: {entry['name']}"
+          assert entry["version"] == pkg["version"], f"version mismatch: {entry['version']} != {pkg['version']}"
+          paths = sorted(item["path"] for item in entry["files"])
+          expected = sorted([
+              ".claude-plugin/marketplace.json",
+              ".cursor-plugin/plugin.json",
+              "CITATION.cff",
+              "GEMINI.md",
+              "LICENSE",
+              "README.md",
+              "SECURITY.md",
+              "SKILL.md",
+              "assets/logo-400x400.png",
+              "bin/olsig-mcp.mjs",
+              "gemini-extension.json",
+              "glama.json",
+              "llms-install.md",
+              "package.json",
+              "server.json",
+              "src/local-calculators.mjs",
+              "src/server.mjs",
+          ])
+          assert paths == expected, f"tarball contents drift: {paths}"
+          print(f"npm pack --dry-run OK ({entry['filename']}, {len(paths)} files, {entry['size']} B)")
+          PY
+
       - name: Smoke test offline --local calculators (zero network)
         run: |
           printf '%s\n%s\n%s\n' \
